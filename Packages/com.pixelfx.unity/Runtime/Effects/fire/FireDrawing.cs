@@ -16,7 +16,8 @@ namespace PixelFx
             { (1, 1, 7), (0.76, 0.86, 5), (0.54, 0.68, 3), (0.3, 0.42, 2) };
 
         internal static void Tongue(PixelPainter painter, double x, double y, double height, double width,
-            double sweep, double time, int seed, uint[] heat, (double Width, double Height, int Heat)[] layers, double period = 0)
+            double sweep, double time, int seed, uint[] heat, (double Width, double Height, int Heat)[] layers,
+            double period = 0, double wobble = 1.1)
         {
             if (height < 1) return;
             foreach (var layer in layers)
@@ -28,7 +29,7 @@ namespace PixelFx
                     double half = width * layer.Width * Pow(1 - v, 0.85) * Min(1, (r + 1.5) / 3.5)
                         + TongueNoise(time, 9, r * 0.45, seed, period) * 0.5;
                     if (half < 0.3) continue;
-                    double center = x + sweep * v * v * layer.Height + TongueNoise(time, 4, r * 0.2, seed + 7, period) * v * 1.1;
+                    double center = x + sweep * v * v * layer.Height + TongueNoise(time, 4, r * 0.2, seed + 7, period) * v * wobble;
                     int row = Round(y - r), right = Round(center + half);
                     for (int px = Round(center - half); px <= right; px++) painter.Dot(px, row, heat[layer.Heat]);
                 }
@@ -63,7 +64,8 @@ namespace PixelFx
             double age = 1 - k;
             double radius = size * (0.65 + Min(1, age * 2.5) * 0.45 + age * (big ? 0.5 : 0.4));
             double alpha = Min(1, age * 12) * Min(1, k * 2.4) * (big ? 0.7 : 0.58) * opacity;
-            uint ink = Mix(tint, SmokeRamp[Min(4, (int)Floor(age * SmokeRamp.Length))], age);
+            int index = Min(SmokeRamp.Length - 1, (int)Floor((tint == 0 ? age * 1.05 : age) * SmokeRamp.Length));
+            uint ink = tint == 0 ? SmokeRamp[index] : Mix(tint, SmokeRamp[index], age);
             painter.SoftDisc(x, y, radius, ink, alpha * 0.45, 0);
             painter.SoftDisc(x + radius * 0.05, y + radius * 0.06, radius * 0.74, ink, alpha * 0.62, 0);
             if (age < 0.5)
