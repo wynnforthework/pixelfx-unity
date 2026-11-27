@@ -29,8 +29,6 @@ namespace PixelFx
             internal bool Large;
         }
 
-        private static readonly uint[] SmokeRamp =
-            { Hex(0x7b6f72), Hex(0x5d5660), Hex(0x433d48), Hex(0x2b2630), Hex(0x1a171e) };
         private readonly Billow[] billows = new Billow[260];
         private readonly List<(double Age, double X, double Y, int Index)> flames =
             new List<(double, double, double, int)>(260);
@@ -109,7 +107,7 @@ namespace PixelFx
                     }
                     var (sx, _) = Drift(x, vx * 0.5, 0, 1.8, smokeAge);
                     var (sy, _) = Drift(y, vy * 0.6 - 8, -26, 1.2, smokeAge);
-                    DrawSmoke(sx, sy, 1 - smokeAge / q.SmokeLife, q.Size * 1.1);
+                    SmokePuff(painter, sx, sy, 1 - smokeAge / q.SmokeLife, q.Size * 1.1, smokeInk, true, 0.7);
                 }
             }
 
@@ -132,18 +130,6 @@ namespace PixelFx
                     -length * 0.4 + NoiseAt(time, 2.5, stream + 1) * 2, time, stream, heat,
                     temperature < 0.45 ? HotLayers : temperature < 0.72 ? BackLayers : CoolLayers, Duration);
             }
-        }
-
-        private void DrawSmoke(double x, double y, double k, double size)
-        {
-            double age = 1 - k, radius = size * (0.65 + Min(1, age * 2.5) * 0.45 + age * 0.5);
-            double alpha = Min(1, age * 12) * Min(1, k * 2.4) * 0.7 * 0.7;
-            uint ink = Mix(smokeInk, SmokeRamp[Min(4, (int)Floor(age * SmokeRamp.Length))], age);
-            painter.SoftDisc(x, y, radius, ink, alpha * 0.45, 0);
-            painter.SoftDisc(x + radius * 0.05, y + radius * 0.06, radius * 0.74, ink, alpha * 0.62, 0);
-            if (age < 0.5)
-                painter.SoftDisc(x - radius * 0.22, y - radius * 0.3, radius * 0.5, Mix(ink, White, 0.12),
-                    alpha * 0.4 * (1 - age * 2), 0);
         }
 
         private void DrawStreaks(double time)
@@ -172,13 +158,7 @@ namespace PixelFx
                 double angle = q.Edge * Spread * 1.8 - 0.12;
                 var (x, vx) = Drift(q.Distance, Cos(angle) * q.Speed, 0, 2, age);
                 var (y, vy) = Drift(q.Edge * q.Distance * Spread, Sin(angle) * q.Speed - 30, 190, 2, age);
-                double k = 1 - age / q.Life, speed = Sqrt(vx * vx + vy * vy);
-                double length = Min(9, 1 + speed * 0.022), ux = vx / speed, uy = vy / speed;
-                uint ink = heat[k > 0.6 ? 1 : k > 0.3 ? 2 : 4];
-                painter.Line(x - ux * length, y - uy * length, x - ux * length * 0.4, y - uy * length * 0.4,
-                    k > 0.5 ? ink : heat[5]);
-                painter.Line(x - ux * length * 0.45, y - uy * length * 0.45, x, y, ink);
-                painter.Glow(x, y, 3, ink, 0.45 * k);
+                FireDrawing.Spark(painter, x, y, vx, vy, 1 - age / q.Life, heat);
             }
         }
 
@@ -207,10 +187,5 @@ namespace PixelFx
             }
         }
 
-        private static (double Position, double Velocity) Drift(double x, double v, double a, double drag, double t)
-        {
-            double decay = Exp(-drag * t), terminal = a / drag;
-            return (x + terminal * t + (v - terminal) * (1 - decay) / drag, terminal + (v - terminal) * decay);
-        }
     }
 }

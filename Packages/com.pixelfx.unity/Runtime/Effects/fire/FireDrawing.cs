@@ -1,4 +1,5 @@
 using static System.Math;
+using static PixelFx.PixelPainter;
 
 namespace PixelFx
 {
@@ -6,6 +7,9 @@ namespace PixelFx
     // MIT License, Copyright (c) 2026 Hugo Duprez. See NOTICE.txt.
     internal static class FireDrawing
     {
+        private static readonly uint[] SmokeRamp =
+            { Hex(0x7b6f72), Hex(0x5d5660), Hex(0x433d48), Hex(0x2b2630), Hex(0x1a171e) };
+
         internal static readonly (double Width, double Height, int Heat)[] HotLayers =
             { (1, 1, 6), (0.76, 0.86, 4), (0.54, 0.68, 2), (0.3, 0.42, 0) };
         internal static readonly (double Width, double Height, int Heat)[] BackLayers =
@@ -51,6 +55,38 @@ namespace PixelFx
             if (index <= 3 && r > 1.8)
                 painter.Circle(x - r * 0.28, y - r * 0.34, r * 0.36, heat[Max(0, index - 1)]);
             if (index < 6) painter.Glow(x, y, r * 2.4 + 2, color, glow * k);
+        }
+
+        internal static void SmokePuff(PixelPainter painter, double x, double y, double k, double size,
+            uint tint, bool big, double opacity)
+        {
+            double age = 1 - k;
+            double radius = size * (0.65 + Min(1, age * 2.5) * 0.45 + age * (big ? 0.5 : 0.4));
+            double alpha = Min(1, age * 12) * Min(1, k * 2.4) * (big ? 0.7 : 0.58) * opacity;
+            uint ink = Mix(tint, SmokeRamp[Min(4, (int)Floor(age * SmokeRamp.Length))], age);
+            painter.SoftDisc(x, y, radius, ink, alpha * 0.45, 0);
+            painter.SoftDisc(x + radius * 0.05, y + radius * 0.06, radius * 0.74, ink, alpha * 0.62, 0);
+            if (age < 0.5)
+                painter.SoftDisc(x - radius * 0.22, y - radius * 0.3, radius * 0.5,
+                    Mix(ink, White, 0.12), alpha * 0.4 * (1 - age * 2), 0);
+        }
+
+        internal static void Spark(PixelPainter painter, double x, double y, double vx, double vy, double k, uint[] heat)
+        {
+            double speed = Sqrt(vx * vx + vy * vy);
+            if (speed == 0) speed = 1;
+            double length = Min(9, 1 + speed * 0.022), ux = vx / speed, uy = vy / speed;
+            uint ink = heat[k > 0.6 ? 1 : k > 0.3 ? 2 : 4];
+            painter.Line(x - ux * length, y - uy * length, x - ux * length * 0.4, y - uy * length * 0.4,
+                k > 0.5 ? ink : heat[5]);
+            painter.Line(x - ux * length * 0.45, y - uy * length * 0.45, x, y, ink);
+            painter.Glow(x, y, 3, ink, 0.45 * k);
+        }
+
+        internal static (double Position, double Velocity) Drift(double x, double v, double a, double drag, double t)
+        {
+            double decay = Exp(-drag * t), terminal = a / drag;
+            return (x + terminal * t + (v - terminal) * (1 - decay) / drag, terminal + (v - terminal) * decay);
         }
 
         internal static double Noise(double x, int seed)
