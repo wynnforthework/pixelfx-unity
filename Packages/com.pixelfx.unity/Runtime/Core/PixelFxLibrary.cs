@@ -55,6 +55,7 @@ namespace PixelFx
         public const string FireTornado = "fire/fire-tornado";
         public const string FireBreath = "fire/fire-breath";
         public const string Flamethrower = "fire/flamethrower";
+        public const string Campfire = "fire/campfire";
         public const string DivineShield = "holy/divine-shield";
         public const string Blessing = "holy/blessing";
         public const string Halo = "holy/halo";
@@ -176,6 +177,14 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = DivineShieldEffect.CreateLayerRenderer,
                 UsesProjectedActorMask = true,
+            },
+            new PixelFxDefinition(Campfire, "Campfire", "Fire", 3, 0.5f, CampfireEffect.Duration,
+                (CampfireEffect.Width, CampfireEffect.Height, CampfireEffect.OriginX, CampfireEffect.OriginY),
+                CampfireEffect.CreateRenderer,
+                0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
             },
             new PixelFxDefinition(Flamethrower, "Flamethrower", "Fire", 3, 0.3f, FlamethrowerEffect.Duration,
                 (FlamethrowerEffect.Width, FlamethrowerEffect.Height, FlamethrowerEffect.OriginX, FlamethrowerEffect.OriginY),

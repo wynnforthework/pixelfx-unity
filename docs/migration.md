@@ -6,7 +6,7 @@ Pinned upstream revision [patch-gg/pixelfx@5294518](https://github.com/patch-gg/
 
 | Effect or dependency | Status | Next action |
 | --- | --- | --- |
-| `fire/campfire` | Pending | Port the three-second ambient fire, logs and coals. Reuse shared fire drawing and verify the loop boundary. |
+| `fire/brazier` | Pending | Port the three-second iron brazier and its fire. Review the shared upstream burn routine and verify the loop boundary and ground placement. |
 
 1. Read this queue and run `git status --short` at the Unity project root. Check the effect folder and existing diffs before resuming an in-progress entry.
 2. Use a checkout of the pinned upstream revision. The source for each ID is `src/fx/<effect-id>.js`. Follow the [authoring guide](authoring.md) and [repository skill](../skills/pixelfx-unity/SKILL.md). Record the effect's layering requirements in the active queue entry before coding.
@@ -44,13 +44,14 @@ Use the [Lower, Middle and Upper authoring convention](authoring.md#actor-relati
 | `fire/fire-breath` | Use the mouth as the emission anchor and the supplied direction as the jet axis. The source draws smoke behind the flame within the effect, with no actor-relative depth split. Use a single foreground pass with an explicit mouth anchor. |
 | `fire/flamethrower` | Use an explicit nozzle anchor and the supplied direction. Draw the jet, pilot and particles in one foreground pass. The smoke precedes the jet in the source's internal draw order. |
 | `fire/campfire` | Use a stationary ground anchor for the prop. Preserve the internal ordering of smoke, logs, coals and flames. The source has no actor-relative split or mask dependency. |
+| `fire/brazier` | Use a stationary ground anchor. Preserve the internal order of floor light, stand, rear rim, fire, coals, front bowl and sparks on one surface. The source has no actor-relative split. |
 | `moves/fireball-throw` | For the requested A-to-B acceptance case, the Middle cast ring follows A and the projectile follows its travel path. Each Upper impact follows its own target at its hit anchor for the full impact phase. Check with A and B moving and using different sorting orders. This is a Unity acceptance case for stage-specific binding and sorting. |
 | `impacts/hit-flash` | Draw the recolor, outline and hit accents in front of the hit actor. Use the sprite pivot for the mask and the chest for the hit accents. Follow the renderer and its current sprite throughout the effect. The game owns the hit pose, hit stop and camera shake. |
 | `melee/heavy-cleave` | Standalone frames are verified. Upstream places the far and near shock-ring halves around the fighter. Revisit actor-overlap playback once shared layering is available. |
 
 ## Latest checkpoint
 
-**27 / 244 verified** in Unity. Flamethrower passed the seeded frame comparison, emission anchor, rotation and loop boundary checks. Interactive Play Mode checks for Flamethrower, Fire Breath, Fire Tornado, Flame Pillar, Resurrection, Feather Burst, Sunburst, Smite, Holy Pillar, Healing Ring, Heal, Halo, Blessing, Divine Shield, Fire Ring, Magic Circle Cast, Small Explosion, Ground Slam and Hit Flash remain open.
+**28 / 244 verified** in Unity. Campfire passed the seeded frame comparison, ground anchor and loop boundary checks. Interactive Play Mode checks for Campfire, Flamethrower, Fire Breath, Fire Tornado, Flame Pillar, Resurrection, Feather Burst, Sunburst, Smite, Holy Pillar, Healing Ring, Heal, Halo, Blessing, Divine Shield, Fire Ring, Magic Circle Cast, Small Explosion, Ground Slam and Hit Flash remain open.
 
 Shared actor masks passed `PixelFx.Editor.PixelFxValidation.Run` in Unity 2022.3.62f3. The check covers source RGB and nonzero alpha, a four-neighbor outline, sprite-frame changes on the same sheet, both flips around an off-center pivot, conversion from sprite PPU to painter PPU, and clearing an unavailable mask. The sprites in the check use a readable, unsplit sheet.
 
@@ -70,6 +71,7 @@ Full and Simplified reproduced all 205 captured frames after a forward and backw
 
 | Effect | Verification | Evidence |
 | --- | --- | --- |
+| `fire/campfire` | Unity 2022.3.62f3 package validation, library thumbnail, built-in asset playback and Demo compilation passed. At seed 3 and 30 FPS, all 90 Full frames matched upstream alpha on the 128 × 128 canvas with ground pivot (64, 112). RGB differed by at most one 8-bit level. Full and Simplified reproduced every frame after backward seeks and matched at the three-second loop boundary. Simplified keeps crossed logs, coals, flame tongues and floor light. Batch playback verified a fixed ground anchor, upright placement, manual stop and cleanup. All three quality levels complete one cycle at default speed. Off creates no surfaces. All 840 Full and Simplified regression frames from five existing fire effects stayed pixel-identical. Interactive Play Mode review remains open in the Campfire Demo. | [Comparison](media/campfire-comparison.png) · [Animation](media/campfire.gif) |
 | `fire/flamethrower` | Unity 2022.3.62f3 package validation, library thumbnail, built-in asset playback and Demo compilation passed. At seed 3 and 30 FPS, all 48 Full frames matched upstream alpha on the 184 × 104 canvas with pivot (30, 60). RGB differed by at most one 8-bit level. Full and Simplified reproduced every frame after backward seeks and matched at the 1.6-second loop boundary. Simplified retains the stream, pilot flame, travelling gaps and glow while omitting decorative particles. Runtime checks covered foreground sorting, following emission anchor, diagonal and left-facing rotation, standalone placement, manual stop and cleanup. All three quality levels complete one cycle at default speed. Off creates no surfaces. The 744 Full and Simplified regression frames of Fire Ring, Flame Pillar, Fire Tornado and Fire Breath matched pixel for pixel. Interactive Play Mode review remains open in the Flamethrower Demo. | [Comparison](media/flamethrower-comparison.png) · [Animation](media/flamethrower.gif) |
 | `fire/fire-breath` | Unity 2022.3.62f3 package validation, library thumbnail, built-in asset playback and Demo compilation passed. At seed 6 and 30 FPS, all 45 Full frames matched upstream alpha on the 160 × 116 canvas with mouth pivot (12, 72). RGB differed by at most one 8-bit level. Full and Simplified reproduced each frame after backward seeks and matched at the 1.5-second loop boundary. Simplified retains the flame cone, edge tongues, jet core and glow. Runtime checks covered foreground sorting, a mouth anchor following its actor, diagonal and left-facing aim, a standalone world anchor and manual stop. All three quality levels complete one cycle at default speed. Off creates no surfaces. Fire Ring, Flame Pillar and Fire Tornado matched all 654 Full and Simplified regression frames pixel for pixel. Interactive Play Mode review remains open in the Fire Breath Demo. | [Comparison](media/fire-breath-comparison.png) · [Animation](media/fire-breath.gif) |
 | `fire/fire-tornado` | Unity 2022.3.62f3 package validation, library thumbnail, built-in asset playback and Demo compilation passed. At seed 4 and 30 FPS, all 60 Full frames matched upstream alpha on the 120 × 152 canvas with foot pivot (60, 136). RGB differed by at most one 8-bit level. Full and Simplified reproduced every frame on backward seeks and matched at the two-second loop boundary in combined, back and front passes. Simplified retains the rotating funnel, split foot flames and glow while skipping the orbiting embers, smoke and shed fire. Batch playback verified Middle sorting and a fixed anchor after the actor moved. Each playback completes after one two-second cycle at default speed. Off creates no surfaces. Fire Ring and Flame Pillar stayed pixel-identical across 534 Full and Simplified regression frames. Interactive Play Mode review remains open in the Fire Tornado Demo. | [Comparison](media/fire-tornado-comparison.png) · [Animation](media/fire-tornado.gif) · [Layer composite](media/fire-tornado-layers.png) |
@@ -149,7 +151,7 @@ For byte comparisons, use upstream `renderFrames(...).frames[i].clear` RGBA data
 ## fire
 
 - [ ] `fire/brazier`
-- [ ] `fire/campfire`
+- [x] `fire/campfire`
 - [ ] `fire/candle`
 - [x] `fire/fire-breath`
 - [x] `fire/fire-ring`

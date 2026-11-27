@@ -69,6 +69,7 @@ namespace PixelFx.Samples
                 EnsureActors();
                 PlayDirectedFire(PixelFxLibrary.Flamethrower, casterNozzle);
             }
+            if (GUILayout.Button("Campfire", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.Campfire);
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
         }
