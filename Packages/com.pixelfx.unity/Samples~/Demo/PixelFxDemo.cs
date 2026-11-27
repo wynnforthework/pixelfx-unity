@@ -9,7 +9,7 @@ namespace PixelFx.Samples
         private PixelFxPlayer player;
         private PixelFxPlayback current;
         private SpriteRenderer caster, target;
-        private Transform casterMouth;
+        private Transform casterMouth, casterNozzle;
         private Sprite actorSprite;
         private Texture2D actorTexture;
         private float layeredTime;
@@ -59,7 +59,16 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Fire Tornado")) PlayGroundEffect(PixelFxLibrary.FireTornado);
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Fire Breath", GUILayout.ExpandWidth(false))) PlayFireBreath();
+            if (GUILayout.Button("Fire Breath", GUILayout.ExpandWidth(false)))
+            {
+                EnsureActors();
+                PlayDirectedFire(PixelFxLibrary.FireBreath, casterMouth);
+            }
+            if (GUILayout.Button("Flamethrower", GUILayout.ExpandWidth(false)))
+            {
+                EnsureActors();
+                PlayDirectedFire(PixelFxLibrary.Flamethrower, casterNozzle);
+            }
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
         }
@@ -102,17 +111,16 @@ namespace PixelFx.Samples
             current.Completed += _ => HideActors();
         }
 
-        private void PlayFireBreath()
+        private void PlayDirectedFire(string effect, Transform anchor)
         {
             current?.Stop();
-            EnsureActors();
             caster.enabled = true;
             target.enabled = false;
             caster.transform.position = transform.position + new Vector3(-0.8f, -0.65f, 0);
-            current = player.Play(PixelFxLibrary.FireBreath, context: new PixelFxContext
+            current = player.Play(effect, context: new PixelFxContext
             {
                 Direction = Vector2.right,
-                Binding = new PixelFxActorBinding(caster, PixelFxLayer.Upper, casterMouth),
+                Binding = new PixelFxActorBinding(caster, PixelFxLayer.Upper, anchor),
             });
             current.Completed += _ => HideActors();
         }
@@ -153,6 +161,9 @@ namespace PixelFx.Samples
             casterMouth = new GameObject("Mouth").transform;
             casterMouth.SetParent(caster.transform, false);
             casterMouth.localPosition = new Vector3(0.28f, 0.65f, 0);
+            casterNozzle = new GameObject("Nozzle").transform;
+            casterNozzle.SetParent(caster.transform, false);
+            casterNozzle.localPosition = new Vector3(0.48f, 0.22f, 0);
         }
 
         private void Update()
