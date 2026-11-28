@@ -70,6 +70,7 @@ namespace PixelFx.Samples
                 PlayDirectedFire(PixelFxLibrary.Flamethrower, casterNozzle);
             }
             if (GUILayout.Button("Campfire", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.Campfire);
+            if (GUILayout.Button("Brazier", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.Brazier);
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
         }
