@@ -57,6 +57,7 @@ namespace PixelFx
         public const string Flamethrower = "fire/flamethrower";
         public const string Campfire = "fire/campfire";
         public const string Brazier = "fire/brazier";
+        public const string Candle = "fire/candle";
         public const string DivineShield = "holy/divine-shield";
         public const string Blessing = "holy/blessing";
         public const string Halo = "holy/halo";
@@ -178,6 +179,14 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = DivineShieldEffect.CreateLayerRenderer,
                 UsesProjectedActorMask = true,
+            },
+            new PixelFxDefinition(Candle, "Candle", "Fire", 2, 1.5f, CandleEffect.Duration,
+                (CandleEffect.Width, CandleEffect.Height, CandleEffect.OriginX, CandleEffect.OriginY),
+                CandleEffect.CreateRenderer,
+                0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
             },
             new PixelFxDefinition(Brazier, "Brazier", "Fire", 8, 0.5f, BrazierEffect.Duration,
                 (BrazierEffect.Width, BrazierEffect.Height, BrazierEffect.OriginX, BrazierEffect.OriginY),

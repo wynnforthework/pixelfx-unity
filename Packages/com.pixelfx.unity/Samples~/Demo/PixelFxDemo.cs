@@ -71,6 +71,7 @@ namespace PixelFx.Samples
             }
             if (GUILayout.Button("Campfire", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.Campfire);
             if (GUILayout.Button("Brazier", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.Brazier);
+            if (GUILayout.Button("Candle", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.Candle);
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
         }
