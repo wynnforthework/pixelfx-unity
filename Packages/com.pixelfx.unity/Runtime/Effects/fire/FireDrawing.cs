@@ -17,7 +17,7 @@ namespace PixelFx
 
         internal static void Tongue(PixelPainter painter, double x, double y, double height, double width,
             double sweep, double time, int seed, uint[] heat, (double Width, double Height, int Heat)[] layers,
-            double period = 0, double wobble = 1.1)
+            double period = 0, double wobble = 1.1, double jitter = 0.5, double noiseRate = 1)
         {
             if (height < 1) return;
             foreach (var layer in layers)
@@ -27,9 +27,9 @@ namespace PixelFx
                 {
                     double v = r / Max(1, extent);
                     double half = width * layer.Width * Pow(1 - v, 0.85) * Min(1, (r + 1.5) / 3.5)
-                        + TongueNoise(time, 9, r * 0.45, seed, period) * 0.5;
+                        + TongueNoise(time, 9 * noiseRate, r * 0.45, seed, period) * jitter;
                     if (half < 0.3) continue;
-                    double center = x + sweep * v * v * layer.Height + TongueNoise(time, 4, r * 0.2, seed + 7, period) * v * wobble;
+                    double center = x + sweep * v * v * layer.Height + TongueNoise(time, 4 * noiseRate, r * 0.2, seed + 7, period) * v * wobble;
                     int row = Round(y - r), right = Round(center + half);
                     for (int px = Round(center - half); px <= right; px++) painter.Dot(px, row, heat[layer.Heat]);
                 }
@@ -113,7 +113,7 @@ namespace PixelFx
             return PeriodicNoise(time / period * cells + offset, cells, seed);
         }
 
-        private static double TongueNoise(double time, int rate, double offset, int seed, double period) =>
+        private static double TongueNoise(double time, double rate, double offset, int seed, double period) =>
             period == 0 ? Noise(time * rate + offset, seed) : LoopNoise(time, rate, seed, period, offset);
 
         internal static void Blade(PixelPainter painter, double x, double y, double ux, double uy, double length,
