@@ -1,19 +1,16 @@
 using System;
 using static System.Math;
-using static PixelFx.FireDrawing;
 using static PixelFx.PixelPainter;
 
 namespace PixelFx
 {
     // Patch PixelFX 5294518. Fire recipes adapt Sprite Fusion fire,
     // MIT License, Copyright (c) 2026 Hugo Duprez. See NOTICE.txt.
-    internal sealed partial class BrazierEffect
+    internal sealed partial class BrazierEffect : BurningProp
     {
         internal const int Width = 112, Height = 148, OriginX = 56, OriginY = 136, Duration = 3;
-        private const double Rim = -25, RadiusX = 15, RadiusY = 3, FlameHeight = 32, Spread = 7;
+        private const double Rim = -25, RadiusX = 15, RadiusY = 3;
         private static readonly uint[] Iron = { Hex(0x0b0910), Hex(0x1c1924), Hex(0x302c3a), Hex(0x4c4658), Hex(0x78708a) };
-        private static readonly (double Width, double Height, int Heat)[] BigLayers =
-            { (1, 1, 6), (0.8, 0.9, 5), (0.62, 0.78, 4), (0.44, 0.6, 3), (0.26, 0.4, 1), (0.12, 0.22, 0) };
         private static readonly (double X, double Y, double Height, double Width, bool Back)[] Design =
         {
             (-7, -1.5, 0.5, 2, true), (7.2, -1.5, 0.55, 2, true),
@@ -23,32 +20,12 @@ namespace PixelFx
             (-4.7, -0.5, 0.6, 2.8, false), (4.9, -0.5, 0.64, 2.8, false), (0, -1, 1, 3.6, false),
         };
 
-        private readonly PixelPainter painter;
-        private readonly uint[] heat;
-        private readonly uint glow, smokeInk;
-        private readonly int seed;
-        private readonly bool full;
-        private readonly (double X, double Y, double Height, double Width, bool Back, int Seed)[] tongues =
-            new (double, double, double, double, bool, int)[Design.Length];
-
         private BrazierEffect(PixelFxTimeline timeline)
+            : base(timeline, Design, Duration, Rim, height: 32, lean: 0.1, spread: 7, wind: 3,
+                rates: (Puffs: 8, Licks: 4, Smoke: 14, Embers: 10),
+                smoke: (Size: 3, MinLife: 1.6, MaxLife: 2.4), glowRadius: 58, glowStrength: 1.4)
         {
-            var settings = timeline.Settings;
-            painter = new PixelPainter(Width, Height, OriginX, OriginY) { LightStrength = settings.glow };
-            heat = Array.ConvertAll(settings.palette, c => Hex(PixelFxLibrary.Pack(c)));
-            Array.Reverse(heat);
-            glow = Mix(Mix(heat[3], heat[4], 0.5), White, 0.25);
-            smokeInk = Mix(Hex(0x5b5566), heat[6], 0.25);
-            seed = settings.seed;
-            full = timeline.Quality == PixelFxQuality.Full;
-            var r = new PixelFxRandom(seed, 77);
-            for (int i = 0; i < tongues.Length; i++)
-            {
-                var q = Design[i];
-                tongues[i] = (q.X + r.Range(-0.3, 0.3), q.Y, 2 + FlameHeight * q.Height * r.Range(0.92, 1.08),
-                    q.Width * r.Range(0.92, 1.08), q.Back, unchecked((seed * 7 + i) * 13));
-            }
-            if (full) InitParticles();
+            if (timeline.Quality == PixelFxQuality.Full) InitSparks();
         }
 
         internal static PixelFxFrameRenderer CreateRenderer(PixelFxTimeline timeline)
@@ -57,33 +34,18 @@ namespace PixelFx
             return (pixels, _, time, _) => effect.Render(pixels, time);
         }
 
-        private void Render(byte[] pixels, double sample)
+        protected override void DrawSupport(double flicker)
         {
-            double time = sample >= 0 && sample < Duration ? sample : Wrap(sample);
-            double fl = Flicker(time);
-            painter.Clear();
-            DrawFloorLight(fl);
-            DrawStand(fl);
-            DrawEllipse(Rim, RadiusX, RadiusY, (Lit: Mix(Iron[3], heat[4], 0.3 * fl), Dark: Iron[0]),
+            DrawFloorLight(flicker);
+            DrawStand(flicker);
+            DrawEllipse(Rim, RadiusX, RadiusY, (Lit: Mix(Iron[3], heat[4], 0.3 * flicker), Dark: Iron[0]),
                 static (d, y, q) => y < 0 && d > 0.7 ? d > 0.88 ? q.Dark : q.Lit : 0);
-            if (full)
-            {
-                DrawPlume(time);
-                GatherPuffs(time);
-            }
-            DrawTongues(time, true);
-            DrawTongues(time, false);
+        }
+
+        protected override void DrawFuel(double time, double flicker)
+        {
             DrawCoals(time);
-            DrawBowl(fl);
-            if (full)
-            {
-                DrawTipFlames(time);
-                DrawEmbers(time);
-            }
-            DrawFlameLight(time, fl);
-            if (full) DrawSparks(time);
-            painter.FadeLightEdges();
-            painter.Composite(pixels, true, false);
+            DrawBowl(flicker);
         }
 
         private void DrawStand(double flicker)
@@ -108,13 +70,6 @@ namespace PixelFx
         {
             for (int i = 0; i < 3; i++)
                 painter.Line(x0 + i, -17, x1 + i, -1, Iron[i == 1 ? 2 : 0]);
-        }
-
-        private void DrawRect(int x, int y, int width, int height, uint ink)
-        {
-            for (int row = y; row < y + height; row++)
-            for (int col = x; col < x + width; col++)
-                painter.Dot(col, row, ink);
         }
 
         private void DrawEllipse<T>(double centerY, double rx, double ry, T state, Func<double, double, T, uint> draw)
@@ -169,53 +124,6 @@ namespace PixelFx
                 double k = 1 - Sqrt(d);
                 painter.Light(x, y, glow, k * k * (0.32 * flicker));
             }
-        }
-
-        private void DrawTongues(double time, bool back)
-        {
-            for (int i = 0; i < tongues.Length; i++)
-            {
-                var q = tongues[i];
-                if (q.Back != back) continue;
-                double h = TongueHeight(i, time);
-                Tongue(painter, q.X, Rim + q.Y, h, q.Width, Sweep(i, time, h), time, q.Seed, heat,
-                    back ? BackLayers : q.Width > 2.2 ? BigLayers : HotLayers, Duration, 1.1 + h * 0.04);
-            }
-        }
-
-        private void DrawFlameLight(double time, double fl)
-        {
-            const double radius = 58, strength = 1.4;
-            double x = Lean(time) * 12;
-            painter.Glow(x, Rim - FlameHeight * 0.35, radius * 1.5, glow, 0.22 * fl * strength);
-            painter.Glow(x, Rim - FlameHeight * 0.75, radius, glow, 0.34 * fl * strength);
-            painter.Glow(0, Rim - FlameHeight * 0.2, radius * 0.32, heat[2], 0.2 * fl * strength);
-            painter.Glow(0, Rim - 2, 8, heat[0], 0.14 * fl * strength);
-        }
-
-        private static double Wrap(double time) => (time % Duration + Duration) % Duration;
-        private static double NoiseAt(double time, double rate, int stream) => LoopNoise(time, rate, stream, Duration);
-        private double Flicker(double time) => 0.74 + 0.16 * NoiseAt(time, 7.3, seed + 1) + 0.1 * NoiseAt(time, 19, seed + 2);
-        private double Lean(double time) => NoiseAt(time, 0.67, seed + 90) * 0.1;
-
-        private double TongueHeight(int index, double time)
-        {
-            var q = tongues[index];
-            double leap = Max(0, NoiseAt(time, 2.6, q.Seed + 70) - 0.55) * 1.4;
-            return (q.Height + 0.25 * q.Height * NoiseAt(time, 3.3, q.Seed) + q.Height * leap) * (0.9 + 0.1 * Flicker(time));
-        }
-
-        private double Sweep(int index, double time, double height)
-        {
-            var q = tongues[index];
-            return NoiseAt(time, 2.2, q.Seed + 40) * (1 + height * 0.08) + Lean(time) * height * 0.9
-                - Max(-2.5, Min(2.5, q.X * 0.3));
-        }
-
-        private (double X, double Y) Tip(int index, double time)
-        {
-            double h = TongueHeight(index, time);
-            return (tongues[index].X + Sweep(index, time, h) * 0.85, Rim + tongues[index].Y - h * 0.88 + 3);
         }
     }
 }
