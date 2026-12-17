@@ -1,0 +1,102 @@
+using static System.Math;
+using static PixelFx.PixelPainter;
+
+namespace PixelFx
+{
+    internal abstract partial class ExplosionParticles
+    {
+        private static readonly uint[] Hot = { Hex(0xfff3a6), Hex(0xffe26b), Hex(0xff8a2a), Hex(0xf2561d) };
+        private static readonly uint Outline = Hex(0x1a1422);
+
+        protected void DrawBlazes(PixelPainter painter)
+        {
+            foreach (var b in blazes)
+            {
+                double k = b.Life / b.MaxLife;
+                painter.Dot(b.X, -0.25, k > 0.4 ? (Sin(b.Life * 31 + b.X) > 0 ? Hot[1] : Hot[2]) : Hot[3]);
+                painter.Glow(b.X, -0.25, 6 + 5 * k * b.Power, Hot[2], 0.3 * k * b.Power);
+            }
+        }
+
+        protected void DrawRocks(PixelPainter painter)
+        {
+            foreach (var rock in rocks)
+            {
+                if (rock.Life <= 0) continue;
+                double radius = 0.6 + rock.Size * 0.75;
+                var light = (X: Cos(rock.Angle) * radius * 0.4, Y: Sin(rock.Angle) * radius * 0.4);
+                painter.Shade(rock.X - radius - 1, rock.Y - radius - 1, rock.X + radius + 1, rock.Y + radius + 1,
+                    (rock, radius, light, stone), static (x, y, s) =>
+                    {
+                        double dx = x - s.rock.X, dy = y - s.rock.Y;
+                        double distance = Sqrt(dx * 1.15 * (dx * 1.15) + dy * dy);
+                        if (distance > s.radius + 0.9) return default;
+                        double lit = dx * s.light.X + dy * s.light.Y;
+                        uint ink = distance > s.radius ? Outline : lit < -0.4 ? s.stone.Light : lit > 0.6 ? s.stone.Shade : s.stone.Body;
+                        return (ink, Min(1, s.rock.Life / 0.5));
+                    });
+            }
+        }
+
+        protected void DrawParticles(PixelPainter p, bool back, uint[] inlineFire = null)
+        {
+            foreach (var q in particles)
+            {
+                bool behind = q.Kind == Kind.Smoke || q.Kind == Kind.Dust || (q.Flags & Flags.Back) != 0;
+                if (q.Delay > 0 || behind != back) continue;
+                double k = q.Life / q.MaxLife;
+                switch (q.Kind)
+                {
+                    case Kind.Dust:
+                        p.SoftDisc(q.X, q.Y, q.Size * (0.6 + (1 - k) * 0.9), q.Color, Pow(k, 1.3) * 0.7, 0);
+                        break;
+                    case Kind.Smoke:
+                        FireDrawing.SmokePuff(p, q.X, q.Y, k, q.Size, q.Color, (q.Flags & Flags.Big) != 0, 1);
+                        break;
+                    case Kind.Fire:
+                        if (inlineFire != null)
+                            FireDrawing.Puff(p, q.X, q.Y, k, q.Size, q.Seed, inlineFire);
+                        break;
+                    case Kind.Spark:
+                        DrawSpark(p, q, k);
+                        break;
+                    case Kind.Ember:
+                        if (k < 0.25 && Sin(time * 40 + q.Seed) < 0) break;
+                        uint ink = SparkColor(k);
+                        p.Dot(q.X, q.Y, ink);
+                        if (q.Size > 1.5) p.Dot(q.X, q.Y + 1, sparks.Tail);
+                        p.Glow(q.X, q.Y, 3 + q.Size, ink, 0.35 * k);
+                        break;
+                    case Kind.Brand:
+                        p.Circle(q.X, q.Y, 1.6, Hot[3]);
+                        p.Dot(q.X, q.Y, Sin(time * 40 + q.Seed) > 0 ? Hot[0] : Hot[1]);
+                        p.Dot(q.X + 1, q.Y, Hot[1]);
+                        p.Glow(q.X, q.Y, 7, Hot[2], 0.45);
+                        break;
+                    case Kind.Grit:
+                        if (k <= 0.125) break;
+                        p.Dot(q.X, q.Y, q.Color);
+                        if (q.Size < 2) break;
+                        p.Dot(q.X + 1, q.Y, q.Color);
+                        p.Dot(q.X, q.Y + 1, Scale(q.Color, 0.8));
+                        p.Dot(q.X + 1, q.Y + 1, Scale(q.Color, 0.7));
+                        break;
+                }
+            }
+        }
+
+        private uint SparkColor(double life) => life > 0.6 ? sparks.Head : life > 0.3 ? sparks.Bright : sparks.Warm;
+
+        private void DrawSpark(PixelPainter p, Particle q, double life)
+        {
+            double speed = Sqrt(q.Vx * q.Vx + q.Vy * q.Vy);
+            if (speed == 0) speed = 1;
+            double length = Min(9, 1 + speed * 0.022);
+            double dx = q.Vx / speed * length, dy = q.Vy / speed * length;
+            uint ink = SparkColor(life);
+            p.Line(q.X - dx, q.Y - dy, q.X - dx * 0.4, q.Y - dy * 0.4, life > 0.5 ? ink : sparks.Tail);
+            p.Line(q.X - dx * 0.45, q.Y - dy * 0.45, q.X, q.Y, ink);
+            p.Glow(q.X, q.Y, 3, ink, 0.45 * life);
+        }
+    }
+}
