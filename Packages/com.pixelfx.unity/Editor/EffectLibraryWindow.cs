@@ -572,6 +572,10 @@ namespace PixelFx.Editor
                 draft.cloudPalette = defaults.cloudPalette;
             if (defaults.rainPalette != null && draft.rainPalette?.Length != defaults.rainPalette.Length)
                 draft.rainPalette = defaults.rainPalette;
+            if (defaults.copperPalette != null && draft.copperPalette?.Length != defaults.copperPalette.Length)
+                draft.copperPalette = defaults.copperPalette;
+            if (defaults.steelPalette != null && draft.steelPalette?.Length != defaults.steelPalette.Length)
+                draft.steelPalette = defaults.steelPalette;
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.Label(selectedVariant == null ? effect.Name : selectedVariant.name, EditorStyles.boldLabel);
@@ -595,6 +599,8 @@ namespace PixelFx.Editor
             if (defaults.sparkPalette != null) DrawPalette("Spark Palette", draft.sparkPalette);
             if (defaults.cloudPalette != null) DrawPalette("Cloud Palette", draft.cloudPalette);
             if (defaults.rainPalette != null) DrawPalette("Rain Palette", draft.rainPalette);
+            if (defaults.copperPalette != null) DrawPalette("Copper Palette", draft.copperPalette);
+            if (defaults.steelPalette != null) DrawPalette("Steel Palette", draft.steelPalette);
             switch (selectedId)
             {
                 case PixelFxLibrary.ImpactFrame:

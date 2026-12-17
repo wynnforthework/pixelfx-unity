@@ -45,8 +45,13 @@ namespace PixelFx
             if (Id == PixelFxLibrary.ChargeUp) result.castDuration = ChargeUpEffect.DefaultCharge;
             if (Id == PixelFxLibrary.BallLightning || Id == PixelFxLibrary.ChainLightning ||
                 Id == PixelFxLibrary.ChargeUp || Id == PixelFxLibrary.Electrified || Id == PixelFxLibrary.LightningStrike ||
-                Id == PixelFxLibrary.SparkArc || Id == PixelFxLibrary.StormCloud)
+                Id == PixelFxLibrary.SparkArc || Id == PixelFxLibrary.StormCloud || Id == PixelFxLibrary.TeslaCoil)
                 result.sparkPalette = LightningBolt.DefaultSparkPalette();
+            if (Id == PixelFxLibrary.TeslaCoil)
+            {
+                result.copperPalette = TeslaCoilEffect.DefaultCopperPalette();
+                result.steelPalette = TeslaCoilEffect.DefaultSteelPalette();
+            }
             if (Id == PixelFxLibrary.StormCloud)
             {
                 result.cloudPalette = StormCloudEffect.DefaultCloudPalette();
@@ -105,6 +110,7 @@ namespace PixelFx
         public const string PlasmaBall = "lightning/plasma-ball";
         public const string SparkArc = "lightning/spark-arc";
         public const string StormCloud = "lightning/storm-cloud";
+        public const string TeslaCoil = "lightning/tesla-coil";
         public const string HeavyLanding = "impacts/heavy-landing";
         public const string ImpactFrame = "impacts/impact-frame";
         public const string CriticalHit = "impacts/crit-hit";
@@ -508,6 +514,13 @@ namespace PixelFx
             new PixelFxDefinition(BallLightning, "Ball Lightning", "Lightning", 9, 62f / 30, BallLightningEffect.Duration,
                 (BallLightningEffect.Width, BallLightningEffect.Height, BallLightningEffect.OriginX, BallLightningEffect.OriginY),
                 BallLightningEffect.CreateRenderer, LightningBolt.Volt)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(TeslaCoil, "Tesla Coil", "Lightning", 4, 14f / 30, TeslaCoilEffect.Duration,
+                (TeslaCoilEffect.Width, TeslaCoilEffect.Height, TeslaCoilEffect.OriginX, TeslaCoilEffect.OriginY),
+                TeslaCoilEffect.CreateRenderer, LightningBolt.Volt)
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 KeepUpright = true,

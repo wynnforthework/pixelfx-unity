@@ -44,6 +44,10 @@ namespace PixelFx
                 Settings.cloudPalette = defaults.cloudPalette;
             if (defaults.rainPalette != null && Settings.rainPalette?.Length != defaults.rainPalette.Length)
                 Settings.rainPalette = defaults.rainPalette;
+            if (defaults.copperPalette != null && Settings.copperPalette?.Length != defaults.copperPalette.Length)
+                Settings.copperPalette = defaults.copperPalette;
+            if (defaults.steelPalette != null && Settings.steelPalette?.Length != defaults.steelPalette.Length)
+                Settings.steelPalette = defaults.steelPalette;
             Settings.scale = Limit(Settings.scale, 0.15f, 4, 1);
             Settings.playbackSpeed = Limit(Settings.playbackSpeed, 0.1f, 4, 1);
             Settings.glow = Limit(Settings.glow, 0, 2, 1);

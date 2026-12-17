@@ -13,6 +13,8 @@ namespace PixelFx
         public Color[] sparkPalette;
         public Color[] cloudPalette;
         public Color[] rainPalette;
+        public Color[] copperPalette;
+        public Color[] steelPalette;
         [Range(0.15f, 4)] public float scale = 1;
         [Range(0.1f, 4)] public float playbackSpeed = 1;
         [Range(0, 2)] public float glow = 1;
@@ -41,6 +43,8 @@ namespace PixelFx
             copy.sparkPalette = sparkPalette == null ? null : (Color[])sparkPalette.Clone();
             copy.cloudPalette = cloudPalette == null ? null : (Color[])cloudPalette.Clone();
             copy.rainPalette = rainPalette == null ? null : (Color[])rainPalette.Clone();
+            copy.copperPalette = copperPalette == null ? null : (Color[])copperPalette.Clone();
+            copy.steelPalette = steelPalette == null ? null : (Color[])steelPalette.Clone();
             return copy;
         }
     }

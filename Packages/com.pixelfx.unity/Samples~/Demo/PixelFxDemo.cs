@@ -109,6 +109,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Plasma Ball", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.PlasmaBall, groundY: -1f);
             if (GUILayout.Button("Spark Arc", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.SparkArc, groundY: -1f);
             if (GUILayout.Button("Storm Cloud", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.StormCloud, groundY: -1f, scale: 0.8f);
+            if (GUILayout.Button("Tesla Coil", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.TeslaCoil, groundY: -1f);
             if (GUILayout.Button("Chain Lightning", GUILayout.ExpandWidth(false))) PlayChainLightning();
             if (GUILayout.Button("Charge Up", GUILayout.ExpandWidth(false))) PlayChargeUp();
             if (GUILayout.Button("Electrified", GUILayout.ExpandWidth(false))) PlayElectrified();
@@ -196,7 +197,7 @@ namespace PixelFx.Samples
                 Binding = new PixelFxActorBinding(caster,
                     effect == PixelFxLibrary.SnowflakeBurst || effect == PixelFxLibrary.BallLightning ||
                     effect == PixelFxLibrary.PlasmaBall || effect == PixelFxLibrary.SparkArc ||
-                    effect == PixelFxLibrary.StormCloud
+                    effect == PixelFxLibrary.StormCloud || effect == PixelFxLibrary.TeslaCoil
                         ? PixelFxLayer.Upper : PixelFxLayer.Middle, follow: false)
             });
             current.Completed += _ => HideActors();
