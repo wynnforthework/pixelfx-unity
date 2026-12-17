@@ -82,6 +82,7 @@ namespace PixelFx
         public const string MagicCircleCast = "arcane/magic-circle-cast";
         public const string SmallExplosion = "explosions/small-explosion";
         public const string BigExplosion = "explosions/big-explosion";
+        public const string BarrelExplosion = "explosions/barrel-explosion";
 
         public static IReadOnlyList<PixelFxDefinition> Effects { get; } = Array.AsReadOnly(new[]
         {
@@ -300,6 +301,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = BigExplosionEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(BarrelExplosion, "Barrel Explosion", "Explosions", 8, 28f / 30, BarrelExplosionEffect.Duration,
+                (BarrelExplosionEffect.Width, BarrelExplosionEffect.Height, BarrelExplosionEffect.OriginX, BarrelExplosionEffect.OriginY),
+                BarrelExplosionEffect.CreateRenderer,
+                0x4a1712, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = BarrelExplosionEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(SpellCharge, "Spell Charge", "Arcane", 5, 16f / 30, SpellChargeEffect.Duration,
