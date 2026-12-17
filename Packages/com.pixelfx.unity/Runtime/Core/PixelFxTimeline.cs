@@ -49,6 +49,11 @@ namespace PixelFx
             Settings.trailRate = Mathf.Clamp(Settings.trailRate, 0, 180);
             if (id == PixelFxLibrary.FrostNova)
                 Settings.reach = Limit(Settings.reach, FrostNovaEffect.MinReach, FrostNovaEffect.MaxReach, FrostNovaEffect.DefaultReach);
+            else if (id == PixelFxLibrary.IceSpikes)
+            {
+                Settings.reach = Limit(Settings.reach, IceSpikesEffect.MinReach, IceSpikesEffect.MaxReach, IceSpikesEffect.DefaultReach);
+                Settings.height = Limit(Settings.height, IceSpikesEffect.MinHeight, IceSpikesEffect.MaxHeight, IceSpikesEffect.DefaultHeight);
+            }
             context ??= new PixelFxContext();
             Quality = context.Quality ?? PixelFxPlayer.DefaultQuality;
             binding = context.Binding;

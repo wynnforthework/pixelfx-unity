@@ -21,7 +21,8 @@ namespace PixelFx
         [Range(0, 16)] public float spin = 3.5f;
         [Range(0, 180)] public int trailRate = 68;
         public string text;
-        [Range(FrostNovaEffect.MinReach, FrostNovaEffect.MaxReach)] public float reach = FrostNovaEffect.DefaultReach;
+        [Range(FrostNovaEffect.MinReach, IceSpikesEffect.MaxReach)] public float reach = FrostNovaEffect.DefaultReach;
+        [Range(IceSpikesEffect.MinHeight, IceSpikesEffect.MaxHeight)] public float height = IceSpikesEffect.DefaultHeight;
 
         public PixelFxSettings Copy()
         {

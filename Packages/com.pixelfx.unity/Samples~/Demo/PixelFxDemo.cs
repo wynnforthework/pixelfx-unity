@@ -64,6 +64,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Feather Burst")) PlayActorBuff(PixelFxLibrary.FeatherBurst);
             if (GUILayout.Button("Resurrection")) PlayActorBuff(PixelFxLibrary.Resurrection);
             if (GUILayout.Button("Frost Nova")) PlayGroundEffect(PixelFxLibrary.FrostNova, groundY: -1f);
+            if (GUILayout.Button("Ice Spikes")) PlayGroundEffect(PixelFxLibrary.IceSpikes, groundY: -1f);
             if (GUILayout.Button("Flame Pillar")) PlayGroundEffect(PixelFxLibrary.FlamePillar);
             if (GUILayout.Button("Fire Tornado")) PlayGroundEffect(PixelFxLibrary.FireTornado);
             if (GUILayout.Button("Plasma Explosion")) PlayActorBuff(PixelFxLibrary.PlasmaExplosion, follow: false);
@@ -122,7 +123,8 @@ namespace PixelFx.Samples
             EnsureActors();
             caster.enabled = true;
             target.enabled = false;
-            caster.transform.position = transform.position + new Vector3(3.3f, groundY + 1, 0);
+            float startX = effect == PixelFxLibrary.IceSpikes ? 0 : 3.3f;
+            caster.transform.position = transform.position + new Vector3(startX, groundY + 1, 0);
             var settings = PixelFxLibrary.Get(effect).Defaults();
             settings.scale *= scale;
             current = player.Play(effect, settings, new PixelFxContext
