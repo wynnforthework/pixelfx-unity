@@ -10,6 +10,7 @@ namespace PixelFx
     {
         public int seed;
         public Color[] palette;
+        public Color[] sparkPalette;
         [Range(0.15f, 4)] public float scale = 1;
         [Range(0.1f, 4)] public float playbackSpeed = 1;
         [Range(0, 2)] public float glow = 1;
@@ -34,6 +35,7 @@ namespace PixelFx
         {
             var copy = (PixelFxSettings)MemberwiseClone();
             copy.palette = palette == null ? null : (Color[])palette.Clone();
+            copy.sparkPalette = sparkPalette == null ? null : (Color[])sparkPalette.Clone();
             return copy;
         }
     }

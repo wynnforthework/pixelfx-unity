@@ -40,6 +40,7 @@ namespace PixelFx
         {
             var result = new PixelFxSettings { seed = seed, palette = new Color[palette.Length] };
             if (Id == PixelFxLibrary.IceSpikes) result.reach = IceSpikesEffect.DefaultReach;
+            if (Id == PixelFxLibrary.ShieldBlock) result.sparkPalette = ShieldBlockEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.HeavyLanding) result.stone = new Color32(0x4a, 0x3f, 0x69, 255);
             if (Id == PixelFxLibrary.BulletImpact) result.height = BulletImpactEffect.DefaultHeight;
             if (Id == PixelFxLibrary.IceCrystal) result.height = IceCrystalEffect.DefaultHeight;
@@ -84,6 +85,7 @@ namespace PixelFx
         public const string BluntHit = "impacts/blunt-hit";
         public const string BulletImpact = "impacts/bullet-impact";
         public const string Ricochet = "impacts/ricochet";
+        public const string ShieldBlock = "impacts/shield-block";
         public const string HeavyLanding = "impacts/heavy-landing";
         public const string ImpactFrame = "impacts/impact-frame";
         public const string CriticalHit = "impacts/crit-hit";
@@ -482,6 +484,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = HeavyLandingEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(ShieldBlock, "Shield Block", "Impacts", 12, 3f / 30, ShieldBlockEffect.Duration,
+                (ShieldBlockEffect.Width, ShieldBlockEffect.Height, ShieldBlockEffect.OriginX, ShieldBlockEffect.OriginY),
+                ShieldBlockEffect.CreateRenderer,
+                0x151a3d, 0x212f6b, 0x2c58aa, 0x3a8bd8, 0x62c8f4, 0xa6ecff, 0xdcfbff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = ShieldBlockEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(Ricochet, "Ricochet", "Impacts", 8, 3f / 30, RicochetEffect.Duration,

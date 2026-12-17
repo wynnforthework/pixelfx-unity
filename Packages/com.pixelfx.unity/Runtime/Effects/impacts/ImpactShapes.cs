@@ -47,7 +47,7 @@ namespace PixelFx
         }
 
         internal static void DrawStar(PixelPainter painter, (double Angle, double Length, double Width)[] rays,
-            double y, double scale, double thickness, uint rim, uint body, uint inner, uint core, double heart)
+            double y, double scale, double thickness, uint rim, uint body, uint inner, uint core, double heart, double x = 0)
         {
             // Draw the rim of every ray before the body or core so intersecting rays stay bright.
             for (int pass = 0; pass < 3; pass++)
@@ -61,12 +61,12 @@ namespace PixelFx
                     double halfWidth = pass == 0 ? width + 0.8 : pass == 1 ? width : width * 0.45;
                     uint color = pass == 0 ? rim : pass == 2 ? core : d < length * 0.35 ? inner : body;
                     for (double offset = -halfWidth; offset <= halfWidth; offset += 0.5)
-                        painter.Dot(cos * d - sin * offset, y + sin * d + cos * offset, color);
+                        painter.Dot(x + cos * d - sin * offset, y + sin * d + cos * offset, color);
                 }
             }
             double radius = heart * scale * Sqrt(thickness);
-            painter.Circle(0, y, radius + 0.8, inner);
-            painter.Circle(0, y, radius, core);
+            painter.Circle(x, y, radius + 0.8, inner);
+            painter.Circle(x, y, radius, core);
         }
 
         internal static void DrawBrokenRing(PixelPainter painter, (double Angle, double Gap, double Drift, double Width)[] arcs,

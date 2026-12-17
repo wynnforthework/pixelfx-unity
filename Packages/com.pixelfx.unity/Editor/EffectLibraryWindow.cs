@@ -566,6 +566,8 @@ namespace PixelFx.Editor
             var effect = PixelFxLibrary.Get(selectedId);
             var defaults = effect.Defaults();
             if (draft.palette == null || draft.palette.Length != defaults.palette.Length) draft.palette = defaults.palette;
+            if (defaults.sparkPalette != null && draft.sparkPalette?.Length != defaults.sparkPalette.Length)
+                draft.sparkPalette = defaults.sparkPalette;
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.Label(selectedVariant == null ? effect.Name : selectedVariant.name, EditorStyles.boldLabel);
@@ -590,6 +592,15 @@ namespace PixelFx.Editor
                 GUILayout.Label("Palette", GUILayout.Width(120));
                 for (int i = 0; i < draft.palette.Length; i++)
                     draft.palette[i] = EditorGUILayout.ColorField(GUIContent.none, draft.palette[i], false, false, false, GUILayout.MaxWidth(42));
+            }
+            if (defaults.sparkPalette != null)
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    GUILayout.Label("Spark Palette", GUILayout.Width(120));
+                    for (int i = 0; i < draft.sparkPalette.Length; i++)
+                        draft.sparkPalette[i] = EditorGUILayout.ColorField(GUIContent.none, draft.sparkPalette[i], false, false, false, GUILayout.MaxWidth(42));
+                }
             }
             switch (selectedId)
             {

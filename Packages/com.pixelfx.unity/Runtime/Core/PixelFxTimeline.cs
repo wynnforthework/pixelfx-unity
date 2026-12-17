@@ -38,6 +38,8 @@ namespace PixelFx
             var defaults = definition.Defaults();
             if (Settings.palette == null || Settings.palette.Length != defaults.palette.Length)
                 Settings.palette = defaults.palette;
+            if (defaults.sparkPalette != null && Settings.sparkPalette?.Length != defaults.sparkPalette.Length)
+                Settings.sparkPalette = defaults.sparkPalette;
             Settings.scale = Limit(Settings.scale, 0.15f, 4, 1);
             Settings.playbackSpeed = Limit(Settings.playbackSpeed, 0.1f, 4, 1);
             Settings.glow = Limit(Settings.glow, 0, 2, 1);
