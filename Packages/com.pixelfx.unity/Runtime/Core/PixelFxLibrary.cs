@@ -45,8 +45,13 @@ namespace PixelFx
             if (Id == PixelFxLibrary.ChargeUp) result.castDuration = ChargeUpEffect.DefaultCharge;
             if (Id == PixelFxLibrary.BallLightning || Id == PixelFxLibrary.ChainLightning ||
                 Id == PixelFxLibrary.ChargeUp || Id == PixelFxLibrary.Electrified || Id == PixelFxLibrary.LightningStrike ||
-                Id == PixelFxLibrary.SparkArc)
+                Id == PixelFxLibrary.SparkArc || Id == PixelFxLibrary.StormCloud)
                 result.sparkPalette = LightningBolt.DefaultSparkPalette();
+            if (Id == PixelFxLibrary.StormCloud)
+            {
+                result.cloudPalette = StormCloudEffect.DefaultCloudPalette();
+                result.rainPalette = StormCloudEffect.DefaultRainPalette();
+            }
             if (Id == PixelFxLibrary.HeavyLanding) result.stone = new Color32(0x4a, 0x3f, 0x69, 255);
             if (Id == PixelFxLibrary.BulletImpact) result.height = BulletImpactEffect.DefaultHeight;
             if (Id == PixelFxLibrary.IceCrystal) result.height = IceCrystalEffect.DefaultHeight;
@@ -99,6 +104,7 @@ namespace PixelFx
         public const string LightningStrike = "lightning/lightning-strike";
         public const string PlasmaBall = "lightning/plasma-ball";
         public const string SparkArc = "lightning/spark-arc";
+        public const string StormCloud = "lightning/storm-cloud";
         public const string HeavyLanding = "impacts/heavy-landing";
         public const string ImpactFrame = "impacts/impact-frame";
         public const string CriticalHit = "impacts/crit-hit";
@@ -502,6 +508,13 @@ namespace PixelFx
             new PixelFxDefinition(BallLightning, "Ball Lightning", "Lightning", 9, 62f / 30, BallLightningEffect.Duration,
                 (BallLightningEffect.Width, BallLightningEffect.Height, BallLightningEffect.OriginX, BallLightningEffect.OriginY),
                 BallLightningEffect.CreateRenderer, LightningBolt.Volt)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(StormCloud, "Storm Cloud", "Lightning", 8, 52f / 30, StormCloudEffect.Duration,
+                (StormCloudEffect.Width, StormCloudEffect.Height, StormCloudEffect.OriginX, StormCloudEffect.OriginY),
+                StormCloudEffect.CreateRenderer, LightningBolt.Volt)
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 KeepUpright = true,

@@ -40,6 +40,10 @@ namespace PixelFx
                 Settings.palette = defaults.palette;
             if (defaults.sparkPalette != null && Settings.sparkPalette?.Length != defaults.sparkPalette.Length)
                 Settings.sparkPalette = defaults.sparkPalette;
+            if (defaults.cloudPalette != null && Settings.cloudPalette?.Length != defaults.cloudPalette.Length)
+                Settings.cloudPalette = defaults.cloudPalette;
+            if (defaults.rainPalette != null && Settings.rainPalette?.Length != defaults.rainPalette.Length)
+                Settings.rainPalette = defaults.rainPalette;
             Settings.scale = Limit(Settings.scale, 0.15f, 4, 1);
             Settings.playbackSpeed = Limit(Settings.playbackSpeed, 0.1f, 4, 1);
             Settings.glow = Limit(Settings.glow, 0, 2, 1);

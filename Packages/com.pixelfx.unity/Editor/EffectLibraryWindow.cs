@@ -568,6 +568,10 @@ namespace PixelFx.Editor
             if (draft.palette == null || draft.palette.Length != defaults.palette.Length) draft.palette = defaults.palette;
             if (defaults.sparkPalette != null && draft.sparkPalette?.Length != defaults.sparkPalette.Length)
                 draft.sparkPalette = defaults.sparkPalette;
+            if (defaults.cloudPalette != null && draft.cloudPalette?.Length != defaults.cloudPalette.Length)
+                draft.cloudPalette = defaults.cloudPalette;
+            if (defaults.rainPalette != null && draft.rainPalette?.Length != defaults.rainPalette.Length)
+                draft.rainPalette = defaults.rainPalette;
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.Label(selectedVariant == null ? effect.Name : selectedVariant.name, EditorStyles.boldLabel);
@@ -587,21 +591,10 @@ namespace PixelFx.Editor
             if (selectedId != PixelFxLibrary.ImpactFrame)
                 draft.glow = EditorGUILayout.Slider("Glow", draft.glow, 0, 2);
             quality = (PixelFxQuality)EditorGUILayout.EnumPopup("Preview Quality", quality);
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                GUILayout.Label("Palette", GUILayout.Width(120));
-                for (int i = 0; i < draft.palette.Length; i++)
-                    draft.palette[i] = EditorGUILayout.ColorField(GUIContent.none, draft.palette[i], false, false, false, GUILayout.MaxWidth(42));
-            }
-            if (defaults.sparkPalette != null)
-            {
-                using (new EditorGUILayout.HorizontalScope())
-                {
-                    GUILayout.Label("Spark Palette", GUILayout.Width(120));
-                    for (int i = 0; i < draft.sparkPalette.Length; i++)
-                        draft.sparkPalette[i] = EditorGUILayout.ColorField(GUIContent.none, draft.sparkPalette[i], false, false, false, GUILayout.MaxWidth(42));
-                }
-            }
+            DrawPalette("Palette", draft.palette);
+            if (defaults.sparkPalette != null) DrawPalette("Spark Palette", draft.sparkPalette);
+            if (defaults.cloudPalette != null) DrawPalette("Cloud Palette", draft.cloudPalette);
+            if (defaults.rainPalette != null) DrawPalette("Rain Palette", draft.rainPalette);
             switch (selectedId)
             {
                 case PixelFxLibrary.ImpactFrame:
@@ -668,6 +661,16 @@ namespace PixelFx.Editor
             DrawPreviewPlacement();
             EditorGUIUtility.labelWidth = originalLabelWidth;
             EditorGUILayout.EndScrollView();
+        }
+
+        private static void DrawPalette(string label, Color[] palette)
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Label(label, GUILayout.Width(120));
+                for (int i = 0; i < palette.Length; i++)
+                    palette[i] = EditorGUILayout.ColorField(GUIContent.none, palette[i], false, false, false, GUILayout.MaxWidth(42));
+            }
         }
 
         private void DrawPreviewPlacement()
