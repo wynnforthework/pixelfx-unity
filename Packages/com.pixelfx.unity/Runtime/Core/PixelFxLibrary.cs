@@ -89,6 +89,7 @@ namespace PixelFx
         public const string Implosion = "explosions/implosion";
         public const string PlasmaExplosion = "explosions/plasma-explosion";
         public const string FireworkBurst = "explosions/firework-burst";
+        public const string FireworkRocket = "explosions/firework-rocket";
 
         public static IReadOnlyList<PixelFxDefinition> Effects { get; } = Array.AsReadOnly(new[]
         {
@@ -375,6 +376,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Middle,
                 CreateLayerRenderer = FireworkBurstEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(FireworkRocket, "Firework Rocket", "Explosions", 12, 51f / 30, FireworkRocketEffect.Duration,
+                (FireworkRocketEffect.Width, FireworkRocketEffect.Height, FireworkRocketEffect.OriginX, FireworkRocketEffect.OriginY),
+                FireworkRocketEffect.CreateRenderer,
+                0x2a1406, 0x6a3a0c, 0xb8701a, 0xf0a830, 0xffd860, 0xfff2b0, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = FireworkRocketEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(SpellCharge, "Spell Charge", "Arcane", 5, 16f / 30, SpellChargeEffect.Duration,
