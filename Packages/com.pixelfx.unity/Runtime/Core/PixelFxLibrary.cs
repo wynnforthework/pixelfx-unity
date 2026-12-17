@@ -114,6 +114,7 @@ namespace PixelFx
         public const string StormCloud = "lightning/storm-cloud";
         public const string TeslaCoil = "lightning/tesla-coil";
         public const string Thunderclap = "lightning/thunderclap";
+        public const string ZapHit = "lightning/zap-hit";
         public const string HeavyLanding = "impacts/heavy-landing";
         public const string ImpactFrame = "impacts/impact-frame";
         public const string CriticalHit = "impacts/crit-hit";
@@ -520,6 +521,14 @@ namespace PixelFx
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 KeepUpright = true,
+            },
+            new PixelFxDefinition(ZapHit, "Zap Hit", "Lightning", 3, 3f / 30, ZapHitEffect.Duration,
+                (ZapHitEffect.Width, ZapHitEffect.Height, ZapHitEffect.OriginX, ZapHitEffect.OriginY),
+                ZapHitEffect.CreateRenderer, LightningBolt.Volt)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Middle,
+                CreateLayerRenderer = ZapHitEffect.CreateLayerRenderer,
             },
             new PixelFxDefinition(Thunderclap, "Thunderclap", "Lightning", 6, 6f / 30, ThunderclapEffect.Duration,
                 (ThunderclapEffect.Width, ThunderclapEffect.Height, ThunderclapEffect.OriginX, ThunderclapEffect.OriginY),

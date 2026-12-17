@@ -29,6 +29,7 @@ namespace PixelFx.Samples
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Heavy Cleave")) Play(PixelFxLibrary.HeavyCleave);
             if (GUILayout.Button("Hit Spark")) Play(PixelFxLibrary.HitSpark);
+            if (GUILayout.Button("Zap Hit")) PlayZapHit();
             if (GUILayout.Button("Parry")) Play(PixelFxLibrary.Parry);
             if (GUILayout.Button("Blunt Hit")) Play(PixelFxLibrary.BluntHit);
             if (GUILayout.Button("Bullet Impact")) PlayGroundEffect(PixelFxLibrary.BulletImpact, groundY: -1f);
@@ -215,6 +216,20 @@ namespace PixelFx.Samples
                 Direction = Vector2.right,
                 Binding = new PixelFxActorBinding(caster,
                     effect == PixelFxLibrary.FrostBreath ? PixelFxLayer.Middle : PixelFxLayer.Upper, anchor),
+            });
+            current.Completed += _ => HideActors();
+        }
+
+        private void PlayZapHit()
+        {
+            current?.Stop();
+            EnsureActors();
+            caster.enabled = false;
+            target.enabled = true;
+            target.transform.position = transform.position + new Vector3(3.3f, 0, 0);
+            current = player.Play(PixelFxLibrary.ZapHit, context: new PixelFxContext
+            {
+                Binding = new PixelFxActorBinding(target, PixelFxLayer.Upper)
             });
             current.Completed += _ => HideActors();
         }
