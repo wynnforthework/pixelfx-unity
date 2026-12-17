@@ -128,9 +128,9 @@ namespace PixelFx
                 {
                     double u = r / Max(1, extent);
                     double half = width * layer.Width * Pow(1 - u, 0.85) * Min(1, (r + 1.5) / 3.5)
-                        + LoopNoise(time, 9, seed, period, r * 0.45) * 0.5;
+                        + TongueNoise(time, 9, r * 0.45, seed, period) * 0.5;
                     if (half < 0.3) continue;
-                    double offset = bend * u * u * layer.Height + LoopNoise(time, 4, seed + 7, period, r * 0.2) * u * wobble;
+                    double offset = bend * u * u * layer.Height + TongueNoise(time, 4, r * 0.2, seed + 7, period) * u * wobble;
                     double cx = x + ux * r + nx * offset, cy = y + uy * r + ny * offset;
                     for (double q = -half; q <= half; q += 0.5)
                         painter.Dot(cx + nx * q, cy + ny * q, heat[layer.Heat]);
