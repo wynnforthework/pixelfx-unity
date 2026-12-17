@@ -582,7 +582,8 @@ namespace PixelFx.Editor
             draft.seed = EditorGUILayout.IntField("Seed", draft.seed);
             draft.scale = EditorGUILayout.Slider("Scale", draft.scale, 0.15f, 4);
             draft.playbackSpeed = EditorGUILayout.Slider("Playback Speed", draft.playbackSpeed, 0.1f, 4);
-            draft.glow = EditorGUILayout.Slider("Glow", draft.glow, 0, 2);
+            if (selectedId != PixelFxLibrary.ImpactFrame)
+                draft.glow = EditorGUILayout.Slider("Glow", draft.glow, 0, 2);
             quality = (PixelFxQuality)EditorGUILayout.EnumPopup("Preview Quality", quality);
             using (new EditorGUILayout.HorizontalScope())
             {
@@ -592,6 +593,9 @@ namespace PixelFx.Editor
             }
             switch (selectedId)
             {
+                case PixelFxLibrary.ImpactFrame:
+                    draft.lines = EditorGUILayout.IntSlider("Burst Lines", draft.lines, 1, ImpactFrameEffect.MaxLines);
+                    break;
                 case PixelFxLibrary.SnowflakeBurst:
                     draft.flakeCount = EditorGUILayout.IntSlider("Snowflakes", draft.flakeCount, 1, SnowflakeBurstEffect.MaxCount);
                     break;

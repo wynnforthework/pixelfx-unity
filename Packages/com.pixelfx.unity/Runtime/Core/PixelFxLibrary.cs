@@ -84,6 +84,7 @@ namespace PixelFx
         public const string BluntHit = "impacts/blunt-hit";
         public const string BulletImpact = "impacts/bullet-impact";
         public const string HeavyLanding = "impacts/heavy-landing";
+        public const string ImpactFrame = "impacts/impact-frame";
         public const string CriticalHit = "impacts/crit-hit";
         public const string GroundSlam = "impacts/ground-slam";
         public const string FrostNova = "ice/frost-nova";
@@ -465,6 +466,13 @@ namespace PixelFx
                 (ParryEffect.Width, ParryEffect.Height, ParryEffect.OriginX, ParryEffect.OriginY),
                 ParryEffect.CreateRenderer,
                 0x2a1a08, 0x6a4410, 0xb07a1a, 0xe8b030, 0xffe066, 0xfff6c4, 0xffffff),
+            new PixelFxDefinition(ImpactFrame, "Impact Frame", "Impacts", 19, 2f / 30, ImpactFrameEffect.Duration,
+                (ImpactFrameEffect.Width, ImpactFrameEffect.Height, ImpactFrameEffect.OriginX, ImpactFrameEffect.OriginY),
+                ImpactFrameEffect.CreateRenderer, 0x000000, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Middle,
+                KeepUpright = true,
+            },
             new PixelFxDefinition(HeavyLanding, "Heavy Landing", "Impacts", 14, 6f / 30, HeavyLandingEffect.Duration,
                 (HeavyLandingEffect.Width, HeavyLandingEffect.Height, HeavyLandingEffect.OriginX, HeavyLandingEffect.OriginY),
                 HeavyLandingEffect.CreateRenderer,

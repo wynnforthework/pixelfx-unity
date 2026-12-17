@@ -24,6 +24,7 @@ namespace PixelFx
         [Range(FrostNovaEffect.MinReach, IceSpikesEffect.MaxReach)] public float reach = FrostNovaEffect.DefaultReach;
         [ColorUsage(false)] public Color stone = new Color32(0x5b, 0x50, 0x79, 255);
         [Range(IceSpikesEffect.MinHeight, BlizzardVortexEffect.MaxHeight)] public float height = IceSpikesEffect.DefaultHeight;
+        [Range(1, ImpactFrameEffect.MaxLines)] public int lines = ImpactFrameEffect.DefaultLines;
         [Range(1, SnowflakeBurstEffect.MaxCount)] public int flakeCount = SnowflakeBurstEffect.DefaultCount;
         [Range(IceLanceEffect.MinLength, IceLanceEffect.MaxLength)] public float lanceLength = IceLanceEffect.DefaultLength;
         [Range(FrostBreathEffect.MinSpread, FrostBreathEffect.MaxSpread)] public float frostSpread = FrostBreathEffect.DefaultSpread;
