@@ -9,7 +9,7 @@ namespace PixelFx
     internal abstract partial class ExplosionParticles
     {
         protected const double Step = ImpactParticles.Step, Tau = 2 * PI, Gravity = 950;
-        protected enum Kind { Fire, Smoke, Spark, Ember, Brand, Grit, Dust, Flake }
+        protected enum Kind { Fire, Smoke, Spark, Ember, Brand, Grit, Dust, Flake, Vapour, Mote }
 
         [System.Flags]
         protected enum Flags { None = 0, Smokes = 1, Big = 2, Back = 4 }
@@ -84,7 +84,7 @@ namespace PixelFx
                     particles.RemoveAt(i);
                     continue;
                 }
-                if (q.Kind != Kind.Smoke && q.Kind != Kind.Dust) continue;
+                if (q.Kind != Kind.Smoke && q.Kind != Kind.Dust && q.Kind != Kind.Vapour) continue;
                 double radius = q.Size * 1.65;
                 double edge = Min((Min(q.X - left, right - q.X) - radius) / 24, (bottom - q.Y - radius) / 6);
                 if (edge <= 0) particles.RemoveAt(i);
@@ -230,6 +230,11 @@ namespace PixelFx
                     p.Vx -= p.Vx * 1.6 * Step;
                     p.Vy -= p.Vy * 1.6 * Step;
                     break;
+                case Kind.Mote:
+                    p.Vx -= p.Vx * 0.6 * Step;
+                    p.Vy -= p.Vy * 0.6 * Step;
+                    break;
+                case Kind.Vapour:
                 case Kind.Dust:
                     p.Vx -= p.Vx * 4 * Step;
                     p.Vy -= p.Vy * 4 * Step + 5 * Step;

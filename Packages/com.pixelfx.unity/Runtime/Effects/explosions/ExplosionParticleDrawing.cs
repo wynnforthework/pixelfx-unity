@@ -83,11 +83,17 @@ namespace PixelFx
         {
             foreach (var q in particles)
             {
-                bool behind = q.Kind == Kind.Smoke || q.Kind == Kind.Dust || (q.Flags & Flags.Back) != 0;
+                bool behind = q.Kind == Kind.Smoke || q.Kind == Kind.Dust || q.Kind == Kind.Vapour || (q.Flags & Flags.Back) != 0;
                 if (q.Delay > 0 || behind != back) continue;
                 double k = q.Life / q.MaxLife;
                 switch (q.Kind)
                 {
+                    case Kind.Vapour:
+                        p.SoftDisc(q.X, q.Y, q.Size * (0.6 + (1 - k) * 0.9), q.Color, Pow(k, 1.3) * 0.45, 0);
+                        break;
+                    case Kind.Mote:
+                        DrawMote(p, q, k);
+                        break;
                     case Kind.Dust:
                         p.SoftDisc(q.X, q.Y, q.Size * (0.6 + (1 - k) * 0.9), q.Color, Pow(k, 1.3) * 0.7, 0);
                         break;
@@ -125,6 +131,17 @@ namespace PixelFx
         }
 
         private uint SparkColor(double life) => life > 0.6 ? sparks.Head : life > 0.3 ? sparks.Bright : sparks.Warm;
+
+        private static void DrawMote(PixelPainter p, Particle q, double life)
+        {
+            double speed = Sqrt(q.Vx * q.Vx + q.Vy * q.Vy);
+            if (speed == 0) speed = 1;
+            double length = Min(16, 0.5 + speed * 0.026) * q.Size;
+            double dx = q.Vx / speed * length, dy = q.Vy / speed * length, fade = Min(1, life / 0.35);
+            p.Line(q.X - dx, q.Y - dy, q.X - dx * 0.35, q.Y - dy * 0.35, Scale(q.Color, 0.55), fade);
+            p.Line(q.X - dx * 0.4, q.Y - dy * 0.4, q.X, q.Y, q.Color, fade);
+            p.Glow(q.X, q.Y, 2.5 + q.Size, q.Color, 0.4 * life);
+        }
 
         private void DrawSpark(PixelPainter p, Particle q, double life)
         {

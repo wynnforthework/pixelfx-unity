@@ -21,15 +21,15 @@ namespace PixelFx
             return heat;
         }
 
-        internal static void Scorch(PixelPainter p, uint[] heat, double t, double size, double cool, double fade)
+        internal static void Scorch(PixelPainter p, uint[] heat, double t, double size, double cool, double fade, int rows = 3)
         {
             if (t <= 0 || fade <= 0) return;
             double radius = size * Min(1, t / 0.08);
             double cooling = Pow(Max(0, 1 - t / cool), 1.4), cracks = Pow(Max(0, 1 - t / (2 * cool)), 1.2);
-            for (int y = 0; y < 3; y++)
+            for (int y = 0; y < rows; y++)
             for (int x = (int)Floor(-radius); x <= Ceiling(radius); x++)
             {
-                double dx = (x + 0.5) / radius, dy = (y + 0.5) / 4.5;
+                double dx = (x + 0.5) / radius, dy = (y + 0.5) / (rows + 1.5);
                 double d = Sqrt(dx * dx + dy * dy);
                 if (d > 1) continue;
                 double noise = PixelFxRandom.At(x * 31 + y, 3);
@@ -65,7 +65,7 @@ namespace PixelFx
             Wave(p, k, size, width, (body, light, palette[3], palette[6]), 1.15, back);
 
         internal static void Wave(PixelPainter p, double k, double size, double width,
-            (uint Body, uint Light, uint Warm, uint Crest) colors, double opacity, bool back)
+            (uint Body, uint Light, uint Warm, uint Crest) colors, double opacity, bool back, double centerX = 0)
         {
             if (k <= 0 || k >= 1) return;
             double radius = size * (1 - Pow(1 - k, 3)), thickness = Max(1, width * (1 - k));
@@ -78,12 +78,12 @@ namespace PixelFx
                 {
                     double u = offset / thickness, r = radius - offset;
                     uint ink = u < 0.15 ? colors.Crest : u < 0.4 ? colors.Warm : u < 0.7 ? colors.Light : colors.Body;
-                    p.Dot(x * r, 0.5 + y * r * 0.16, ink, (opacity - k) * (u < 0.4 ? 1.2 : 1.15 - u));
+                    p.Dot(centerX + x * r, 0.5 + y * r * 0.16, ink, (opacity - k) * (u < 0.4 ? 1.2 : 1.15 - u));
                 }
             }
         }
 
-        internal static void Flare(PixelPainter p, uint[] palette, double y, double size, double k)
+        internal static void Flare(PixelPainter p, uint[] palette, double y, double size, double k, double centerX = 0)
         {
             double length = size * Pow(k, 1.4);
             if (length < 1) return;
@@ -94,19 +94,19 @@ namespace PixelFx
                 for (double d = 0; d <= extent; d += 0.5)
                 {
                     double u = d / extent;
-                    p.Dot(dx * d, y + dy * d, u < 0.35 ? White : u < 0.7 ? palette[6] : palette[5],
+                    p.Dot(centerX + dx * d, y + dy * d, u < 0.35 ? White : u < 0.7 ? palette[6] : palette[5],
                         u < 0.6 ? 1 : k * 1.5 * (1 - u) + 0.2);
                 }
             }
         }
 
-        internal static void FloorLight(PixelPainter p, uint color, int radiusX, int radiusY, double strength)
+        internal static void FloorLight(PixelPainter p, uint color, int radiusX, int radiusY, double strength, double centerX = 0)
         {
             if (strength <= 0.004) return;
             for (int y = 1 - radiusY; y < 1 + radiusY; y++)
-            for (int x = -radiusX; x < radiusX; x++)
+            for (int x = (int)Floor(centerX - radiusX); x < centerX + radiusX; x++)
             {
-                double dx = (x + 0.5) / radiusX, dy = (y - 0.5) / radiusY, d = dx * dx + dy * dy;
+                double dx = (x + 0.5 - centerX) / radiusX, dy = (y - 0.5) / radiusY, d = dx * dx + dy * dy;
                 if (d >= 1) continue;
                 double f = 1 - Sqrt(d);
                 p.Light(x, y, color, f * f * strength);
