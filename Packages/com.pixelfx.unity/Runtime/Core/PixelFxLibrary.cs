@@ -41,6 +41,7 @@ namespace PixelFx
             var result = new PixelFxSettings { seed = seed, palette = new Color[palette.Length] };
             if (Id == PixelFxLibrary.IceSpikes) result.reach = IceSpikesEffect.DefaultReach;
             if (Id == PixelFxLibrary.IceCrystal) result.height = IceCrystalEffect.DefaultHeight;
+            if (Id == PixelFxLibrary.BlizzardVortex) result.height = BlizzardVortexEffect.DefaultHeight;
             if (Id == PixelFxLibrary.CartoonPow) result.text = CartoonPowEffect.DefaultText;
             for (int i = 0; i < palette.Length; i++)
                 result.palette[i] = new Color32((byte)(palette[i] >> 16), (byte)(palette[i] >> 8), (byte)palette[i], 255);
@@ -89,6 +90,7 @@ namespace PixelFx
         public const string IcicleFall = "ice/icicle-fall";
         public const string IceLance = "ice/ice-lance";
         public const string FrostBreath = "ice/frost-breath";
+        public const string BlizzardVortex = "ice/blizzard-vortex";
         public const string SpellCharge = "arcane/spell-charge";
         public const string MagicCircleCast = "arcane/magic-circle-cast";
         public const string SmallExplosion = "explosions/small-explosion";
@@ -466,6 +468,16 @@ namespace PixelFx
                 (CriticalHitEffect.Width, CriticalHitEffect.Height, CriticalHitEffect.OriginX, CriticalHitEffect.OriginY),
                 CriticalHitEffect.CreateRenderer,
                 0x2a0510, 0x5c0a1c, 0xa3142a, 0xe0302c, 0xff7a2a, 0xffc23d, 0xfff09a, 0xffffff),
+            new PixelFxDefinition(BlizzardVortex, "Blizzard Vortex", "Ice", 17, 15f / 30, BlizzardVortexEffect.Duration,
+                (BlizzardVortexEffect.Width, BlizzardVortexEffect.Height, BlizzardVortexEffect.OriginX, BlizzardVortexEffect.OriginY),
+                BlizzardVortexEffect.CreateRenderer,
+                0x151a3d, 0x212f6b, 0x2c58aa, 0x3a8bd8, 0x62c8f4, 0xa6ecff, 0xdcfbff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = BlizzardVortexEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
             new PixelFxDefinition(FrostBreath, "Frost Breath", "Ice", 11, 10f / 30, FrostBreathEffect.Duration,
                 (FrostBreathEffect.Width, FrostBreathEffect.Height, FrostBreathEffect.OriginX, FrostBreathEffect.OriginY),
                 FrostBreathEffect.CreateRenderer,

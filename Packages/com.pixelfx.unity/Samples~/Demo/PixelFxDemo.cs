@@ -70,6 +70,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Snowflake Burst")) PlayGroundEffect(PixelFxLibrary.SnowflakeBurst, groundY: -1f);
             if (GUILayout.Button("Icicle Fall")) PlayGroundEffect(PixelFxLibrary.IcicleFall, groundY: -1f);
             if (GUILayout.Button("Ice Lance")) Play(PixelFxLibrary.IceLance);
+            if (GUILayout.Button("Blizzard Vortex")) PlayGroundEffect(PixelFxLibrary.BlizzardVortex, groundY: -1f);
             if (GUILayout.Button("Flame Pillar")) PlayGroundEffect(PixelFxLibrary.FlamePillar);
             if (GUILayout.Button("Fire Tornado")) PlayGroundEffect(PixelFxLibrary.FireTornado);
             if (GUILayout.Button("Plasma Explosion")) PlayActorBuff(PixelFxLibrary.PlasmaExplosion, follow: false);

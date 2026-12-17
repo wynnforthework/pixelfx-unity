@@ -58,6 +58,8 @@ namespace PixelFx
             }
             else if (id == PixelFxLibrary.IceLance)
                 Settings.lanceLength = Limit(Settings.lanceLength, IceLanceEffect.MinLength, IceLanceEffect.MaxLength, IceLanceEffect.DefaultLength);
+            else if (id == PixelFxLibrary.BlizzardVortex)
+                Settings.height = Limit(Settings.height, BlizzardVortexEffect.MinHeight, BlizzardVortexEffect.MaxHeight, BlizzardVortexEffect.DefaultHeight);
             else if (id == PixelFxLibrary.IceCrystal)
                 Settings.height = Limit(Settings.height, IceCrystalEffect.MinHeight, IceCrystalEffect.MaxHeight, IceCrystalEffect.DefaultHeight);
             else if (id == PixelFxLibrary.IceSpikes)
