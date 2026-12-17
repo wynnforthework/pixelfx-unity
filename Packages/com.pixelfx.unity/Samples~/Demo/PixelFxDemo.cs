@@ -9,6 +9,8 @@ namespace PixelFx.Samples
         private PixelFxPlayer player;
         private PixelFxPlayback current;
         private SpriteRenderer caster, target;
+        private readonly SpriteRenderer[] chainTargets = new SpriteRenderer[3];
+        private static readonly int[] ChainOffsets = { 58, 104, 150 };
         private Transform casterMouth, casterNozzle;
         private Sprite actorSprite;
         private Texture2D actorTexture;
@@ -103,6 +105,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Torch", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.Torch);
             if (GUILayout.Button("Spirit Flame", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.SpiritFlame);
             if (GUILayout.Button("Ball Lightning", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.BallLightning, groundY: -1f);
+            if (GUILayout.Button("Chain Lightning", GUILayout.ExpandWidth(false))) PlayChainLightning();
             if (GUILayout.Button("Meteor", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.Meteor);
             if (GUILayout.Button("Dirt Explosion", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.DirtExplosion, groundY: -2.1f);
             if (GUILayout.Button("Grenade", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.Grenade);
@@ -131,6 +134,31 @@ namespace PixelFx.Samples
                 CastBinding = new PixelFxActorBinding(caster, PixelFxLayer.Middle),
                 LandingPoint = hit,
                 Hits = new[] { new PixelFxHit(hit, 1, new PixelFxActorBinding(target, PixelFxLayer.Upper, target.transform)) },
+            });
+            current.Completed += _ => HideActors();
+        }
+
+        private void PlayChainLightning()
+        {
+            current?.Stop();
+            EnsureActors();
+            caster.enabled = true;
+            target.enabled = false;
+            caster.transform.position = transform.position + Vector3.left * 0.85f;
+            // Match the hand and all three fixed links to the sample actors' pixel scale.
+            float ppu = actorSprite.pixelsPerUnit;
+            for (int i = 0; i < chainTargets.Length; i++)
+            {
+                if (chainTargets[i] == null)
+                    chainTargets[i] = CreateActor("Chain target " + (i + 1), target.color, caster.sortingOrder);
+                chainTargets[i].transform.position = caster.transform.position + Vector3.right * (ChainOffsets[i] / ppu);
+                chainTargets[i].enabled = true;
+            }
+            var settings = PixelFxLibrary.Get(PixelFxLibrary.ChainLightning).Defaults();
+            settings.scale = 32f / ppu;
+            current = player.Play(PixelFxLibrary.ChainLightning, settings, new PixelFxContext
+            {
+                Binding = new PixelFxActorBinding(caster, PixelFxLayer.Middle, follow: false)
             });
             current.Completed += _ => HideActors();
         }
@@ -255,6 +283,8 @@ namespace PixelFx.Samples
         private void HideActors()
         {
             if (caster != null) caster.enabled = target.enabled = false;
+            foreach (var actor in chainTargets)
+                if (actor != null) actor.enabled = false;
         }
 
         private void OnDestroy()

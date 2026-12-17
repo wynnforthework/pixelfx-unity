@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 using static System.Math;
 
 namespace PixelFx
@@ -7,6 +8,15 @@ namespace PixelFx
     // from Sprite Fusion lightning, MIT, (c) 2026 Hugo Duprez. See NOTICE.txt.
     internal sealed class LightningBolt
     {
+        internal static readonly uint[] Volt =
+            { 0x120a33, 0x2a1b78, 0x4630c0, 0x5a62f0, 0x58a6ff, 0x9ed8ff, 0xe4f6ff, 0xffffff };
+
+        internal static Color[] DefaultSparkPalette() => new Color[]
+        {
+            new Color32(0xff, 0xff, 0xff, 255), new Color32(0xc8, 0xf8, 0xff, 255),
+            new Color32(0x7f, 0xf3, 0xff, 255), new Color32(0x1a, 0xb8, 0xe6, 255)
+        };
+
         private readonly PixelPainter painter;
         private readonly uint[] colors;
         private readonly int width, height, originX, originY;
@@ -32,6 +42,28 @@ namespace PixelFx
             points.Clear();
             paths.Clear();
             AddPath(ref random, x0, y0, x1, y1, jag, forks, 1, 0);
+        }
+
+        internal void Bowed(ref PixelFxRandom random, double x0, double y0, double x1, double y1,
+            double bow, double jag, double forks)
+        {
+            double length = Length(x1 - x0, y1 - y0);
+            if (length == 0) length = 1;
+            double mx = (x0 + x1) / 2 - (y1 - y0) / length * bow + random.Range(-2, 2);
+            double my = (y0 + y1) / 2 + (x1 - x0) / length * bow;
+            Zigzag(ref random, x0, y0, mx, my, jag, forks);
+            int second = paths.Count;
+            AddPath(ref random, mx, my, x1, y1, jag, forks, 1, 0);
+
+            // Join the trunks without repeating the midpoint. Forks can lie between
+            // the two spans in the point buffer, so preserve their original indices.
+            var left = paths[0];
+            var right = paths[second];
+            int start = points.Count;
+            for (int i = left.Start; i <= left.End; i++) points.Add(points[i]);
+            for (int i = right.Start + 1; i <= right.End; i++) points.Add(points[i]);
+            paths[0] = (start, points.Count - 1, 1);
+            paths.RemoveAt(second);
         }
 
         private static double Length(double dx, double dy) => Sqrt(dx * dx + dy * dy);
@@ -131,16 +163,38 @@ namespace PixelFx
             else Flush(colors[2], colors[4], colors[5], colors[7]);
         }
 
-        private void DrawPaths(double power, double light, double scale, bool thin)
+        internal (double X, double Y) DrawLeader(double progress, double scale)
+        {
+            var trunk = paths[0];
+            int count = trunk.End - trunk.Start + 1;
+            int visible = Max(2, (int)Ceiling(count * progress));
+            DrawPaths(1, 0.5, scale, false, visible);
+            Flush(colors[2], colors[4], colors[5], colors[7]);
+            return points[trunk.Start + (int)Floor(progress * (count - 1))];
+        }
+
+        internal void Trace(uint color, double alpha)
+        {
+            var trunk = paths[0];
+            for (int i = trunk.Start; i < trunk.End; i++)
+            {
+                var a = points[i];
+                var b = points[i + 1];
+                painter.Line(a.X, a.Y, b.X, b.Y, color, alpha);
+            }
+        }
+
+        private void DrawPaths(double power, double light, double scale, bool thin, int leaderPoints = 0)
         {
             foreach (var path in paths)
             {
                 bool trunk = path.Weight >= 1;
-                if (!thin && !trunk && power < 0.5) continue;
+                if (!trunk && (leaderPoints > 0 || (!thin && power < 0.5))) continue;
+                int end = leaderPoints > 0 ? Min(path.End, path.Start + leaderPoints - 1) : path.End;
                 double halo = (trunk ? (power > 0.6 ? 2.1 : 1.6) : 1.1) * scale;
                 double body = (trunk ? (power > 0.6 ? 1.3 : 0.8) : 0.5) * scale;
                 double radius = thin ? (trunk ? 9 : 5) * (0.5 + power * 0.5) : (trunk ? 14 : 7) * scale;
-                for (int i = path.Start; i < path.End; i++)
+                for (int i = path.Start; i < end; i++)
                 {
                     var a = points[i];
                     var b = points[i + 1];

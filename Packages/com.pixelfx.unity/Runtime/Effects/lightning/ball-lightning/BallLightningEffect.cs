@@ -1,5 +1,4 @@
 using System;
-using UnityEngine;
 using static System.Math;
 using static PixelFx.PixelPainter;
 
@@ -20,12 +19,6 @@ namespace PixelFx
         private readonly int seed;
         private readonly uint[] colors, sparks;
         private readonly double groundX;
-
-        internal static Color[] DefaultSparkPalette() => new Color[]
-        {
-            new Color32(0xff, 0xff, 0xff, 255), new Color32(0xc8, 0xf8, 0xff, 255),
-            new Color32(0x7f, 0xf3, 0xff, 255), new Color32(0x1a, 0xb8, 0xe6, 255)
-        };
 
         private BallLightningEffect(PixelFxTimeline timeline)
         {

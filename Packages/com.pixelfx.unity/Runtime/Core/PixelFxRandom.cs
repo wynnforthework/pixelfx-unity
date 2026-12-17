@@ -26,6 +26,12 @@ namespace PixelFx
             if (state == 0) state = 1;
         }
 
+        internal PixelFxRandom(int seed, int index, int stream, int frame)
+        {
+            state = Hash(Hash(Hash(Hash(0x9e3779b9, seed), index), stream), frame);
+            if (state == 0) state = 1;
+        }
+
         private static uint Hash(uint h, int value)
         {
             unchecked
