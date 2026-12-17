@@ -55,6 +55,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Big Explosion")) PlayGroundEffect(PixelFxLibrary.BigExplosion, groundY: -2.3f, scale: 0.85f);
             if (GUILayout.Button("Nuke")) PlayGroundEffect(PixelFxLibrary.Nuke, groundY: -2.6f, scale: 0.75f);
             if (GUILayout.Button("Lightning Strike")) PlayGroundEffect(PixelFxLibrary.LightningStrike, groundY: -2.5f, scale: 0.72f);
+            if (GUILayout.Button("Thunderclap")) PlayGroundEffect(PixelFxLibrary.Thunderclap, groundY: -1f);
             if (GUILayout.Button("Barrel Explosion")) PlayGroundEffect(PixelFxLibrary.BarrelExplosion, groundY: -1.5f);
             if (GUILayout.Button("Implosion")) Play(PixelFxLibrary.Implosion);
             if (GUILayout.Button("Cartoon POW")) Play(PixelFxLibrary.CartoonPow);

@@ -636,6 +636,9 @@ namespace PixelFx.Editor
                     draft.reach = EditorGUILayout.Slider("Reach (px)", draft.reach, IceSpikesEffect.MinReach, IceSpikesEffect.MaxReach);
                     draft.height = EditorGUILayout.Slider("Height (px)", draft.height, IceSpikesEffect.MinHeight, IceSpikesEffect.MaxHeight);
                     break;
+                case PixelFxLibrary.Thunderclap:
+                    draft.reach = EditorGUILayout.Slider("Reach (px)", draft.reach, ThunderclapEffect.MinReach, ThunderclapEffect.MaxReach);
+                    break;
                 case PixelFxLibrary.FrostNova:
                     draft.reach = EditorGUILayout.Slider("Reach (px)", draft.reach, FrostNovaEffect.MinReach, FrostNovaEffect.MaxReach);
                     break;

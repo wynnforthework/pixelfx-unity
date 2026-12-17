@@ -41,11 +41,13 @@ namespace PixelFx
         {
             var result = new PixelFxSettings { seed = seed, palette = new Color[palette.Length] };
             if (Id == PixelFxLibrary.IceSpikes) result.reach = IceSpikesEffect.DefaultReach;
+            if (Id == PixelFxLibrary.Thunderclap) result.reach = ThunderclapEffect.DefaultReach;
             if (Id == PixelFxLibrary.ShieldBlock) result.sparkPalette = ShieldBlockEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.ChargeUp) result.castDuration = ChargeUpEffect.DefaultCharge;
             if (Id == PixelFxLibrary.BallLightning || Id == PixelFxLibrary.ChainLightning ||
                 Id == PixelFxLibrary.ChargeUp || Id == PixelFxLibrary.Electrified || Id == PixelFxLibrary.LightningStrike ||
-                Id == PixelFxLibrary.SparkArc || Id == PixelFxLibrary.StormCloud || Id == PixelFxLibrary.TeslaCoil)
+                Id == PixelFxLibrary.SparkArc || Id == PixelFxLibrary.StormCloud || Id == PixelFxLibrary.TeslaCoil ||
+                Id == PixelFxLibrary.Thunderclap)
                 result.sparkPalette = LightningBolt.DefaultSparkPalette();
             if (Id == PixelFxLibrary.TeslaCoil)
             {
@@ -111,6 +113,7 @@ namespace PixelFx
         public const string SparkArc = "lightning/spark-arc";
         public const string StormCloud = "lightning/storm-cloud";
         public const string TeslaCoil = "lightning/tesla-coil";
+        public const string Thunderclap = "lightning/thunderclap";
         public const string HeavyLanding = "impacts/heavy-landing";
         public const string ImpactFrame = "impacts/impact-frame";
         public const string CriticalHit = "impacts/crit-hit";
@@ -516,6 +519,16 @@ namespace PixelFx
                 BallLightningEffect.CreateRenderer, LightningBolt.Volt)
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Thunderclap, "Thunderclap", "Lightning", 6, 6f / 30, ThunderclapEffect.Duration,
+                (ThunderclapEffect.Width, ThunderclapEffect.Height, ThunderclapEffect.OriginX, ThunderclapEffect.OriginY),
+                ThunderclapEffect.CreateRenderer, LightningBolt.Volt)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = ThunderclapEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
                 KeepUpright = true,
             },
             new PixelFxDefinition(TeslaCoil, "Tesla Coil", "Lightning", 4, 14f / 30, TeslaCoilEffect.Duration,

@@ -61,6 +61,8 @@ namespace PixelFx
                 Settings.lines = Mathf.Clamp(Settings.lines, 1, ImpactFrameEffect.MaxLines);
             else if (id == PixelFxLibrary.BulletImpact)
                 Settings.height = Limit(Settings.height, BulletImpactEffect.MinHeight, BulletImpactEffect.MaxHeight, BulletImpactEffect.DefaultHeight);
+            else if (id == PixelFxLibrary.Thunderclap)
+                Settings.reach = Limit(Settings.reach, ThunderclapEffect.MinReach, ThunderclapEffect.MaxReach, ThunderclapEffect.DefaultReach);
             else if (id == PixelFxLibrary.FrostNova)
                 Settings.reach = Limit(Settings.reach, FrostNovaEffect.MinReach, FrostNovaEffect.MaxReach, FrostNovaEffect.DefaultReach);
             else if (id == PixelFxLibrary.SnowflakeBurst)

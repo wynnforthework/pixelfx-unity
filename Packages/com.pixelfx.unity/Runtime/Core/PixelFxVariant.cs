@@ -26,7 +26,7 @@ namespace PixelFx
         [Range(0, 16)] public float spin = 3.5f;
         [Range(0, 180)] public int trailRate = 68;
         public string text;
-        [Range(FrostNovaEffect.MinReach, IceSpikesEffect.MaxReach)] public float reach = FrostNovaEffect.DefaultReach;
+        [Range(ThunderclapEffect.MinReach, IceSpikesEffect.MaxReach)] public float reach = FrostNovaEffect.DefaultReach;
         [ColorUsage(false)] public Color stone = new Color32(0x5b, 0x50, 0x79, 255);
         [Range(IceSpikesEffect.MinHeight, BlizzardVortexEffect.MaxHeight)] public float height = IceSpikesEffect.DefaultHeight;
         [Range(1, ImpactFrameEffect.MaxLines)] public int lines = ImpactFrameEffect.DefaultLines;
