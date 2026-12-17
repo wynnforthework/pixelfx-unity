@@ -32,6 +32,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Critical Hit")) Play(PixelFxLibrary.CriticalHit);
             if (GUILayout.Button("Fireball Throw")) Play(PixelFxLibrary.FireballThrow);
             if (GUILayout.Button("Shuriken")) Play(PixelFxLibrary.Shuriken);
+            if (GUILayout.Button("Firework Burst")) PlayActorBuff(PixelFxLibrary.FireworkBurst, follow: false);
             if (variant != null && GUILayout.Button("Play Assigned Effect"))
             {
                 current?.Stop();
