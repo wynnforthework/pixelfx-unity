@@ -57,6 +57,8 @@ namespace PixelFx
                 Settings.reach = Limit(Settings.reach, FrostNovaEffect.MinReach, FrostNovaEffect.MaxReach, FrostNovaEffect.DefaultReach);
             else if (id == PixelFxLibrary.SnowflakeBurst)
                 Settings.flakeCount = Mathf.Clamp(Settings.flakeCount, 1, SnowflakeBurstEffect.MaxCount);
+            else if (id == PixelFxLibrary.PlasmaBall)
+                Settings.tendrils = Mathf.Clamp(Settings.tendrils, 1, PlasmaBallEffect.MaxTendrils);
             else if (id == PixelFxLibrary.FrostBreath)
             {
                 Settings.frostSpread = Limit(Settings.frostSpread, FrostBreathEffect.MinSpread, FrostBreathEffect.MaxSpread, FrostBreathEffect.DefaultSpread);

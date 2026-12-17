@@ -96,6 +96,7 @@ namespace PixelFx
         public const string ChargeUp = "lightning/charge-up";
         public const string Electrified = "lightning/electrified";
         public const string LightningStrike = "lightning/lightning-strike";
+        public const string PlasmaBall = "lightning/plasma-ball";
         public const string HeavyLanding = "impacts/heavy-landing";
         public const string ImpactFrame = "impacts/impact-frame";
         public const string CriticalHit = "impacts/crit-hit";
@@ -499,6 +500,13 @@ namespace PixelFx
             new PixelFxDefinition(BallLightning, "Ball Lightning", "Lightning", 9, 62f / 30, BallLightningEffect.Duration,
                 (BallLightningEffect.Width, BallLightningEffect.Height, BallLightningEffect.OriginX, BallLightningEffect.OriginY),
                 BallLightningEffect.CreateRenderer, LightningBolt.Volt)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(PlasmaBall, "Plasma Ball", "Lightning", 6, 19f / 30, PlasmaBallEffect.Duration,
+                (PlasmaBallEffect.Width, PlasmaBallEffect.Height, PlasmaBallEffect.OriginX, PlasmaBallEffect.OriginY),
+                PlasmaBallEffect.CreateRenderer, 0x1a0828, 0x3b0f5e, 0x6a1d9c, 0xa03ad6, 0xd46cf2, 0xf2a8ff, 0xffe2ff, 0xffffff)
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 KeepUpright = true,

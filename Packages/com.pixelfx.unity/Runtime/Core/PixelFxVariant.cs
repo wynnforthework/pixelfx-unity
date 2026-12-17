@@ -27,6 +27,7 @@ namespace PixelFx
         [Range(IceSpikesEffect.MinHeight, BlizzardVortexEffect.MaxHeight)] public float height = IceSpikesEffect.DefaultHeight;
         [Range(1, ImpactFrameEffect.MaxLines)] public int lines = ImpactFrameEffect.DefaultLines;
         [Range(1, SnowflakeBurstEffect.MaxCount)] public int flakeCount = SnowflakeBurstEffect.DefaultCount;
+        [Range(1, PlasmaBallEffect.MaxTendrils)] public int tendrils = PlasmaBallEffect.DefaultTendrils;
         [Range(IceLanceEffect.MinLength, IceLanceEffect.MaxLength)] public float lanceLength = IceLanceEffect.DefaultLength;
         [Range(FrostBreathEffect.MinSpread, FrostBreathEffect.MaxSpread)] public float frostSpread = FrostBreathEffect.DefaultSpread;
         [Range(FrostBreathEffect.MinPower, FrostBreathEffect.MaxPower)] public float frostPower = FrostBreathEffect.DefaultPower;

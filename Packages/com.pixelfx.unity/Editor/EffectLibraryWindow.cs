@@ -607,6 +607,9 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.ImpactFrame:
                     draft.lines = EditorGUILayout.IntSlider("Burst Lines", draft.lines, 1, ImpactFrameEffect.MaxLines);
                     break;
+                case PixelFxLibrary.PlasmaBall:
+                    draft.tendrils = EditorGUILayout.IntSlider("Tendrils", draft.tendrils, 1, PlasmaBallEffect.MaxTendrils);
+                    break;
                 case PixelFxLibrary.SnowflakeBurst:
                     draft.flakeCount = EditorGUILayout.IntSlider("Snowflakes", draft.flakeCount, 1, SnowflakeBurstEffect.MaxCount);
                     break;
