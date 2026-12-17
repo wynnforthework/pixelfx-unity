@@ -23,6 +23,7 @@ namespace PixelFx
         public string text;
         [Range(FrostNovaEffect.MinReach, IceSpikesEffect.MaxReach)] public float reach = FrostNovaEffect.DefaultReach;
         [Range(IceSpikesEffect.MinHeight, IceSpikesEffect.MaxHeight)] public float height = IceSpikesEffect.DefaultHeight;
+        [Range(1, SnowflakeBurstEffect.MaxCount)] public int flakeCount = SnowflakeBurstEffect.DefaultCount;
 
         public PixelFxSettings Copy()
         {

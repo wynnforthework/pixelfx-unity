@@ -85,6 +85,7 @@ namespace PixelFx
         public const string IceSpikes = "ice/ice-spikes";
         public const string IceShatter = "ice/ice-shatter";
         public const string IceCrystal = "ice/ice-crystal";
+        public const string SnowflakeBurst = "ice/snowflake-burst";
         public const string SpellCharge = "arcane/spell-charge";
         public const string MagicCircleCast = "arcane/magic-circle-cast";
         public const string SmallExplosion = "explosions/small-explosion";
@@ -462,6 +463,14 @@ namespace PixelFx
                 (CriticalHitEffect.Width, CriticalHitEffect.Height, CriticalHitEffect.OriginX, CriticalHitEffect.OriginY),
                 CriticalHitEffect.CreateRenderer,
                 0x2a0510, 0x5c0a1c, 0xa3142a, 0xe0302c, 0xff7a2a, 0xffc23d, 0xfff09a, 0xffffff),
+            new PixelFxDefinition(SnowflakeBurst, "Snowflake Burst", "Ice", 8, 16f / 30, SnowflakeBurstEffect.Duration,
+                (SnowflakeBurstEffect.Width, SnowflakeBurstEffect.Height, SnowflakeBurstEffect.OriginX, SnowflakeBurstEffect.OriginY),
+                SnowflakeBurstEffect.CreateRenderer,
+                0x151a3d, 0x212f6b, 0x2c58aa, 0x3a8bd8, 0x62c8f4, 0xa6ecff, 0xdcfbff, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+            },
             new PixelFxDefinition(IceCrystal, "Ice Crystal", "Ice", 21, 3f / 30, IceCrystalEffect.Duration,
                 (IceCrystalEffect.Width, IceCrystalEffect.Height, IceCrystalEffect.OriginX, IceCrystalEffect.OriginY),
                 IceCrystalEffect.CreateRenderer,

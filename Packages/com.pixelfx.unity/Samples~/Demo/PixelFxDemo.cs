@@ -67,6 +67,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Ice Spikes")) PlayGroundEffect(PixelFxLibrary.IceSpikes, groundY: -1f);
             if (GUILayout.Button("Ice Shatter")) PlayGroundEffect(PixelFxLibrary.IceShatter, groundY: -1f);
             if (GUILayout.Button("Ice Crystal")) PlayGroundEffect(PixelFxLibrary.IceCrystal, groundY: -1f);
+            if (GUILayout.Button("Snowflake Burst")) PlayGroundEffect(PixelFxLibrary.SnowflakeBurst, groundY: -1f);
             if (GUILayout.Button("Flame Pillar")) PlayGroundEffect(PixelFxLibrary.FlamePillar);
             if (GUILayout.Button("Fire Tornado")) PlayGroundEffect(PixelFxLibrary.FireTornado);
             if (GUILayout.Button("Plasma Explosion")) PlayActorBuff(PixelFxLibrary.PlasmaExplosion, follow: false);
@@ -131,7 +132,8 @@ namespace PixelFx.Samples
             settings.scale *= scale;
             current = player.Play(effect, settings, new PixelFxContext
             {
-                Binding = new PixelFxActorBinding(caster, PixelFxLayer.Middle, follow: false)
+                Binding = new PixelFxActorBinding(caster,
+                    effect == PixelFxLibrary.SnowflakeBurst ? PixelFxLayer.Upper : PixelFxLayer.Middle, follow: false)
             });
             current.Completed += _ => HideActors();
         }
