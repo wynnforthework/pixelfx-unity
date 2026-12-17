@@ -43,6 +43,7 @@ namespace PixelFx
             if (Id == PixelFxLibrary.IceSpikes) result.reach = IceSpikesEffect.DefaultReach;
             if (Id == PixelFxLibrary.Thunderclap) result.reach = ThunderclapEffect.DefaultReach;
             if (Id == PixelFxLibrary.ShieldBlock) result.sparkPalette = ShieldBlockEffect.DefaultSparkPalette();
+            if (Id == PixelFxLibrary.ClawSwipe) result.sparkPalette = ClawSwipeEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.ChargeUp) result.castDuration = ChargeUpEffect.DefaultCharge;
             if (Id == PixelFxLibrary.BallLightning || Id == PixelFxLibrary.ChainLightning ||
                 Id == PixelFxLibrary.ChargeUp || Id == PixelFxLibrary.Electrified || Id == PixelFxLibrary.LightningStrike ||
@@ -73,6 +74,7 @@ namespace PixelFx
     public static class PixelFxLibrary
     {
         public const string HeavyCleave = "melee/heavy-cleave";
+        public const string ClawSwipe = "melee/claw-swipe";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -470,6 +472,13 @@ namespace PixelFx
                 (HeavyCleaveEffect.Width, HeavyCleaveEffect.Height, HeavyCleaveEffect.OriginX, HeavyCleaveEffect.OriginY),
                 HeavyCleaveEffect.CreateRenderer,
                 0x2a0c10, 0x5c1414, 0xa3241a, 0xe0481c, 0xff8a2a, 0xffc23d, 0xfff0a0, 0xffffff),
+            new PixelFxDefinition(ClawSwipe, "Claw Swipe", "Melee", 8, 4f / 30, ClawSwipeEffect.Duration,
+                (ClawSwipeEffect.Width, ClawSwipeEffect.Height, ClawSwipeEffect.OriginX, ClawSwipeEffect.OriginY),
+                ClawSwipeEffect.CreateRenderer,
+                0x2a0808, 0x5c0f12, 0xa51d1d, 0xe2401f, 0xff8a2a, 0xffd166, 0xfff3c4, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+            },
             new PixelFxDefinition(Fireball, "Fireball", "Fire", 5, 12f / 30, FireballEffect.Duration,
                 (FireballEffect.Width, FireballEffect.Height, FireballEffect.OriginX, FireballEffect.OriginY),
                 FireballEffect.CreateRenderer,
