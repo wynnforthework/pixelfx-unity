@@ -80,6 +80,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Meteor", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.Meteor);
             if (GUILayout.Button("Dirt Explosion", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.DirtExplosion, groundY: -2.1f);
             if (GUILayout.Button("Grenade", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.Grenade);
+            if (GUILayout.Button("Smoke Bomb", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.SmokeBomb);
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
         }

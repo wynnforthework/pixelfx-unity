@@ -85,6 +85,7 @@ namespace PixelFx
         public const string BarrelExplosion = "explosions/barrel-explosion";
         public const string DirtExplosion = "explosions/dirt-explosion";
         public const string Grenade = "explosions/grenade";
+        public const string SmokeBomb = "explosions/smoke-bomb";
 
         public static IReadOnlyList<PixelFxDefinition> Effects { get; } = Array.AsReadOnly(new[]
         {
@@ -333,6 +334,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = GrenadeEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(SmokeBomb, "Smoke Bomb", "Explosions", 3, 48f / 30, SmokeBombEffect.Duration,
+                (SmokeBombEffect.Width, SmokeBombEffect.Height, SmokeBombEffect.OriginX, SmokeBombEffect.OriginY),
+                SmokeBombEffect.CreateRenderer,
+                0x0e0b14, 0x1e1828, 0x30283e, 0x463c58, 0x62567a, 0x867a9e, 0xaea4c4)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = SmokeBombEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(SpellCharge, "Spell Charge", "Arcane", 5, 16f / 30, SpellChargeEffect.Duration,
