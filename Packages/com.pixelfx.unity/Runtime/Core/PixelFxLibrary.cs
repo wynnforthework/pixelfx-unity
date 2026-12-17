@@ -83,6 +83,7 @@ namespace PixelFx
         public const string Parry = "impacts/parry";
         public const string BluntHit = "impacts/blunt-hit";
         public const string BulletImpact = "impacts/bullet-impact";
+        public const string Ricochet = "impacts/ricochet";
         public const string HeavyLanding = "impacts/heavy-landing";
         public const string ImpactFrame = "impacts/impact-frame";
         public const string CriticalHit = "impacts/crit-hit";
@@ -482,6 +483,15 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = HeavyLandingEffect.CreateLayerRenderer,
                 KeepUpright = true,
+            },
+            new PixelFxDefinition(Ricochet, "Ricochet", "Impacts", 8, 3f / 30, RicochetEffect.Duration,
+                (RicochetEffect.Width, RicochetEffect.Height, RicochetEffect.OriginX, RicochetEffect.OriginY),
+                RicochetEffect.CreateRenderer,
+                0x4a1712, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffe26b, 0xfff3a6, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = RicochetEffect.CreateLayerRenderer,
             },
             new PixelFxDefinition(BulletImpact, "Bullet Impact", "Impacts", 6, 1f / 30, BulletImpactEffect.Duration,
                 (BulletImpactEffect.Width, BulletImpactEffect.Height, BulletImpactEffect.OriginX, BulletImpactEffect.OriginY),

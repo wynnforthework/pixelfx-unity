@@ -607,6 +607,7 @@ namespace PixelFx.Editor
                     draft.lanceLength = EditorGUILayout.Slider("Lance Length (px)", draft.lanceLength, IceLanceEffect.MinLength, IceLanceEffect.MaxLength);
                     break;
                 case PixelFxLibrary.BulletImpact:
+                case PixelFxLibrary.Ricochet:
                 case PixelFxLibrary.HeavyLanding:
                     if (selectedId == PixelFxLibrary.BulletImpact)
                         draft.height = EditorGUILayout.Slider("Impact Height (px)", draft.height, BulletImpactEffect.MinHeight, BulletImpactEffect.MaxHeight);
