@@ -107,6 +107,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Spirit Flame", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.SpiritFlame);
             if (GUILayout.Button("Ball Lightning", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.BallLightning, groundY: -1f);
             if (GUILayout.Button("Plasma Ball", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.PlasmaBall, groundY: -1f);
+            if (GUILayout.Button("Spark Arc", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.SparkArc, groundY: -1f);
             if (GUILayout.Button("Chain Lightning", GUILayout.ExpandWidth(false))) PlayChainLightning();
             if (GUILayout.Button("Charge Up", GUILayout.ExpandWidth(false))) PlayChargeUp();
             if (GUILayout.Button("Electrified", GUILayout.ExpandWidth(false))) PlayElectrified();
@@ -193,7 +194,7 @@ namespace PixelFx.Samples
             {
                 Binding = new PixelFxActorBinding(caster,
                     effect == PixelFxLibrary.SnowflakeBurst || effect == PixelFxLibrary.BallLightning ||
-                    effect == PixelFxLibrary.PlasmaBall
+                    effect == PixelFxLibrary.PlasmaBall || effect == PixelFxLibrary.SparkArc
                         ? PixelFxLayer.Upper : PixelFxLayer.Middle, follow: false)
             });
             current.Completed += _ => HideActors();

@@ -44,7 +44,8 @@ namespace PixelFx
             if (Id == PixelFxLibrary.ShieldBlock) result.sparkPalette = ShieldBlockEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.ChargeUp) result.castDuration = ChargeUpEffect.DefaultCharge;
             if (Id == PixelFxLibrary.BallLightning || Id == PixelFxLibrary.ChainLightning ||
-                Id == PixelFxLibrary.ChargeUp || Id == PixelFxLibrary.Electrified || Id == PixelFxLibrary.LightningStrike)
+                Id == PixelFxLibrary.ChargeUp || Id == PixelFxLibrary.Electrified || Id == PixelFxLibrary.LightningStrike ||
+                Id == PixelFxLibrary.SparkArc)
                 result.sparkPalette = LightningBolt.DefaultSparkPalette();
             if (Id == PixelFxLibrary.HeavyLanding) result.stone = new Color32(0x4a, 0x3f, 0x69, 255);
             if (Id == PixelFxLibrary.BulletImpact) result.height = BulletImpactEffect.DefaultHeight;
@@ -97,6 +98,7 @@ namespace PixelFx
         public const string Electrified = "lightning/electrified";
         public const string LightningStrike = "lightning/lightning-strike";
         public const string PlasmaBall = "lightning/plasma-ball";
+        public const string SparkArc = "lightning/spark-arc";
         public const string HeavyLanding = "impacts/heavy-landing";
         public const string ImpactFrame = "impacts/impact-frame";
         public const string CriticalHit = "impacts/crit-hit";
@@ -500,6 +502,13 @@ namespace PixelFx
             new PixelFxDefinition(BallLightning, "Ball Lightning", "Lightning", 9, 62f / 30, BallLightningEffect.Duration,
                 (BallLightningEffect.Width, BallLightningEffect.Height, BallLightningEffect.OriginX, BallLightningEffect.OriginY),
                 BallLightningEffect.CreateRenderer, LightningBolt.Volt)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(SparkArc, "Spark Arc", "Lightning", 2, 35f / 30, SparkArcEffect.Duration,
+                (SparkArcEffect.Width, SparkArcEffect.Height, SparkArcEffect.OriginX, SparkArcEffect.OriginY),
+                SparkArcEffect.CreateRenderer, LightningBolt.Volt)
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 KeepUpright = true,

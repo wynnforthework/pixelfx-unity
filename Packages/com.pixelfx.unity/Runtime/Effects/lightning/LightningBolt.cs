@@ -243,10 +243,11 @@ namespace PixelFx
             Flush(colors[3], colors[5], colors[5], colors[7], Min(1, (power - 0.45) * 1.6));
         }
 
-        internal void Stroke(double power, double scale, bool flash, double core = 0, double minY = double.NegativeInfinity)
+        internal void Stroke(double power, double scale, bool flash, double core = 0,
+            double minY = double.NegativeInfinity, double light = 0.5)
         {
             if (power <= 0.02) return;
-            DrawPaths(power, 0.5, scale, false, core: core, minY: minY);
+            DrawPaths(power, light, scale, false, core: core, minY: minY);
             if (flash) Flush(colors[3], colors[6], colors[7], colors[7]);
             else Flush(colors[2], colors[4], colors[5], colors[7]);
         }
