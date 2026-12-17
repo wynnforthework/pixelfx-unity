@@ -42,6 +42,8 @@ namespace PixelFx.Samples
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Layered Fireball")) PlayLayeredFireball();
             if (GUILayout.Button("Ground Slam")) PlayGroundEffect(PixelFxLibrary.GroundSlam);
+            // Leave space for the rising cloud below the toolbar.
+            if (GUILayout.Button("Big Explosion")) PlayGroundEffect(PixelFxLibrary.BigExplosion, groundY: -2.3f, scale: 0.85f);
             if (GUILayout.Button("Hit Flash")) PlayHitFlash();
             if (GUILayout.Button("Divine Shield")) PlayActorBuff(PixelFxLibrary.DivineShield);
             if (GUILayout.Button("Blessing")) PlayActorBuff(PixelFxLibrary.Blessing);
@@ -103,14 +105,16 @@ namespace PixelFx.Samples
             current.Completed += _ => HideActors();
         }
 
-        private void PlayGroundEffect(string effect)
+        private void PlayGroundEffect(string effect, float groundY = 0, float scale = 1)
         {
             current?.Stop();
             EnsureActors();
             caster.enabled = true;
             target.enabled = false;
-            caster.transform.position = transform.position + new Vector3(3.3f, 1, 0);
-            current = player.Play(effect, context: new PixelFxContext
+            caster.transform.position = transform.position + new Vector3(3.3f, groundY + 1, 0);
+            var settings = PixelFxLibrary.Get(effect).Defaults();
+            settings.scale *= scale;
+            current = player.Play(effect, settings, new PixelFxContext
             {
                 Binding = new PixelFxActorBinding(caster, PixelFxLayer.Middle, follow: false)
             });
