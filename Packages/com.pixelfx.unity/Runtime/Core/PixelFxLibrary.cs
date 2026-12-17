@@ -45,6 +45,7 @@ namespace PixelFx
             if (Id == PixelFxLibrary.ShieldBlock) result.sparkPalette = ShieldBlockEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.ClawSwipe) result.sparkPalette = ClawSwipeEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.DaggerFlurry) result.sparkPalette = DaggerFlurryEffect.DefaultSparkPalette();
+            if (Id == PixelFxLibrary.DoubleSlash) result.sparkPalette = DoubleSlashEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.ChargeUp) result.castDuration = ChargeUpEffect.DefaultCharge;
             if (Id == PixelFxLibrary.BallLightning || Id == PixelFxLibrary.ChainLightning ||
                 Id == PixelFxLibrary.ChargeUp || Id == PixelFxLibrary.Electrified || Id == PixelFxLibrary.LightningStrike ||
@@ -77,6 +78,7 @@ namespace PixelFx
         public const string HeavyCleave = "melee/heavy-cleave";
         public const string ClawSwipe = "melee/claw-swipe";
         public const string DaggerFlurry = "melee/dagger-flurry";
+        public const string DoubleSlash = "melee/double-slash";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -485,6 +487,13 @@ namespace PixelFx
                 (DaggerFlurryEffect.Width, DaggerFlurryEffect.Height, DaggerFlurryEffect.OriginX, DaggerFlurryEffect.OriginY),
                 DaggerFlurryEffect.CreateRenderer,
                 0x1b1630, 0x3a2f63, 0x6150a3, 0x9480d8, 0xc7b8f5, 0xefe9ff, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+            },
+            new PixelFxDefinition(DoubleSlash, "Double Slash", "Melee", 6, 6f / 30, DoubleSlashEffect.Duration,
+                (DoubleSlashEffect.Width, DoubleSlashEffect.Height, DoubleSlashEffect.OriginX, DoubleSlashEffect.OriginY),
+                DoubleSlashEffect.CreateRenderer,
+                0x2a0a22, 0x5e1238, 0xa01f4e, 0xe0386a, 0xff86a6, 0xffd2dd, 0xffffff)
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
             },

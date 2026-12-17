@@ -11,16 +11,18 @@ namespace PixelFx
         internal readonly double TipAngle;
         private readonly double radius, squash, lift, cosine, sine, first, direction, width, hold, trail;
         private readonly double halfX, halfY;
+        private readonly bool lens;
 
         internal MeleeSlash(double x, double y, double radius, double squash, double rotation,
             double first, int direction, double span, double width, double start,
-            double sweep, double hold, double trail, double lift = 0)
+            double sweep, double hold, double trail, double lift = 0, bool lens = false)
         {
             X = x;
             Y = y;
             this.radius = radius;
             this.squash = squash;
             this.lift = lift;
+            this.lens = lens;
             cosine = Cos(rotation);
             sine = Sin(rotation);
             this.first = first;
@@ -38,6 +40,16 @@ namespace PixelFx
             Tip = Edge(span);
             var next = Edge(span + 0.01);
             TipAngle = Atan2(next.Y - Tip.Y, next.X - Tip.X);
+        }
+
+        // Place a circular stroke so that its tangent at the crossing has the requested angle.
+        internal static MeleeSlash Through(double x, double y, double tangent, int direction,
+            double radius, double span, double width, double start, double sweep, double hold, double trail,
+            double at = 0.55, bool lens = false)
+        {
+            double normal = tangent - direction * PI / 2;
+            return new MeleeSlash(x - Cos(normal) * radius, y - Sin(normal) * radius, radius, 1, 0,
+                normal - direction * span * at, direction, span, width, start, sweep, hold, trail, lens: lens);
         }
 
         private static double Length(double x, double y) => Sqrt(x * x + y * y);
@@ -83,7 +95,7 @@ namespace PixelFx
             return (r, u < 0 ? u + 2 * PI : u);
         }
 
-        internal void Draw(PixelPainter painter, uint[] colors, double time)
+        internal void Draw(PixelPainter painter, uint[] colors, double time, double heat = 0)
         {
             double elapsed = time - Start, life = Sweep + hold + trail;
             if (elapsed < 0 || elapsed >= life + 0.2) return;
@@ -93,24 +105,26 @@ namespace PixelFx
             if (to - from > 0.01)
             {
                 painter.Shade(X - halfX, Y - halfY, X + halfX, Y + halfY,
-                    (slash: this, from, to, age, w, colors), static (x, y, s) =>
+                    (slash: this, from, to, age, w, colors, heat), static (x, y, s) =>
                     {
                         var (r, u) = s.slash.Unproject(x, y);
                         double depth = s.slash.radius - r;
                         if (u < s.from || u > s.to || depth < 0 || depth > s.w) return default;
                         double v = (u - s.from) / (s.to - s.from);
-                        double thickness = s.w * Pow(Sin(PI * Pow(v, 2.2)), 0.6);
+                        double thickness = s.w * (s.slash.lens
+                            ? Pow(Sin(PI * v), 0.75)
+                            : Pow(Sin(PI * Pow(v, 2.2)), 0.6));
                         if (thickness < 0.35 || depth > thickness) return default;
                         double q = depth / thickness;
                         int last = s.colors.Length - 1;
-                        int shade = q < 0.22 && s.age < 0.5 ? 0 :
-                            (int)Floor(q * last * 0.75 + s.age * 2.4 - v * 0.8 + 0.4 + 0.5);
-                        return (s.colors[last - Clamp(shade, 0, last)], Min(1, v / 0.4));
+                        int shade = (q < 0.22 && s.age < 0.5) || q < s.heat * 0.7 ? 0 :
+                            (int)Floor(q * last * 0.75 + s.age * 2.4 - v * 0.8 + 0.4 - s.heat * 3 + 0.5);
+                        return (s.colors[last - Clamp(shade, 0, last)], Min(1, v / (s.slash.lens ? 0.1 : 0.4)));
                     });
                 double r = radius - w * 0.4;
                 for (double u = from; u <= to; u += 0.3)
                 {
-                    double glow = 0.22 * (1 - age) * ((u - from) / (to - from));
+                    double glow = (0.22 + heat * 0.3) * (1 - age) * ((u - from) / (to - from));
                     if (glow <= 0.004) continue;
                     var p = Project(u, r, lift * (radius - r));
                     painter.Glow(p.X, p.Y, 5 + w, colors[colors.Length - 3], glow);

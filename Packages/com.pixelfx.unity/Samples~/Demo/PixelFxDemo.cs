@@ -30,6 +30,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Heavy Cleave")) Play(PixelFxLibrary.HeavyCleave);
             if (GUILayout.Button("Claw Swipe")) PlayGroundEffect(PixelFxLibrary.ClawSwipe, groundY: -1f);
             if (GUILayout.Button("Dagger Flurry")) PlayGroundEffect(PixelFxLibrary.DaggerFlurry, groundY: -1f);
+            if (GUILayout.Button("Double Slash")) PlayGroundEffect(PixelFxLibrary.DoubleSlash, groundY: -1f);
             if (GUILayout.Button("Hit Spark")) Play(PixelFxLibrary.HitSpark);
             if (GUILayout.Button("Zap Hit")) PlayZapHit();
             if (GUILayout.Button("Parry")) Play(PixelFxLibrary.Parry);
@@ -202,7 +203,8 @@ namespace PixelFx.Samples
                     effect == PixelFxLibrary.SnowflakeBurst || effect == PixelFxLibrary.BallLightning ||
                     effect == PixelFxLibrary.PlasmaBall || effect == PixelFxLibrary.SparkArc ||
                     effect == PixelFxLibrary.StormCloud || effect == PixelFxLibrary.TeslaCoil ||
-                    effect == PixelFxLibrary.ClawSwipe || effect == PixelFxLibrary.DaggerFlurry
+                    effect == PixelFxLibrary.ClawSwipe || effect == PixelFxLibrary.DaggerFlurry ||
+                    effect == PixelFxLibrary.DoubleSlash
                         ? PixelFxLayer.Upper : PixelFxLayer.Middle, follow: false)
             });
             current.Completed += _ => HideActors();
