@@ -59,6 +59,7 @@ namespace PixelFx
         public const string Brazier = "fire/brazier";
         public const string Candle = "fire/candle";
         public const string Torch = "fire/torch";
+        public const string SpiritFlame = "fire/spirit-flame";
         public const string DivineShield = "holy/divine-shield";
         public const string Blessing = "holy/blessing";
         public const string Halo = "holy/halo";
@@ -193,6 +194,14 @@ namespace PixelFx
                 (TorchEffect.Width, TorchEffect.Height, TorchEffect.OriginX, TorchEffect.OriginY),
                 TorchEffect.CreateRenderer,
                 0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Middle,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(SpiritFlame, "Spirit Flame", "Fire", 7, 0.6f, SpiritFlameEffect.Duration,
+                (SpiritFlameEffect.Width, SpiritFlameEffect.Height, SpiritFlameEffect.OriginX, SpiritFlameEffect.OriginY),
+                SpiritFlameEffect.CreateRenderer,
+                0x040a16, 0x08203a, 0x0b3a52, 0x0f5e6e, 0x16908e, 0x2cc4b4, 0x7ef0dc, 0xc8fff2, 0xffffff)
             {
                 DefaultActorAnchor = PixelFxLayer.Middle,
                 KeepUpright = true,

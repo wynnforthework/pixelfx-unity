@@ -73,6 +73,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Brazier", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.Brazier);
             if (GUILayout.Button("Candle", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.Candle);
             if (GUILayout.Button("Torch", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.Torch);
+            if (GUILayout.Button("Spirit Flame", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.SpiritFlame);
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
         }
