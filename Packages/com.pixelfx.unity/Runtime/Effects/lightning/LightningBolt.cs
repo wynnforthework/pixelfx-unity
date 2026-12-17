@@ -148,6 +148,36 @@ namespace PixelFx
             touched.Clear();
         }
 
+        // Reconstruct a spark at any point in the loop, including its floor bounces.
+        internal void DrawSpark(double x, double y, double vx, double vy, double age, double life, uint[] sparks)
+        {
+            const double step = 1.0 / 120;
+            for (double t = 0; t < age; t += step)
+            {
+                double dt = Min(step, age - t);
+                vy += 950 * 0.45 * dt;
+                vx -= vx * 2.2 * dt;
+                vy -= vy * 2.2 * dt;
+                x += vx * dt;
+                double next = y + vy * dt;
+                if (vy > 0 && y <= 0 && next >= 0)
+                {
+                    vy *= -0.45;
+                    vx *= 0.7;
+                    y = -0.25;
+                }
+                else y = next;
+            }
+            double speed = Sqrt(vx * vx + vy * vy);
+            if (speed == 0) speed = 1;
+            double k = 1 - age / life, length = Min(9, 1 + speed * 0.022);
+            double dx = vx / speed * length, dy = vy / speed * length;
+            uint head = k > 0.6 ? sparks[0] : k > 0.3 ? sparks[1] : sparks[2];
+            painter.Line(x - dx, y - dy, x - dx * 0.4, y - dy * 0.4, k > 0.5 ? head : sparks[3]);
+            painter.Line(x - dx * 0.45, y - dy * 0.45, x, y, head);
+            painter.Glow(x, y, 3, head, 0.45 * k);
+        }
+
         internal void Crackle(double power, double light)
         {
             if (power <= 0.02) return;

@@ -17,6 +17,7 @@ namespace PixelFx
         internal PixelFxStage? LayeredStage { get; set; }
         internal PixelFxLayer? DefaultActorAnchor { get; set; }
         internal bool UsesProjectedActorMask { get; set; }
+        internal bool UsesBackActorMask { get; set; }
         internal bool KeepUpright { get; set; }
         private readonly int seed;
         private readonly uint[] palette;
@@ -42,7 +43,8 @@ namespace PixelFx
             if (Id == PixelFxLibrary.IceSpikes) result.reach = IceSpikesEffect.DefaultReach;
             if (Id == PixelFxLibrary.ShieldBlock) result.sparkPalette = ShieldBlockEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.ChargeUp) result.castDuration = ChargeUpEffect.DefaultCharge;
-            if (Id == PixelFxLibrary.BallLightning || Id == PixelFxLibrary.ChainLightning || Id == PixelFxLibrary.ChargeUp)
+            if (Id == PixelFxLibrary.BallLightning || Id == PixelFxLibrary.ChainLightning ||
+                Id == PixelFxLibrary.ChargeUp || Id == PixelFxLibrary.Electrified)
                 result.sparkPalette = LightningBolt.DefaultSparkPalette();
             if (Id == PixelFxLibrary.HeavyLanding) result.stone = new Color32(0x4a, 0x3f, 0x69, 255);
             if (Id == PixelFxLibrary.BulletImpact) result.height = BulletImpactEffect.DefaultHeight;
@@ -92,6 +94,7 @@ namespace PixelFx
         public const string BallLightning = "lightning/ball-lightning";
         public const string ChainLightning = "lightning/chain-lightning";
         public const string ChargeUp = "lightning/charge-up";
+        public const string Electrified = "lightning/electrified";
         public const string HeavyLanding = "impacts/heavy-landing";
         public const string ImpactFrame = "impacts/impact-frame";
         public const string CriticalHit = "impacts/crit-hit";
@@ -499,6 +502,17 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 KeepUpright = true,
             },
+            new PixelFxDefinition(Electrified, "Electrified", "Lightning", 5, 4f / 30, ElectrifiedEffect.Duration,
+                (ElectrifiedEffect.Width, ElectrifiedEffect.Height, ElectrifiedEffect.OriginX, ElectrifiedEffect.OriginY),
+                ElectrifiedEffect.CreateRenderer, LightningBolt.Volt)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = ElectrifiedEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                UsesBackActorMask = true,
+                KeepUpright = true,
+            },
             new PixelFxDefinition(ChargeUp, "Charge Up", "Lightning", 4, 50f / 30, ChargeUpEffect.Duration,
                 (ChargeUpEffect.Width, ChargeUpEffect.Height, ChargeUpEffect.OriginX, ChargeUpEffect.OriginY),
                 ChargeUpEffect.CreateRenderer, LightningBolt.Volt)
@@ -562,6 +576,7 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = FreezeEffect.CreateLayerRenderer,
+                UsesBackActorMask = true,
                 UsesProjectedActorMask = true,
                 KeepUpright = true,
             },

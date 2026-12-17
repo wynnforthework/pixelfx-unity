@@ -107,6 +107,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Ball Lightning", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.BallLightning, groundY: -1f);
             if (GUILayout.Button("Chain Lightning", GUILayout.ExpandWidth(false))) PlayChainLightning();
             if (GUILayout.Button("Charge Up", GUILayout.ExpandWidth(false))) PlayChargeUp();
+            if (GUILayout.Button("Electrified", GUILayout.ExpandWidth(false))) PlayElectrified();
             if (GUILayout.Button("Meteor", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.Meteor);
             if (GUILayout.Button("Dirt Explosion", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.DirtExplosion, groundY: -2.1f);
             if (GUILayout.Button("Grenade", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.Grenade);
@@ -137,6 +138,12 @@ namespace PixelFx.Samples
                 Hits = new[] { new PixelFxHit(hit, 1, new PixelFxActorBinding(target, PixelFxLayer.Upper, target.transform)) },
             });
             current.Completed += _ => HideActors();
+        }
+
+        private void PlayElectrified()
+        {
+            EnsureActors();
+            PlayGroundEffect(PixelFxLibrary.Electrified, groundY: -1f, scale: 32f / actorSprite.pixelsPerUnit);
         }
 
         private void PlayChargeUp()

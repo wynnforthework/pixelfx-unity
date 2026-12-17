@@ -61,8 +61,7 @@ namespace PixelFx
             int actorVersion = 0;
             Vector3 chest = default;
             Matrix4x4 actorToSurface = default;
-            // Freeze consumes the projected silhouette before emitting particles on either layer.
-            if (timeline.ActorMask != null && (pass != PixelFxRenderPass.Back || timeline.Id == PixelFxLibrary.Freeze))
+            if (timeline.ActorMask != null && (pass != PixelFxRenderPass.Back || timeline.Definition.UsesBackActorMask))
             {
                 var binding = timeline.BindingFor(stage, 0);
                 timeline.ActorMask.Update(binding.Actor);

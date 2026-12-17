@@ -175,6 +175,12 @@ namespace PixelFx
                 return CellAt(sx, -sy, grid);
             }
 
+            internal bool IsOuterEdge(double x, double y)
+            {
+                var (column, row) = Cell(x, y);
+                return mask.IsOutline(column, row);
+            }
+
             // Sample the covered edge pixel itself, one source texel inside the outline.
             internal bool IsInnerEdge(double x, double y)
             {
