@@ -110,15 +110,7 @@ namespace PixelFx
 
         private static double OutCubic(double u) => 1 - Pow(1 - u, 3);
 
-        private void Ring(double radius, double width, uint ink, double alpha)
-        {
-            double inner = Max(0, radius - width);
-            painter.Shade(-radius, -radius, radius, radius,
-                (low: inner * inner, high: radius * radius, ink, alpha), static (x, y, s) =>
-                {
-                    double d = x * x + y * y;
-                    return d >= s.low && d <= s.high ? (s.ink, s.alpha) : default;
-                });
-        }
+        private void Ring(double radius, double width, uint ink, double alpha) =>
+            ExplosionDrawing.Ring(painter, radius, width, ink, alpha);
     }
 }

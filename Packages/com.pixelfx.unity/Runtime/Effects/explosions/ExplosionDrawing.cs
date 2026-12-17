@@ -83,6 +83,17 @@ namespace PixelFx
             }
         }
 
+        internal static void Ring(PixelPainter painter, double radius, double width, uint ink, double alpha)
+        {
+            double inner = Max(0, radius - width);
+            painter.Shade(-radius, -radius, radius, radius,
+                (low: inner * inner, high: radius * radius, ink, alpha), static (x, y, s) =>
+                {
+                    double d = x * x + y * y;
+                    return d >= s.low && d <= s.high ? (s.ink, s.alpha) : default;
+                });
+        }
+
         internal static void Sparkle(PixelPainter p, double x, double y, double arm, uint ink, uint tip, double strength)
         {
             int n = (int)Floor(arm + 0.5);
