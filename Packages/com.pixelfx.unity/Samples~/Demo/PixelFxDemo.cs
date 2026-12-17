@@ -75,6 +75,11 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Plasma Explosion")) PlayActorBuff(PixelFxLibrary.PlasmaExplosion, follow: false);
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Frost Breath", GUILayout.ExpandWidth(false)))
+            {
+                EnsureActors();
+                PlayDirectedFire(PixelFxLibrary.FrostBreath, casterMouth);
+            }
             if (GUILayout.Button("Fire Breath", GUILayout.ExpandWidth(false)))
             {
                 EnsureActors();
@@ -149,7 +154,8 @@ namespace PixelFx.Samples
             current = player.Play(effect, context: new PixelFxContext
             {
                 Direction = Vector2.right,
-                Binding = new PixelFxActorBinding(caster, PixelFxLayer.Upper, anchor),
+                Binding = new PixelFxActorBinding(caster,
+                    effect == PixelFxLibrary.FrostBreath ? PixelFxLayer.Middle : PixelFxLayer.Upper, anchor),
             });
             current.Completed += _ => HideActors();
         }

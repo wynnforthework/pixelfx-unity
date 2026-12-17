@@ -88,6 +88,7 @@ namespace PixelFx
         public const string SnowflakeBurst = "ice/snowflake-burst";
         public const string IcicleFall = "ice/icicle-fall";
         public const string IceLance = "ice/ice-lance";
+        public const string FrostBreath = "ice/frost-breath";
         public const string SpellCharge = "arcane/spell-charge";
         public const string MagicCircleCast = "arcane/magic-circle-cast";
         public const string SmallExplosion = "explosions/small-explosion";
@@ -465,6 +466,14 @@ namespace PixelFx
                 (CriticalHitEffect.Width, CriticalHitEffect.Height, CriticalHitEffect.OriginX, CriticalHitEffect.OriginY),
                 CriticalHitEffect.CreateRenderer,
                 0x2a0510, 0x5c0a1c, 0xa3142a, 0xe0302c, 0xff7a2a, 0xffc23d, 0xfff09a, 0xffffff),
+            new PixelFxDefinition(FrostBreath, "Frost Breath", "Ice", 11, 10f / 30, FrostBreathEffect.Duration,
+                (FrostBreathEffect.Width, FrostBreathEffect.Height, FrostBreathEffect.OriginX, FrostBreathEffect.OriginY),
+                FrostBreathEffect.CreateRenderer,
+                0x151a3d, 0x212f6b, 0x2c58aa, 0x3a8bd8, 0x62c8f4, 0xa6ecff, 0xdcfbff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                CreateLayerRenderer = FrostBreathEffect.CreateLayerRenderer,
+            },
             new PixelFxDefinition(IceLance, "Ice Lance", "Ice", 13, 7f / 30, IceLanceEffect.Duration,
                 (IceLanceEffect.Width, IceLanceEffect.Height, IceLanceEffect.OriginX, IceLanceEffect.OriginY),
                 IceLanceEffect.CreateRenderer,
