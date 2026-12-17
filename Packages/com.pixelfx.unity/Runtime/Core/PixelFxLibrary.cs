@@ -39,6 +39,7 @@ namespace PixelFx
         public PixelFxSettings Defaults()
         {
             var result = new PixelFxSettings { seed = seed, palette = new Color[palette.Length] };
+            if (Id == PixelFxLibrary.CartoonPow) result.text = CartoonPowEffect.DefaultText;
             for (int i = 0; i < palette.Length; i++)
                 result.palette[i] = new Color32((byte)(palette[i] >> 16), (byte)(palette[i] >> 8), (byte)palette[i], 255);
             return result;
@@ -90,6 +91,7 @@ namespace PixelFx
         public const string PlasmaExplosion = "explosions/plasma-explosion";
         public const string FireworkBurst = "explosions/firework-burst";
         public const string FireworkRocket = "explosions/firework-rocket";
+        public const string CartoonPow = "explosions/cartoon-pow";
 
         public static IReadOnlyList<PixelFxDefinition> Effects { get; } = Array.AsReadOnly(new[]
         {
@@ -348,6 +350,14 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = SmokeBombEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(CartoonPow, "Cartoon POW", "Explosions", 5, 12f / 30, CartoonPowEffect.Duration,
+                (CartoonPowEffect.Width, CartoonPowEffect.Height, CartoonPowEffect.OriginX, CartoonPowEffect.OriginY),
+                CartoonPowEffect.CreateRenderer,
+                0x1a0e14, 0x6e1a12, 0xc8361a, 0xf47a24, 0xffc23c, 0xfff07a, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Middle,
                 KeepUpright = true,
             },
             new PixelFxDefinition(Implosion, "Implosion", "Explosions", 2, 12f / 30, ImplosionEffect.Duration,

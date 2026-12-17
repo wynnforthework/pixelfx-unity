@@ -592,6 +592,10 @@ namespace PixelFx.Editor
             }
             switch (selectedId)
             {
+                case PixelFxLibrary.CartoonPow:
+                    draft.text = EditorGUILayout.TextField(new GUIContent("Text",
+                        "Short words in the PixelFX font. Supports Latin letters, digits and selected punctuation."), draft.text ?? defaults.text);
+                    break;
                 case PixelFxLibrary.HeavyCleave:
                     draft.bladeWidth = EditorGUILayout.Slider("Blade Width", draft.bladeWidth, 0.4f, 1.7f);
                     draft.sparks = EditorGUILayout.Slider("Spark Density", draft.sparks, 0, 2);
