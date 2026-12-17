@@ -128,7 +128,16 @@ namespace PixelFx
                         p.Glow(q.X, q.Y, 7, Hot[2], 0.45);
                         break;
                     case Kind.Flake:
-                        p.Dot(q.X, q.Y, q.Color, Min(1, k * 3));
+                        double alpha = Min(1, k * 3);
+                        p.Dot(q.X, q.Y, q.Color, alpha);
+                        if (q.Size > 1.3)
+                        {
+                            uint edge = Scale(q.Color, 0.8);
+                            p.Dot(q.X - 1, q.Y, edge, alpha * 0.8);
+                            p.Dot(q.X + 1, q.Y, edge, alpha * 0.8);
+                            p.Dot(q.X, q.Y - 1, edge, alpha * 0.8);
+                            p.Dot(q.X, q.Y + 1, edge, alpha * 0.8);
+                        }
                         break;
                     case Kind.Grit:
                         if (!skipGrit && k > 0.125) DrawGrit(p, q);
