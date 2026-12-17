@@ -40,15 +40,17 @@ namespace PixelFx
         protected PixelFxRandom random;
         protected double time;
         private readonly int seed;
+        private readonly bool hasGround;
         private readonly (uint Head, uint Bright, uint Warm, uint Tail) sparks;
         private int steps;
 
         protected ExplosionParticles(int seed, SmallExplosionEffect.Stone stone, int rockCount,
-            (uint Head, uint Bright, uint Warm, uint Tail) sparks)
+            (uint Head, uint Bright, uint Warm, uint Tail) sparks, bool hasGround = true)
         {
             this.seed = seed;
             this.stone = stone;
             this.sparks = sparks;
+            this.hasGround = hasGround;
             random = new PixelFxRandom(seed);
             rocks = new Rock[rockCount];
         }
@@ -270,7 +272,7 @@ namespace PixelFx
             }
             double nextY = p.Y + p.Vy * Step;
             p.X += p.Vx * Step;
-            if (p.Vy > 0 && p.Y <= 0 && nextY >= 0)
+            if (hasGround && p.Vy > 0 && p.Y <= 0 && nextY >= 0)
             {
                 switch (p.Kind)
                 {
