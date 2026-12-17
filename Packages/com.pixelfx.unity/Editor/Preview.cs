@@ -25,6 +25,8 @@ namespace PixelFx.Editor
         {
             if (timeline.Id == PixelFxLibrary.FireballThrow)
                 thumbnailTime = timeline.CastTime + timeline.FlightTime + 0.16f;
+            else if (timeline.Id == PixelFxLibrary.ChargeUp)
+                thumbnailTime += timeline.Settings.castDuration - ChargeUpEffect.DefaultCharge;
             float time = thumbnailTime / PlaybackSpeed;
             var surface = surfaces[0];
             if (!timeline.Sample(Mathf.Min(time, Duration - 0.0001f), 0, out var stage, out float localTime, out _, out _, out float strength))

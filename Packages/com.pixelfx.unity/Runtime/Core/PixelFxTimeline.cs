@@ -92,6 +92,12 @@ namespace PixelFx
                 fireball = new FireballThrowTimeline(context, Settings, direction, angle);
                 Duration = (CastTime + FlightTime + definition.Duration) / Settings.playbackSpeed;
             }
+            else if (id == PixelFxLibrary.ChargeUp)
+            {
+                Settings.castDuration = Limit(Settings.castDuration, ChargeUpEffect.MinCharge,
+                    ChargeUpEffect.MaxCharge, ChargeUpEffect.DefaultCharge);
+                Duration = (Settings.castDuration + ChargeUpEffect.ReleaseDuration) / Settings.playbackSpeed;
+            }
             else
             {
                 Duration = definition.Duration / Settings.playbackSpeed;

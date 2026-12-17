@@ -175,6 +175,15 @@ namespace PixelFx
                 return CellAt(sx, -sy, grid);
             }
 
+            // Sample the covered edge pixel itself, one source texel inside the outline.
+            internal bool IsInnerEdge(double x, double y)
+            {
+                var (column, row) = Cell(x, y);
+                return mask.SourcePixel(column, row).a != 0
+                    && (mask.SourcePixel(column - 1, row).a == 0 || mask.SourcePixel(column + 1, row).a == 0
+                        || mask.SourcePixel(column, row - 1).a == 0 || mask.SourcePixel(column, row + 1).a == 0);
+            }
+
             internal Color32 Sample(double x, double y, int rowLimit = int.MaxValue)
             {
                 var (column, row) = Cell(x, y);

@@ -645,6 +645,10 @@ namespace PixelFx.Editor
                     draft.bladeWidth = EditorGUILayout.Slider("Blade Width", draft.bladeWidth, 0.4f, 1.7f);
                     draft.sparks = EditorGUILayout.Slider("Spark Density", draft.sparks, 0, 2);
                     break;
+                case PixelFxLibrary.ChargeUp:
+                    draft.castDuration = EditorGUILayout.Slider("Charge Duration", draft.castDuration,
+                        ChargeUpEffect.MinCharge, ChargeUpEffect.MaxCharge);
+                    break;
                 case PixelFxLibrary.FireballThrow:
                     draft.castDuration = EditorGUILayout.Slider("Cast Duration", draft.castDuration, 0, 4);
                     draft.flightSpeed = EditorGUILayout.Slider("Flight Speed", draft.flightSpeed, 0.25f, 40);
