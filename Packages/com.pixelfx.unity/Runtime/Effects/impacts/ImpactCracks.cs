@@ -4,10 +4,11 @@ using static PixelFx.PixelPainter;
 
 namespace PixelFx
 {
-    internal sealed class GroundSlamCracks
+    internal sealed class ImpactCracks
     {
         internal static readonly uint Soot = Hex(0x0d0a12);
-        private readonly Crack[] cracks = new Crack[10];
+        private readonly Crack[] cracks;
+        private readonly double growthTime;
         private readonly List<(Point Point, double Life, double Phase)> embers = new List<(Point, double, double)>();
         private readonly uint[] colors;
         private readonly uint lip;
@@ -24,26 +25,29 @@ namespace PixelFx
             internal readonly List<Point[]> Paths = new List<Point[]>();
         }
 
-        internal GroundSlamCracks(ref PixelFxRandom rng, uint[] colors, uint lip)
+        internal ImpactCracks(ref PixelFxRandom rng, uint[] colors, uint lip, int count, double minLength, double maxLength,
+            double dive, double maxDepth, double forks, double maxOffset, double growthTime)
         {
             this.colors = colors;
             this.lip = lip;
+            this.growthTime = growthTime;
+            cracks = new Crack[count];
             for (int i = 0; i < cracks.Length; i++)
             {
                 int side = i % 2 == 0 ? -1 : 1;
-                double dip = 0.06 + Pow(rng.Range(0, 1), 1.7) * 0.55;
-                double length = rng.Range(22, 58) * (1 - 0.5 * dip / (0.55 + 0.06));
+                double dip = 0.06 + Pow(rng.Range(0, 1), 1.7) * dive;
+                double length = rng.Range(minLength, maxLength) * (1 - 0.5 * dip / (dive + 0.06));
                 double angle = side > 0 ? dip : PI - dip;
-                var root = new Point(side * rng.Range(2, 9), rng.Range(0.5, 1.5), 0);
-                var main = Walk(ref rng, root, angle, length, 0.55, 2, 4);
+                var root = new Point(side * rng.Range(2, maxOffset), rng.Range(0.5, 1.5), 0);
+                var main = Walk(ref rng, root, angle, length, 0.55, 2, 4, maxDepth);
                 var crack = new Crack { Length = length, Delay = rng.Range(0, 0.035) };
                 crack.Paths.Add(main);
                 for (int j = 2; j < main.Length - 1; j++)
                 {
-                    if (rng.Range(0, 1) >= 0.7 * 0.4) continue;
+                    if (rng.Range(0, 1) >= forks * 0.4) continue;
                     double forkAngle = angle + (rng.Range(0, 1) < 0.5 ? -1 : 1) * rng.Range(0.45, 1);
                     double forkLength = rng.Range(3, 9) * (1 - 0.5 * j / main.Length);
-                    crack.Paths.Add(Walk(ref rng, main[j], forkAngle, forkLength, 0.7, 1.5, 3));
+                    crack.Paths.Add(Walk(ref rng, main[j], forkAngle, forkLength, 0.7, 1.5, 3, maxDepth));
                 }
                 cracks[i] = crack;
             }
@@ -58,7 +62,7 @@ namespace PixelFx
         }
 
         private static Point[] Walk(ref PixelFxRandom rng, Point start, double angle, double length,
-            double jitter, double minStep, double maxStep)
+            double jitter, double minStep, double maxStep, double maxDepth)
         {
             var points = new List<Point> { start };
             double x = start.X, y = start.Y, distance = 0, heading = angle;
@@ -67,7 +71,7 @@ namespace PixelFx
                 double step = Min(length - distance, rng.Range(minStep, maxStep));
                 heading += rng.Range(-jitter, jitter) + (angle - heading) * 0.45;
                 x += Cos(heading) * step;
-                y = Clamp(y + Sin(heading) * step, 0.5, 22);
+                y = Clamp(y + Sin(heading) * step, 0.5, maxDepth);
                 distance += step;
                 points.Add(new Point(x, y, start.Distance + distance));
             }
@@ -79,7 +83,7 @@ namespace PixelFx
             if (fade <= 0) return;
             foreach (var crack in cracks)
             {
-                double growth = crack.Length * GroundSlamEffect.OutCubic(Clamp((time - crack.Delay) / 0.1, 0, 1));
+                double growth = crack.Length * (1 - Pow(1 - Clamp((time - crack.Delay) / growthTime, 0, 1), 3));
                 foreach (var path in crack.Paths)
                 for (int i = 1; i < path.Length; i++)
                 {

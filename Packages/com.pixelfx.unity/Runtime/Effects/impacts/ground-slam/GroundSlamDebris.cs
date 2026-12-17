@@ -10,12 +10,10 @@ namespace PixelFx
     {
         private const double Step = ImpactParticles.Step, Tau = 2 * PI;
         private static readonly uint[] SmokeRamp = { Hex(0x7b6f72), Hex(0x5d5660), Hex(0x433d48), Hex(0x2b2630), Hex(0x1a171e) };
-        private static readonly uint Outline = Hex(0x1a1422);
-        private static readonly double LightAngle = Atan2(-1, -1);
         private readonly List<Particle> particles = new List<Particle>(448);
         private readonly Particle[] initialParticles;
         private readonly Rock[] initialRocks = new Rock[20], rocks = new Rock[20];
-        private readonly Stone stone;
+        private readonly ImpactStone stone;
         private readonly uint[] colors, gritColors, waveGritColors;
         private readonly uint dustLit;
         private readonly PixelFxRandom initialRandom;
@@ -41,7 +39,7 @@ namespace PixelFx
             internal double[] OutlineRadii;
         }
 
-        internal GroundSlamDebris(PixelFxRandom random, Stone stone, uint[] colors)
+        internal GroundSlamDebris(PixelFxRandom random, ImpactStone stone, uint[] colors)
         {
             rng = random;
             this.stone = stone;
@@ -301,7 +299,8 @@ namespace PixelFx
         internal void DrawFront(PixelPainter painter)
         {
             foreach (var rock in rocks)
-                if (rock.Life > 0) DrawRock(painter, rock);
+                if (rock.Life > 0) ImpactShapes.DrawRock(painter, stone, rock.X, rock.Y, rock.Size, rock.Life,
+                    rock.Angle, rock.OutlineRadii);
             foreach (var p in particles)
             {
                 if (p.Delay > 0) continue;
@@ -345,29 +344,6 @@ namespace PixelFx
             painter.Line(p.X - dx, p.Y - dy, p.X - dx * 0.4, p.Y - dy * 0.4, life > 0.5 ? head : colors[3]);
             painter.Line(p.X - dx * 0.45, p.Y - dy * 0.45, p.X, p.Y, head);
             painter.Glow(p.X, p.Y, 3, head, 0.45 * life);
-        }
-
-        private void DrawRock(PixelPainter painter, Rock rock)
-        {
-            double radius = 0.75 + rock.Size * 0.8, fade = Min(1, rock.Life / 0.5);
-            double cos = Cos(rock.Angle), sin = Sin(rock.Angle);
-            painter.Shade(rock.X - radius - 2, rock.Y - radius - 2, rock.X + radius + 2, rock.Y + radius + 2,
-                (rock, radius, fade, cos, sin, stone), static (x, y, s) =>
-                {
-                    double dx = x - s.rock.X, dy = y - s.rock.Y;
-                    double u = dx * s.cos + dy * s.sin, v = -dx * s.sin + dy * s.cos;
-                    double distance = Sqrt(u * u + v * v), angle = Atan2(v, u);
-                    if (angle < 0) angle += Tau;
-                    var radii = s.rock.OutlineRadii;
-                    double vertex = angle / Tau * radii.Length, fraction = vertex - Floor(vertex);
-                    int i = (int)vertex % radii.Length;
-                    double edge = s.radius * (radii[i] * (1 - fraction) + radii[(i + 1) % radii.Length] * fraction);
-                    if (distance > edge + 0.85) return default;
-                    if (distance > edge) return (Outline, s.fade);
-                    double lit = Cos((i + 0.5) / radii.Length * Tau + s.rock.Angle - LightAngle);
-                    if (distance < edge * 0.42) return (lit > 0.55 ? s.stone.Light : s.stone.Body, s.fade);
-                    return (lit > 0.35 ? s.stone.Light : lit < -0.4 ? s.stone.Shade : s.stone.Body, s.fade);
-                });
         }
     }
 }

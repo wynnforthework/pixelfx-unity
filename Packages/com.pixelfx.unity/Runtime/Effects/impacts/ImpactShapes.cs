@@ -3,9 +3,49 @@ using static PixelFx.PixelPainter;
 
 namespace PixelFx
 {
+    internal readonly struct ImpactStone
+    {
+        internal readonly uint Light, Body, Shade, Dust, Lip;
+        internal ImpactStone(uint color)
+        {
+            Body = color;
+            Light = Mix(Scale(color, 1.35), White, 0.08);
+            Shade = Scale(color, 0.64);
+            Dust = Mix(Scale(color, 1.2), Rgb(150, 140, 150), 0.3);
+            Lip = Mix(Scale(color, 1.55), White, 0.12);
+        }
+    }
+
     // Rasterizers shared by the impacts derived from the upstream impacts/_lib.js.
     internal static class ImpactShapes
     {
+        private static readonly uint Outline = Hex(0x1a1422);
+        private static readonly double LightAngle = Atan2(-1, -1);
+
+        internal static void DrawRock(PixelPainter painter, ImpactStone stone, double x, double y,
+            double size, double life, double turn, double[] outlineRadii)
+        {
+            double radius = 0.75 + size * 0.8, fade = Min(1, life / 0.5);
+            double cos = Cos(turn), sin = Sin(turn);
+            painter.Shade(x - radius - 2, y - radius - 2, x + radius + 2, y + radius + 2,
+                (X: x, Y: y, Angle: turn, OutlineRadii: outlineRadii, radius, fade, cos, sin, stone), static (px, py, s) =>
+                {
+                    double dx = px - s.X, dy = py - s.Y;
+                    double u = dx * s.cos + dy * s.sin, v = -dx * s.sin + dy * s.cos;
+                    double distance = Sqrt(u * u + v * v), angle = Atan2(v, u);
+                    if (angle < 0) angle += (2 * PI);
+                    var radii = s.OutlineRadii;
+                    double vertex = angle / (2 * PI) * radii.Length, fraction = vertex - Floor(vertex);
+                    int i = (int)vertex % radii.Length;
+                    double edge = s.radius * (radii[i] * (1 - fraction) + radii[(i + 1) % radii.Length] * fraction);
+                    if (distance > edge + 0.85) return default;
+                    if (distance > edge) return (Outline, s.fade);
+                    double lit = Cos((i + 0.5) / radii.Length * (2 * PI) + s.Angle - LightAngle);
+                    if (distance < edge * 0.42) return (lit > 0.55 ? s.stone.Light : s.stone.Body, s.fade);
+                    return (lit > 0.35 ? s.stone.Light : lit < -0.4 ? s.stone.Shade : s.stone.Body, s.fade);
+                });
+        }
+
         internal static void DrawStar(PixelPainter painter, (double Angle, double Length, double Width)[] rays,
             double y, double scale, double thickness, uint rim, uint body, uint inner, uint core, double heart)
         {

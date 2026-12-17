@@ -12,24 +12,11 @@ namespace PixelFx
         internal const double Wave = 0.6;
         private readonly PixelPainter painter = new PixelPainter(Width, Height, OriginX, OriginY);
         private readonly uint[] colors;
-        private readonly GroundSlamCracks cracks;
+        private readonly ImpactCracks cracks;
         private readonly GroundSlamDebris debris;
         private readonly (double Angle, double Length, double Width)[] rays;
         private readonly bool full;
-        private readonly Stone stone = new Stone(Hex(0x4a3f69));
-
-        internal readonly struct Stone
-        {
-            internal readonly uint Light, Body, Shade, Dust, Lip;
-            internal Stone(uint color)
-            {
-                Body = color;
-                Light = Mix(Scale(color, 1.35), White, 0.08);
-                Shade = Scale(color, 0.64);
-                Dust = Mix(Scale(color, 1.2), Rgb(150, 140, 150), 0.3);
-                Lip = Mix(Scale(color, 1.55), White, 0.12);
-            }
-        }
+        private readonly ImpactStone stone = new ImpactStone(Hex(0x4a3f69));
 
         private GroundSlamEffect(PixelFxSettings settings, bool full)
         {
@@ -37,7 +24,8 @@ namespace PixelFx
             painter.LightStrength = settings.glow;
             colors = Array.ConvertAll(settings.palette, color => Hex(PixelFxLibrary.Pack(color)));
             var rng = new PixelFxRandom(settings.seed);
-            cracks = new GroundSlamCracks(ref rng, colors, stone.Light);
+            cracks = new ImpactCracks(ref rng, colors, stone.Light, count: 10, minLength: 22, maxLength: 58,
+                dive: 0.55, maxDepth: 22, forks: 0.7, maxOffset: 9, growthTime: 0.1);
             rays = new (double, double, double)[]
             {
                 (-0.07, rng.Range(34, 40), 1.9), (PI + 0.07, rng.Range(34, 40), 1.9),
@@ -99,7 +87,7 @@ namespace PixelFx
                 int depth = (int)Floor(2.6 * (1 - offset * offset) + 0.5);
                 if (offset < 0.84)
                 {
-                    for (int y = 0; y < depth; y++) painter.Dot(x, y, GroundSlamCracks.Soot, fade);
+                    for (int y = 0; y < depth; y++) painter.Dot(x, y, ImpactCracks.Soot, fade);
                     painter.Dot(x, depth, heat > 0.5 ? colors[5] : heat > 0.2 ? colors[4] : stone.Lip, fade);
                 }
                 else
