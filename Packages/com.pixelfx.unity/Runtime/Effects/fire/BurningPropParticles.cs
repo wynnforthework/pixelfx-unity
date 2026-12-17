@@ -97,12 +97,14 @@ namespace PixelFx
         {
             foreach (var q in plume)
             {
-                double age = Wrap(time - q.Born);
-                if (age >= q.Life) continue;
-                var (x, _) = Drift(q.X, q.Vx, wind, 1.6, age);
-                var (y, _) = Drift(q.Y, q.Vy, -20, 1, age);
-                SmokePuff(painter, x + NoiseAt(time - age, 0.8, seed + 60) * (1.5 + 2.5 * age), baseY + y,
-                    1 - age / q.Life, q.Size, smokeInk, false, 1);
+                // A short loop can still have live particles from the previous cycle.
+                for (double age = Wrap(time - q.Born); age < q.Life; age += duration)
+                {
+                    var (x, _) = Drift(q.X, q.Vx, wind, 1.6, age);
+                    var (y, _) = Drift(q.Y, q.Vy, -20, 1, age);
+                    SmokePuff(painter, x + NoiseAt(time - age, 0.8, seed + 60) * (1.5 + 2.5 * age), baseY + y,
+                        1 - age / q.Life, q.Size, smokeInk, false, 1);
+                }
             }
         }
 
@@ -152,13 +154,14 @@ namespace PixelFx
             foreach (var particle in embers)
             {
                 var q = particle.Body;
-                double age = Wrap(time - q.Born);
-                if (age >= q.Life) continue;
-                var (x, _) = Drift(q.X, q.Vx, 0, 1.6, age);
-                var (y, _) = Drift(q.Y, q.Vy, -30, 1.6, age);
-                x += 7 * (Sin(age * 2.3 + q.Phase) - Sin(q.Phase));
-                y += 2 * (Sin(age * 3 + particle.PhaseY) - Sin(particle.PhaseY));
-                DrawEmber(x, baseY + y, 1 - age / q.Life, q.Size, age * 40 + q.Phase);
+                for (double age = Wrap(time - q.Born); age < q.Life; age += duration)
+                {
+                    var (x, _) = Drift(q.X, q.Vx, 0, 1.6, age);
+                    var (y, _) = Drift(q.Y, q.Vy, -30, 1.6, age);
+                    x += 7 * (Sin(age * 2.3 + q.Phase) - Sin(q.Phase));
+                    y += 2 * (Sin(age * 3 + particle.PhaseY) - Sin(particle.PhaseY));
+                    DrawEmber(x, baseY + y, 1 - age / q.Life, q.Size, age * 40 + q.Phase);
+                }
             }
         }
 
