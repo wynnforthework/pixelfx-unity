@@ -60,6 +60,7 @@ namespace PixelFx
         public const string Candle = "fire/candle";
         public const string Torch = "fire/torch";
         public const string SpiritFlame = "fire/spirit-flame";
+        public const string Meteor = "fire/meteor";
         public const string DivineShield = "holy/divine-shield";
         public const string Blessing = "holy/blessing";
         public const string Halo = "holy/halo";
@@ -241,6 +242,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = FireTornadoEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Meteor, "Meteor", "Fire", 9, 0.7f, MeteorEffect.Duration,
+                (MeteorEffect.Width, MeteorEffect.Height, MeteorEffect.OriginX, MeteorEffect.OriginY),
+                MeteorEffect.CreateRenderer,
+                0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = MeteorEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(FlamePillar, "Flame Pillar", "Fire", 5, 0.8f, FlamePillarEffect.Duration,
