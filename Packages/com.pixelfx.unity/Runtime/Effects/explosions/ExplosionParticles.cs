@@ -103,7 +103,7 @@ namespace PixelFx
             }
         }
 
-        protected static void AdvanceRock(ref Rock r, double drag)
+        protected static void AdvanceRock(ref Rock r, double drag, double bounce = 0.3)
         {
             if (r.Life <= 0 || (r.Life -= Step) <= 0 || r.Rest) return;
             r.Vy += Gravity * Step;
@@ -116,7 +116,7 @@ namespace PixelFx
             r.Y = -0.01;
             if (r.Vy > 70)
             {
-                r.Vy *= -0.3;
+                r.Vy *= -bounce;
                 r.Vx *= 0.7;
                 r.Spin *= 0.6;
                 return;

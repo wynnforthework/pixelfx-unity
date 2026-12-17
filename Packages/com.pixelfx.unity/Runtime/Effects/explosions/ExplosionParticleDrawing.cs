@@ -46,6 +46,30 @@ namespace PixelFx
             if (heat > 0.05) painter.Glow(rock.X, rock.Y, radius * 2 + 3, fire[3], 0.32 * heat * fade);
         }
 
+        protected void DrawFire(PixelPainter painter, bool back, uint[] fire)
+        {
+            foreach (var q in particles)
+            {
+                if (q.Kind != Kind.Fire || q.Delay > 0 || ((q.Flags & Flags.Back) != 0) != back) continue;
+                double k = q.Life / q.MaxLife, age = 1 - k;
+                int index = Min(7, (int)Floor((Pow(age, 0.62) + q.Seed % 1 * 0.1) * 8));
+                double r = q.Size * (0.55 + 0.45 * Min(1, age * 7)) * (1 - age * 0.55);
+                uint c = fire[index];
+                if (index == 7)
+                {
+                    painter.SoftDisc(q.X, q.Y, r, c, Min(1, k * 3) * 0.85, 0);
+                    continue;
+                }
+                // Hot fireballs have a darker rim than ordinary fire puffs.
+                painter.Circle(q.X, q.Y, r, fire[index + (index <= 2 ? 3 : 2)]);
+                painter.Circle(q.X - r * 0.16, q.Y - r * 0.22, r * 0.78, c);
+                if (r > 1.6) painter.Circle(q.X, q.Y - r * 0.9, r * 0.42, c);
+                if (index <= 3 && r > 1.8)
+                    painter.Circle(q.X - r * 0.28, q.Y - r * 0.34, r * 0.36, fire[Max(0, index - 1)]);
+                if (index < 6) painter.Glow(q.X, q.Y, r * 2.4 + 2, c, 0.18 * k);
+            }
+        }
+
         protected void DrawParticles(PixelPainter p, bool back, uint[] inlineFire = null)
         {
             foreach (var q in particles)

@@ -32,8 +32,7 @@ namespace PixelFx
             var settings = timeline.Settings;
             painter = new PixelPainter(Width, Height, OriginX, OriginY) { LightStrength = settings.glow };
             var colors = Array.ConvertAll(settings.palette, c => Hex(PixelFxLibrary.Pack(c)));
-            fire = new[] { colors[7], colors[6], colors[5], colors[4], colors[3], colors[2], colors[1],
-                Mix(colors[1], colors[0], 0.5), colors[0] };
+            fire = ExplosionDrawing.FireRamp(colors);
             var stone = new SmallExplosionEffect.Stone(Hex(0x4a3f69));
             drawing = new BigExplosionDrawing(colors, fire, stone);
             seed = settings.seed;

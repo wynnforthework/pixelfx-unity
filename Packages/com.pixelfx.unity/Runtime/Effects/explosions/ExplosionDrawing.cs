@@ -1,0 +1,98 @@
+using static System.Math;
+using static PixelFx.PixelPainter;
+
+namespace PixelFx
+{
+    // Patch PixelFX 5294518 explosions/_lib.js and core drawing primitives.
+    // Sprite Fusion explosion, MIT License, Copyright (c) 2026 Hugo Duprez. See NOTICE.txt.
+    internal static class ExplosionDrawing
+    {
+        private static readonly uint Soot = Hex(0x0d0a12), SootEdge = Hex(0x17121d);
+
+        internal static uint[] FireRamp(uint[] palette) => new[] { palette[7], palette[6], palette[5],
+            palette[4], palette[3], palette[2], palette[1], Mix(palette[1], palette[0], 0.5), palette[0] };
+
+        internal static uint[] HeatRamp(uint[] fire)
+        {
+            var heat = new uint[10];
+            System.Array.Copy(fire, heat, 8);
+            heat[8] = Mix(fire[8], Soot, 0.3);
+            heat[9] = Mix(fire[8], Soot, 0.65);
+            return heat;
+        }
+
+        internal static void Scorch(PixelPainter p, uint[] heat, double t, double size, double cool, double fade)
+        {
+            if (t <= 0 || fade <= 0) return;
+            double radius = size * Min(1, t / 0.08);
+            double cooling = Pow(Max(0, 1 - t / cool), 1.4), cracks = Pow(Max(0, 1 - t / (2 * cool)), 1.2);
+            for (int y = 0; y < 3; y++)
+            for (int x = (int)Floor(-radius); x <= Ceiling(radius); x++)
+            {
+                double dx = (x + 0.5) / radius, dy = (y + 0.5) / 4.5;
+                double d = Sqrt(dx * dx + dy * dy);
+                if (d > 1) continue;
+                double noise = PixelFxRandom.At(x * 31 + y, 3);
+                double temperature = cooling * (1.25 - d) - noise * 0.35;
+                double crack = noise > 0.88 && d < 0.85 ? cracks * (1.15 - d) * 0.8 : 0;
+                double intensity = Max(temperature, crack);
+                if (intensity > 0.06)
+                {
+                    uint ink = heat[(int)Floor((1 - Min(1, intensity)) * (heat.Length - 1))];
+                    p.Dot(x, y, ink, fade);
+                    if ((x & 3) == 0 || crack > temperature) p.Glow(x + 0.5, y, 6, ink, 0.18 * intensity * fade);
+                }
+                else
+                    p.Dot(x, y, d < 0.5 ? Soot : SootEdge, (d < 0.95 - noise * 0.3 ? 1 : 1 - d) * fade);
+            }
+        }
+
+        internal static void Wave(PixelPainter p, uint[] palette, double k, double size, double width, uint body, uint light, bool back)
+        {
+            if (k <= 0 || k >= 1) return;
+            double radius = size * (1 - Pow(1 - k, 3)), thickness = Max(1, width * (1 - k));
+            int samples = (int)Ceiling(radius * (2 * PI) * 1.2);
+            for (int i = 0; i < samples; i++)
+            {
+                double angle = i / (double)samples * (2 * PI), y = Sin(angle), x = Cos(angle);
+                if ((y < 0) != back) continue;
+                for (double offset = thickness; offset >= 0; offset -= 0.5)
+                {
+                    double u = offset / thickness, r = radius - offset;
+                    uint ink = u < 0.15 ? palette[6] : u < 0.4 ? palette[3] : u < 0.7 ? light : body;
+                    p.Dot(x * r, 0.5 + y * r * 0.16, ink, (1.15 - k) * (u < 0.4 ? 1.2 : 1.15 - u));
+                }
+            }
+        }
+
+        internal static void Flare(PixelPainter p, uint[] palette, double y, double size, double k)
+        {
+            double length = size * Pow(k, 1.4);
+            if (length < 1) return;
+            for (int i = 0; i < 8; i++)
+            {
+                double angle = i * PI / 4, dx = Cos(angle), dy = Sin(angle);
+                double extent = length * (i % 4 == 0 ? 1 : i % 2 == 0 ? 0.6 : 0.3);
+                for (double d = 0; d <= extent; d += 0.5)
+                {
+                    double u = d / extent;
+                    p.Dot(dx * d, y + dy * d, u < 0.35 ? White : u < 0.7 ? palette[6] : palette[5],
+                        u < 0.6 ? 1 : k * 1.5 * (1 - u) + 0.2);
+                }
+            }
+        }
+
+        internal static void FloorLight(PixelPainter p, uint color, int radiusX, int radiusY, double strength)
+        {
+            if (strength <= 0.004) return;
+            for (int y = 1 - radiusY; y < 1 + radiusY; y++)
+            for (int x = -radiusX; x < radiusX; x++)
+            {
+                double dx = (x + 0.5) / radiusX, dy = (y - 0.5) / radiusY, d = dx * dx + dy * dy;
+                if (d >= 1) continue;
+                double f = 1 - Sqrt(d);
+                p.Light(x, y, color, f * f * strength);
+            }
+        }
+    }
+}
