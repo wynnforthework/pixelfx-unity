@@ -82,6 +82,7 @@ namespace PixelFx
         public const string GroundSlam = "impacts/ground-slam";
         public const string FrostNova = "ice/frost-nova";
         public const string IceSpikes = "ice/ice-spikes";
+        public const string IceShatter = "ice/ice-shatter";
         public const string SpellCharge = "arcane/spell-charge";
         public const string MagicCircleCast = "arcane/magic-circle-cast";
         public const string SmallExplosion = "explosions/small-explosion";
@@ -459,6 +460,15 @@ namespace PixelFx
                 (CriticalHitEffect.Width, CriticalHitEffect.Height, CriticalHitEffect.OriginX, CriticalHitEffect.OriginY),
                 CriticalHitEffect.CreateRenderer,
                 0x2a0510, 0x5c0a1c, 0xa3142a, 0xe0302c, 0xff7a2a, 0xffc23d, 0xfff09a, 0xffffff),
+            new PixelFxDefinition(IceShatter, "Ice Shatter", "Ice", 6, 16f / 30, IceShatterEffect.Duration,
+                (IceShatterEffect.Width, IceShatterEffect.Height, IceShatterEffect.OriginX, IceShatterEffect.OriginY),
+                IceShatterEffect.CreateRenderer,
+                0x151a3d, 0x212f6b, 0x2c58aa, 0x3a8bd8, 0x62c8f4, 0xa6ecff, 0xdcfbff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = IceShatterEffect.CreateLayerRenderer,
+            },
             new PixelFxDefinition(IceSpikes, "Ice Spikes", "Ice", 3, 24f / 30, IceSpikesEffect.Duration,
                 (IceSpikesEffect.Width, IceSpikesEffect.Height, IceSpikesEffect.OriginX, IceSpikesEffect.OriginY),
                 IceSpikesEffect.CreateRenderer,
