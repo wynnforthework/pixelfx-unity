@@ -44,6 +44,7 @@ namespace PixelFx
             if (Id == PixelFxLibrary.Thunderclap) result.reach = ThunderclapEffect.DefaultReach;
             if (Id == PixelFxLibrary.ShieldBlock) result.sparkPalette = ShieldBlockEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.ClawSwipe) result.sparkPalette = ClawSwipeEffect.DefaultSparkPalette();
+            if (Id == PixelFxLibrary.DaggerFlurry) result.sparkPalette = DaggerFlurryEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.ChargeUp) result.castDuration = ChargeUpEffect.DefaultCharge;
             if (Id == PixelFxLibrary.BallLightning || Id == PixelFxLibrary.ChainLightning ||
                 Id == PixelFxLibrary.ChargeUp || Id == PixelFxLibrary.Electrified || Id == PixelFxLibrary.LightningStrike ||
@@ -75,6 +76,7 @@ namespace PixelFx
     {
         public const string HeavyCleave = "melee/heavy-cleave";
         public const string ClawSwipe = "melee/claw-swipe";
+        public const string DaggerFlurry = "melee/dagger-flurry";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -476,6 +478,13 @@ namespace PixelFx
                 (ClawSwipeEffect.Width, ClawSwipeEffect.Height, ClawSwipeEffect.OriginX, ClawSwipeEffect.OriginY),
                 ClawSwipeEffect.CreateRenderer,
                 0x2a0808, 0x5c0f12, 0xa51d1d, 0xe2401f, 0xff8a2a, 0xffd166, 0xfff3c4, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+            },
+            new PixelFxDefinition(DaggerFlurry, "Dagger Flurry", "Melee", 12, 13f / 30, DaggerFlurryEffect.Duration,
+                (DaggerFlurryEffect.Width, DaggerFlurryEffect.Height, DaggerFlurryEffect.OriginX, DaggerFlurryEffect.OriginY),
+                DaggerFlurryEffect.CreateRenderer,
+                0x1b1630, 0x3a2f63, 0x6150a3, 0x9480d8, 0xc7b8f5, 0xefe9ff, 0xffffff)
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
             },
