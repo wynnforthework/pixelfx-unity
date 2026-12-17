@@ -45,6 +45,7 @@ namespace PixelFx.Samples
             // Leave space for the rising cloud below the toolbar.
             if (GUILayout.Button("Big Explosion")) PlayGroundEffect(PixelFxLibrary.BigExplosion, groundY: -2.3f, scale: 0.85f);
             if (GUILayout.Button("Barrel Explosion")) PlayGroundEffect(PixelFxLibrary.BarrelExplosion, groundY: -1.5f);
+            if (GUILayout.Button("Implosion")) Play(PixelFxLibrary.Implosion);
             if (GUILayout.Button("Hit Flash")) PlayHitFlash();
             if (GUILayout.Button("Divine Shield")) PlayActorBuff(PixelFxLibrary.DivineShield);
             if (GUILayout.Button("Blessing")) PlayActorBuff(PixelFxLibrary.Blessing);
