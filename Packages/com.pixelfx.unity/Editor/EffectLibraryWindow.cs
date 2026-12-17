@@ -595,6 +595,9 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.SnowflakeBurst:
                     draft.flakeCount = EditorGUILayout.IntSlider("Snowflakes", draft.flakeCount, 1, SnowflakeBurstEffect.MaxCount);
                     break;
+                case PixelFxLibrary.IceLance:
+                    draft.lanceLength = EditorGUILayout.Slider("Lance Length (px)", draft.lanceLength, IceLanceEffect.MinLength, IceLanceEffect.MaxLength);
+                    break;
                 case PixelFxLibrary.IceCrystal:
                     draft.height = EditorGUILayout.Slider("Hover Height (px)", draft.height, IceCrystalEffect.MinHeight, IceCrystalEffect.MaxHeight);
                     break;

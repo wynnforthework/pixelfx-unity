@@ -51,6 +51,8 @@ namespace PixelFx
                 Settings.reach = Limit(Settings.reach, FrostNovaEffect.MinReach, FrostNovaEffect.MaxReach, FrostNovaEffect.DefaultReach);
             else if (id == PixelFxLibrary.SnowflakeBurst)
                 Settings.flakeCount = Mathf.Clamp(Settings.flakeCount, 1, SnowflakeBurstEffect.MaxCount);
+            else if (id == PixelFxLibrary.IceLance)
+                Settings.lanceLength = Limit(Settings.lanceLength, IceLanceEffect.MinLength, IceLanceEffect.MaxLength, IceLanceEffect.DefaultLength);
             else if (id == PixelFxLibrary.IceCrystal)
                 Settings.height = Limit(Settings.height, IceCrystalEffect.MinHeight, IceCrystalEffect.MaxHeight, IceCrystalEffect.DefaultHeight);
             else if (id == PixelFxLibrary.IceSpikes)
