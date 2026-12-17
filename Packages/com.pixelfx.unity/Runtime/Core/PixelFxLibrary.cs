@@ -41,6 +41,7 @@ namespace PixelFx
             var result = new PixelFxSettings { seed = seed, palette = new Color[palette.Length] };
             if (Id == PixelFxLibrary.IceSpikes) result.reach = IceSpikesEffect.DefaultReach;
             if (Id == PixelFxLibrary.ShieldBlock) result.sparkPalette = ShieldBlockEffect.DefaultSparkPalette();
+            if (Id == PixelFxLibrary.BallLightning) result.sparkPalette = BallLightningEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.HeavyLanding) result.stone = new Color32(0x4a, 0x3f, 0x69, 255);
             if (Id == PixelFxLibrary.BulletImpact) result.height = BulletImpactEffect.DefaultHeight;
             if (Id == PixelFxLibrary.IceCrystal) result.height = IceCrystalEffect.DefaultHeight;
@@ -86,6 +87,7 @@ namespace PixelFx
         public const string BulletImpact = "impacts/bullet-impact";
         public const string Ricochet = "impacts/ricochet";
         public const string ShieldBlock = "impacts/shield-block";
+        public const string BallLightning = "lightning/ball-lightning";
         public const string HeavyLanding = "impacts/heavy-landing";
         public const string ImpactFrame = "impacts/impact-frame";
         public const string CriticalHit = "impacts/crit-hit";
@@ -484,6 +486,14 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = HeavyLandingEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(BallLightning, "Ball Lightning", "Lightning", 9, 62f / 30, BallLightningEffect.Duration,
+                (BallLightningEffect.Width, BallLightningEffect.Height, BallLightningEffect.OriginX, BallLightningEffect.OriginY),
+                BallLightningEffect.CreateRenderer,
+                0x120a33, 0x2a1b78, 0x4630c0, 0x5a62f0, 0x58a6ff, 0x9ed8ff, 0xe4f6ff, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ShieldBlock, "Shield Block", "Impacts", 12, 3f / 30, ShieldBlockEffect.Duration,

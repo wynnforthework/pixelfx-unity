@@ -102,6 +102,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Candle", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.Candle);
             if (GUILayout.Button("Torch", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.Torch);
             if (GUILayout.Button("Spirit Flame", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.SpiritFlame);
+            if (GUILayout.Button("Ball Lightning", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.BallLightning, groundY: -1f);
             if (GUILayout.Button("Meteor", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.Meteor);
             if (GUILayout.Button("Dirt Explosion", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.DirtExplosion, groundY: -2.1f);
             if (GUILayout.Button("Grenade", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.Grenade);
@@ -147,7 +148,8 @@ namespace PixelFx.Samples
             current = player.Play(effect, settings, new PixelFxContext
             {
                 Binding = new PixelFxActorBinding(caster,
-                    effect == PixelFxLibrary.SnowflakeBurst ? PixelFxLayer.Upper : PixelFxLayer.Middle, follow: false)
+                    effect == PixelFxLibrary.SnowflakeBurst || effect == PixelFxLibrary.BallLightning
+                        ? PixelFxLayer.Upper : PixelFxLayer.Middle, follow: false)
             });
             current.Completed += _ => HideActors();
         }
