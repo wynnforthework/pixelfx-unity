@@ -44,7 +44,7 @@ namespace PixelFx
             if (Id == PixelFxLibrary.ShieldBlock) result.sparkPalette = ShieldBlockEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.ChargeUp) result.castDuration = ChargeUpEffect.DefaultCharge;
             if (Id == PixelFxLibrary.BallLightning || Id == PixelFxLibrary.ChainLightning ||
-                Id == PixelFxLibrary.ChargeUp || Id == PixelFxLibrary.Electrified)
+                Id == PixelFxLibrary.ChargeUp || Id == PixelFxLibrary.Electrified || Id == PixelFxLibrary.LightningStrike)
                 result.sparkPalette = LightningBolt.DefaultSparkPalette();
             if (Id == PixelFxLibrary.HeavyLanding) result.stone = new Color32(0x4a, 0x3f, 0x69, 255);
             if (Id == PixelFxLibrary.BulletImpact) result.height = BulletImpactEffect.DefaultHeight;
@@ -95,6 +95,7 @@ namespace PixelFx
         public const string ChainLightning = "lightning/chain-lightning";
         public const string ChargeUp = "lightning/charge-up";
         public const string Electrified = "lightning/electrified";
+        public const string LightningStrike = "lightning/lightning-strike";
         public const string HeavyLanding = "impacts/heavy-landing";
         public const string ImpactFrame = "impacts/impact-frame";
         public const string CriticalHit = "impacts/crit-hit";
@@ -500,6 +501,15 @@ namespace PixelFx
                 BallLightningEffect.CreateRenderer, LightningBolt.Volt)
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(LightningStrike, "Lightning Strike", "Lightning", 5, 23f / 30, LightningStrikeEffect.Duration,
+                (LightningStrikeEffect.Width, LightningStrikeEffect.Height, LightningStrikeEffect.OriginX, LightningStrikeEffect.OriginY),
+                LightningStrikeEffect.CreateRenderer, LightningBolt.Volt)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = LightningStrikeEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(Electrified, "Electrified", "Lightning", 5, 4f / 30, ElectrifiedEffect.Duration,

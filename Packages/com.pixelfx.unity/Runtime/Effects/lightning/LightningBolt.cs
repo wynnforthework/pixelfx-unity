@@ -178,6 +178,64 @@ namespace PixelFx
             painter.Glow(x, y, 3, head, 0.45 * k);
         }
 
+        // Save a seeded channel once. A strike can reuse its trunk for later
+        // flashes while the same rasterizer handles short-lived ground arcs.
+        internal readonly struct Path
+        {
+            internal readonly (double X, double Y)[] Points;
+            internal readonly double Weight;
+
+            internal Path((double X, double Y)[] points, double weight)
+            {
+                Points = points;
+                Weight = weight;
+            }
+        }
+
+        internal Path[] CapturePaths(double maxX, double top, double bottom)
+        {
+            var result = new List<Path>(paths.Count);
+            foreach (var path in paths)
+            {
+                int count = path.End - path.Start + 1;
+                if (path.Weight < 1)
+                {
+                    count = 0;
+                    for (int i = path.Start; i <= path.End; i++)
+                    {
+                        var p = points[i];
+                        if (Abs(p.X) > maxX || p.Y < top || p.Y > bottom) break;
+                        count++;
+                    }
+                    if (count < 4) continue;
+                }
+                var copy = new (double, double)[count];
+                points.CopyTo(path.Start, copy, 0, count);
+                result.Add(new Path(copy, path.Weight));
+            }
+            return result.ToArray();
+        }
+
+        internal void LoadPaths(Path[] source)
+        {
+            points.Clear();
+            paths.Clear();
+            foreach (var path in source)
+            {
+                int start = points.Count;
+                points.AddRange(path.Points);
+                paths.Add((start, points.Count - 1, path.Weight));
+            }
+        }
+
+        internal void LoadTrunk((double X, double Y)[] source, int count)
+        {
+            points.Clear();
+            paths.Clear();
+            for (int i = 0; i < count; i++) points.Add(source[i]);
+            paths.Add((0, count - 1, 1));
+        }
+
         internal void Crackle(double power, double light)
         {
             if (power <= 0.02) return;
@@ -185,10 +243,10 @@ namespace PixelFx
             Flush(colors[3], colors[5], colors[5], colors[7], Min(1, (power - 0.45) * 1.6));
         }
 
-        internal void Stroke(double power, double scale, bool flash)
+        internal void Stroke(double power, double scale, bool flash, double core = 0, double minY = double.NegativeInfinity)
         {
             if (power <= 0.02) return;
-            DrawPaths(power, 0.5, scale, false);
+            DrawPaths(power, 0.5, scale, false, core: core, minY: minY);
             if (flash) Flush(colors[3], colors[6], colors[7], colors[7]);
             else Flush(colors[2], colors[4], colors[5], colors[7]);
         }
@@ -214,7 +272,8 @@ namespace PixelFx
             }
         }
 
-        private void DrawPaths(double power, double light, double scale, bool thin, int leaderPoints = 0)
+        private void DrawPaths(double power, double light, double scale, bool thin, int leaderPoints = 0,
+            double core = 0, double minY = double.NegativeInfinity)
         {
             foreach (var path in paths)
             {
@@ -237,10 +296,14 @@ namespace PixelFx
                         {
                             Stamp(x, y, halo, 1);
                             Stamp(x, y, body, trunk ? (byte)3 : (byte)2);
-                            if (trunk && power > 0.3) Mark(x, y, 4);
+                            if (trunk && power > 0.3)
+                            {
+                                if (core > 0) Stamp(x, y, core, 4);
+                                else Mark(x, y, 4);
+                            }
                         }
                     }
-                    if ((i - path.Start) % 3 == 0)
+                    if ((i - path.Start) % 3 == 0 && a.Y > minY)
                         painter.Glow(a.X, a.Y, radius, colors[4], light * power * path.Weight);
                 }
             }

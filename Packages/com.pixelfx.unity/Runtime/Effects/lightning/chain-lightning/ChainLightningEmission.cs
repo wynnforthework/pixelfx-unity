@@ -7,26 +7,7 @@ namespace PixelFx
 {
     internal sealed partial class ChainLightningEffect
     {
-        // Both upstream particle lists consume the same random stream at spawn time.
-        // The orange sparks are drawn last and bounce using the same 120 Hz physics.
-        private sealed class HotSparks : ExplosionParticles
-        {
-            internal HotSparks() : base(1, default, 0,
-                (Hex(0xfff3a6), Hex(0xffe26b), Hex(0xff8a2a), Hex(0xf2561d))) { }
-
-            protected override void ResetEmission() { }
-
-            internal void Add(ref PixelFxRandom stream, double x, double y, double vx, double vy, double life)
-            {
-                random = stream;
-                Spawn(Kind.Spark, x, y, vx, vy, life);
-                stream = random;
-            }
-
-            internal void Draw(PixelPainter painter) => DrawParticles(painter);
-        }
-
-        private readonly HotSparks hot;
+        private readonly LightningImpact.HotSparks hot;
         private readonly bool[] hit = new bool[Nodes.Length - 1], popped = new bool[Nodes.Length - 1];
         private readonly List<(double X, double Y, double Radius, uint Color, double Power, double Life, double MaxLife)>
             lights = new List<(double, double, double, uint, double, double, double)>(8);

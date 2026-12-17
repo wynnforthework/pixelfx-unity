@@ -12,11 +12,6 @@ namespace PixelFx
         internal const float Duration = 1.8f;
         private const double Wind = 0.12, Leap = 0.05, Gap = 0.075, Hold = 0.78, Break = 0.16;
         private static readonly (double X, double Y)[] Nodes = { (10, -16), (58, -22), (104, -30), (150, -19) };
-        private static readonly uint[] Heat =
-        {
-            White, Hex(0xfff3a6), Hex(0xffe26b), Hex(0xffc23d), Hex(0xff8a2a),
-            Hex(0xf2561d), Hex(0xc9281f), Hex(0x8a1f17), Hex(0x4a1712)
-        };
         private readonly PixelPainter painter = new PixelPainter(Width, Height, OriginX, OriginY);
         private readonly LightningBolt bolt;
         private readonly uint[] colors;
@@ -30,7 +25,7 @@ namespace PixelFx
             painter.LightStrength = timeline.Settings.glow;
             colors = Array.ConvertAll(timeline.Settings.palette, c => Hex(PixelFxLibrary.Pack(c)));
             bolt = new LightningBolt(painter, colors, Width, Height, OriginX, OriginY);
-            if (timeline.Quality == PixelFxQuality.Full) hot = new HotSparks();
+            if (timeline.Quality == PixelFxQuality.Full) hot = new LightningImpact.HotSparks();
             ResetEmission();
         }
 
@@ -174,22 +169,7 @@ namespace PixelFx
             double temperature = Min(1, age / 0.2) * Pow(Clamp(1 - (time - Release(index)) / 0.7, 0, 1), 1.3) * 0.9;
             double u = Clamp((time - 1.35) / (1.75 - 1.35), 0, 1);
             double fade = 1 - u * u * (3 - 2 * u), center = ground[index];
-            for (int y = 0; y <= 2; y++)
-            for (int x = (int)Floor(center - 7); x <= Ceiling(center + 7); x++)
-            {
-                double dx = (x + 0.5 - center) / 7, dy = (y + 0.5) / 2.5;
-                double d = Sqrt(dx * dx + dy * dy);
-                if (d > 1) continue;
-                double noise = PixelFxRandom.At(x, y, 41), heat = temperature * (1.25 - d) - noise * 0.35;
-                if (heat > 0.06)
-                {
-                    uint color = Heat[(int)Floor((1 - Min(1, heat)) * (Heat.Length - 1))];
-                    painter.Dot(x, y, color, fade);
-                    if ((x & 3) == 0) painter.Glow(x + 0.5, y, 6, color, 0.18 * heat * fade);
-                }
-                else painter.Dot(x, y, d < 0.5 ? Hex(0x110c16) : Hex(0x1c1522),
-                    (d < 0.95 - noise * 0.3 ? 1 : 1 - d) * fade);
-            }
+            LightningImpact.Scorch(painter, center, 7, temperature, fade);
         }
     }
 }
