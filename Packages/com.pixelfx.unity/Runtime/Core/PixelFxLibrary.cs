@@ -62,7 +62,8 @@ namespace PixelFx
                 result.cloudPalette = StormCloudEffect.DefaultCloudPalette();
                 result.rainPalette = StormCloudEffect.DefaultRainPalette();
             }
-            if (Id == PixelFxLibrary.HeavyLanding) result.stone = new Color32(0x4a, 0x3f, 0x69, 255);
+            if (Id == PixelFxLibrary.HeavyLanding || Id == PixelFxLibrary.HammerSmash)
+                result.stone = new Color32(0x4a, 0x3f, 0x69, 255);
             if (Id == PixelFxLibrary.BulletImpact) result.height = BulletImpactEffect.DefaultHeight;
             if (Id == PixelFxLibrary.IceCrystal) result.height = IceCrystalEffect.DefaultHeight;
             if (Id == PixelFxLibrary.BlizzardVortex) result.height = BlizzardVortexEffect.DefaultHeight;
@@ -79,6 +80,7 @@ namespace PixelFx
         public const string ClawSwipe = "melee/claw-swipe";
         public const string DaggerFlurry = "melee/dagger-flurry";
         public const string DoubleSlash = "melee/double-slash";
+        public const string HammerSmash = "melee/hammer-smash";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -496,6 +498,15 @@ namespace PixelFx
                 0x2a0a22, 0x5e1238, 0xa01f4e, 0xe0386a, 0xff86a6, 0xffd2dd, 0xffffff)
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
+            },
+            new PixelFxDefinition(HammerSmash, "Hammer Smash", "Melee", 9, 7f / 30, HammerSmashEffect.Duration,
+                (HammerSmashEffect.Width, HammerSmashEffect.Height, HammerSmashEffect.OriginX, HammerSmashEffect.OriginY),
+                HammerSmashEffect.CreateRenderer,
+                0x141834, 0x242c5c, 0x38479a, 0x5a72d0, 0x8fa8f0, 0xc4d4ff, 0xeef3ff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = HammerSmashEffect.CreateLayerRenderer,
             },
             new PixelFxDefinition(Fireball, "Fireball", "Fire", 5, 12f / 30, FireballEffect.Duration,
                 (FireballEffect.Width, FireballEffect.Height, FireballEffect.OriginX, FireballEffect.OriginY),

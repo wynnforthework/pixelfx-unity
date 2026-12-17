@@ -622,6 +622,7 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.BulletImpact:
                 case PixelFxLibrary.Ricochet:
                 case PixelFxLibrary.HeavyLanding:
+                case PixelFxLibrary.HammerSmash:
                     if (selectedId == PixelFxLibrary.BulletImpact)
                         draft.height = EditorGUILayout.Slider("Impact Height (px)", draft.height, BulletImpactEffect.MinHeight, BulletImpactEffect.MaxHeight);
                     draft.stone = EditorGUILayout.ColorField(new GUIContent("Stone Color"), draft.stone, true, false, false);

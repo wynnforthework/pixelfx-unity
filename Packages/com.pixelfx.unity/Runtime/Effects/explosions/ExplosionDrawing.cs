@@ -65,10 +65,10 @@ namespace PixelFx
             Wave(p, k, size, width, (body, light, palette[3], palette[6]), 1.15, back);
 
         internal static void Wave(PixelPainter p, double k, double size, double width,
-            (uint Body, uint Light, uint Warm, uint Crest) colors, double opacity, bool back, double centerX = 0)
+            (uint Body, uint Light, uint Warm, uint Crest) colors, double opacity, bool back, double centerX = 0, double initialRadius = 0)
         {
-            if (k <= 0 || k >= 1) return;
-            double radius = size * (1 - Pow(1 - k, 3)), thickness = Max(1, width * (1 - k));
+            if (k < 0 || (k == 0 && initialRadius == 0) || k >= 1) return;
+            double radius = initialRadius + size * (1 - Pow(1 - k, 3)), thickness = Max(1, width * (1 - k));
             int samples = (int)Ceiling(radius * (2 * PI) * 1.2);
             for (int i = 0; i < samples; i++)
             {
