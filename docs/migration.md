@@ -6,7 +6,7 @@ Pinned upstream revision [patch-gg/pixelfx@5294518](https://github.com/patch-gg/
 
 | Effect or dependency | Status | Next action |
 | --- | --- | --- |
-| `fire/torch` | Pending | Port the two-second wall torch and its bracket, wrap and wall light. Review the burn routine used by Brazier, then verify wall placement, quality levels and the loop boundary. |
+| `fire/spirit-flame` | Pending | Port the three-second blue-green spirit flame at a floating world point. Check the hollow core, climbing wave, drifting curls, cold sparks and loop boundary at seed 7 and 30 FPS. |
 
 1. Read this queue and run `git status --short` at the Unity project root. Check the effect folder and existing diffs before resuming an in-progress entry.
 2. Use a checkout of the pinned upstream revision. The source for each ID is `src/fx/<effect-id>.js`. Follow the [authoring guide](authoring.md) and [repository skill](../skills/pixelfx-unity/SKILL.md). Record the effect's layering requirements in the active queue entry before coding.
@@ -46,14 +46,15 @@ Use the [Lower, Middle and Upper authoring convention](authoring.md#actor-relati
 | `fire/campfire` | Use a stationary ground anchor for the prop. Preserve the internal ordering of smoke, logs, coals and flames. The source has no actor-relative split or mask dependency. |
 | `fire/brazier` | Use a stationary ground anchor. Preserve the internal order of floor light, stand, rear rim, fire, coals, front bowl and sparks on one surface. The source has no actor-relative split. |
 | `fire/candle` | Use a stationary ground anchor for the dish. Preserve the candle and flame's internal drawing order on one surface. The source has no actor-relative split. |
-| `fire/torch` | Use a stationary wall anchor. Preserve the internal order of the plate, handle, retaining ring, flames, wrap and particles on one surface. The source has no actor-relative split. |
+| `fire/torch` | Use the retaining ring as the wall anchor. For background sorting, supply an explicit wall anchor with Lower and `follow: false`. The plate, handle, ring, fire, wrap and particles share one upright surface. No actor mask or action events are needed. |
+| `fire/spirit-flame` | Use a stationary world point at the base of the floating flame. The bob, wisps, strands, light and sparks share one upright surface. The source has no actor-relative split, mask or pose dependency. |
 | `moves/fireball-throw` | For the requested A-to-B acceptance case, the Middle cast ring follows A and the projectile follows its travel path. Each Upper impact follows its own target at its hit anchor for the full impact phase. Check with A and B moving and using different sorting orders. This is a Unity acceptance case for stage-specific binding and sorting. |
 | `impacts/hit-flash` | Draw the recolor, outline and hit accents in front of the hit actor. Use the sprite pivot for the mask and the chest for the hit accents. Follow the renderer and its current sprite throughout the effect. The game owns the hit pose, hit stop and camera shake. |
 | `melee/heavy-cleave` | Standalone frames are verified. Upstream places the far and near shock-ring halves around the fighter. Revisit actor-overlap playback once shared layering is available. |
 
 ## Latest checkpoint
 
-**30 / 244 verified** in Unity. Candle passed the seeded frame comparison, ground anchor and loop boundary checks. Interactive Play Mode checks for Candle, Brazier, Campfire, Flamethrower, Fire Breath, Fire Tornado, Flame Pillar, Resurrection, Feather Burst, Sunburst, Smite, Holy Pillar, Healing Ring, Heal, Halo, Blessing, Divine Shield, Fire Ring, Magic Circle Cast, Small Explosion, Ground Slam and Hit Flash remain open.
+**31 / 244 verified** in Unity. Torch passed the seeded frame comparison, wall anchor and loop boundary checks. Interactive Play Mode checks for Torch, Candle, Brazier, Campfire, Flamethrower, Fire Breath, Fire Tornado, Flame Pillar, Resurrection, Feather Burst, Sunburst, Smite, Holy Pillar, Healing Ring, Heal, Halo, Blessing, Divine Shield, Fire Ring, Magic Circle Cast, Small Explosion, Ground Slam and Hit Flash remain open.
 
 Shared actor masks passed `PixelFx.Editor.PixelFxValidation.Run` in Unity 2022.3.62f3. The check covers source RGB and nonzero alpha, a four-neighbor outline, sprite-frame changes on the same sheet, both flips around an off-center pivot, conversion from sprite PPU to painter PPU, and clearing an unavailable mask. The sprites in the check use a readable, unsplit sheet.
 
@@ -73,6 +74,7 @@ Full and Simplified reproduced all 205 captured frames after a forward and backw
 
 | Effect | Verification | Evidence |
 | --- | --- | --- |
+| `fire/torch` | Unity 2022.3.62f3 package validation, library thumbnail, built-in asset playback and Demo compilation passed. At seed 4 and 30 FPS, all 60 Full frames matched upstream alpha on the 72 × 120 canvas with wall pivot (36, 94). Ten RGB channel samples differed by two 8-bit levels and the rest by at most one. Full and Simplified reproduced all frames after backward seeks and matched the first frame at the two-second boundary. Simplified keeps the bracket, wood, glowing wrap, five flame tongues and wall light, skipping smoke, detached flames and embers. All qualities finish one cycle at default speed. Off creates no surfaces. Batch checks covered a fixed wall point, upright orientation, background sorting, manual stop, cleanup, palette, seed and glow changes. All 1,440 Full and Simplified regression frames of eight earlier fire effects matched pixel for pixel. Interactive Play Mode review remains open in the Torch Demo. | [Comparison](media/torch-comparison.png) · [Animation](media/torch.gif) |
 | `fire/candle` | Unity 2022.3.62f3 package validation, library thumbnail, built-in asset playback and Demo compilation passed after correcting the script asset GUID. At seed 2 and 30 FPS, all 120 Full frames matched upstream alpha on the 56 × 76 canvas with ground pivot (28, 64). RGB differed by at most one 8-bit level. Full and Simplified reproduced all frames after backward seeks and matched at the four-second loop boundary. Simplified keeps the brass dish, moving wax bead, blue flame root and light while skipping smoke and motes. Playback verified a stationary ground anchor, upright orientation, sort order, manual stop and cleanup. All three qualities complete one cycle at default speed. Off creates no surfaces. The seven existing fire effects matched all 1,200 Full and Simplified regression frames pixel for pixel. Interactive Play Mode review remains open in the Candle Demo. | [Comparison](media/candle-comparison.png) · [Animation](media/candle.gif) |
 | `fire/brazier` | Unity 2022.3.62f3 package validation, library thumbnail, built-in asset playback and Demo compilation passed. At seed 8 and 30 FPS, all 90 Full frames matched upstream alpha on the 112 × 148 canvas with ground pivot (56, 136). RGB differed by at most one 8-bit level. Full and Simplified reproduced every frame after backward seeks and matched at the three-second loop boundary. Simplified keeps the iron stand, bowl, coals, flame tongues and warm light. Batch playback verified stationary ground placement, upright orientation, a single surface at the requested sort order, manual stop and cleanup. All three quality levels complete one cycle at default speed. Off creates no surfaces. All 1,020 Full and Simplified regression frames of six existing fire effects remained pixel-identical. Interactive Play Mode review remains open in the Brazier Demo. | [Comparison](media/brazier-comparison.png) · [Animation](media/brazier.gif) |
 | `fire/campfire` | Unity 2022.3.62f3 package validation, library thumbnail, built-in asset playback and Demo compilation passed. At seed 3 and 30 FPS, all 90 Full frames matched upstream alpha on the 128 × 128 canvas with ground pivot (64, 112). RGB differed by at most one 8-bit level. Full and Simplified reproduced every frame after backward seeks and matched at the three-second loop boundary. Simplified keeps crossed logs, coals, flame tongues and floor light. Batch playback verified a fixed ground anchor, upright placement, manual stop and cleanup. All three quality levels complete one cycle at default speed. Off creates no surfaces. All 840 Full and Simplified regression frames from five existing fire effects stayed pixel-identical. Interactive Play Mode review remains open in the Campfire Demo. | [Comparison](media/campfire-comparison.png) · [Animation](media/campfire.gif) |
@@ -165,7 +167,7 @@ For byte comparisons, use upstream `renderFrames(...).frames[i].clear` RGBA data
 - [x] `fire/flamethrower`
 - [ ] `fire/meteor`
 - [ ] `fire/spirit-flame`
-- [ ] `fire/torch`
+- [x] `fire/torch`
 
 ## holy
 
