@@ -83,6 +83,7 @@ namespace PixelFx
         public const string MagicCircleCast = "arcane/magic-circle-cast";
         public const string SmallExplosion = "explosions/small-explosion";
         public const string BigExplosion = "explosions/big-explosion";
+        public const string Nuke = "explosions/nuke";
         public const string BarrelExplosion = "explosions/barrel-explosion";
         public const string DirtExplosion = "explosions/dirt-explosion";
         public const string Grenade = "explosions/grenade";
@@ -310,6 +311,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = BigExplosionEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Nuke, "Nuke", "Explosions", 5, 26f / 30, NukeEffect.Duration,
+                (NukeEffect.Width, NukeEffect.Height, NukeEffect.OriginX, NukeEffect.OriginY),
+                NukeEffect.CreateRenderer,
+                0x4a1712, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff, 0x8a7466)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = NukeEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(BarrelExplosion, "Barrel Explosion", "Explosions", 8, 28f / 30, BarrelExplosionEffect.Duration,
