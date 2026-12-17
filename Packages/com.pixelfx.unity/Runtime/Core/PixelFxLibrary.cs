@@ -83,6 +83,7 @@ namespace PixelFx
         public const string SmallExplosion = "explosions/small-explosion";
         public const string BigExplosion = "explosions/big-explosion";
         public const string BarrelExplosion = "explosions/barrel-explosion";
+        public const string DirtExplosion = "explosions/dirt-explosion";
 
         public static IReadOnlyList<PixelFxDefinition> Effects { get; } = Array.AsReadOnly(new[]
         {
@@ -311,6 +312,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = BarrelExplosionEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(DirtExplosion, "Dirt Explosion", "Explosions", 3, 9f / 30, DirtExplosionEffect.Duration,
+                (DirtExplosionEffect.Width, DirtExplosionEffect.Height, DirtExplosionEffect.OriginX, DirtExplosionEffect.OriginY),
+                DirtExplosionEffect.CreateRenderer,
+                0x1c1610, 0x33281c, 0x4f3f2c, 0x6e5a40, 0x927a58, 0xb89f78, 0xdcc8a2)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = DirtExplosionEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(SpellCharge, "Spell Charge", "Arcane", 5, 16f / 30, SpellChargeEffect.Duration,
