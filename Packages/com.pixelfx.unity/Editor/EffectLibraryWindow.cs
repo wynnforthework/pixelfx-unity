@@ -592,6 +592,9 @@ namespace PixelFx.Editor
             }
             switch (selectedId)
             {
+                case PixelFxLibrary.IceCrystal:
+                    draft.height = EditorGUILayout.Slider("Hover Height (px)", draft.height, IceCrystalEffect.MinHeight, IceCrystalEffect.MaxHeight);
+                    break;
                 case PixelFxLibrary.IceSpikes:
                     draft.reach = EditorGUILayout.Slider("Reach (px)", draft.reach, IceSpikesEffect.MinReach, IceSpikesEffect.MaxReach);
                     draft.height = EditorGUILayout.Slider("Height (px)", draft.height, IceSpikesEffect.MinHeight, IceSpikesEffect.MaxHeight);

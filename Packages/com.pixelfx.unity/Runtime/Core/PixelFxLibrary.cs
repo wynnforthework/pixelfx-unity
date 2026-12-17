@@ -40,6 +40,7 @@ namespace PixelFx
         {
             var result = new PixelFxSettings { seed = seed, palette = new Color[palette.Length] };
             if (Id == PixelFxLibrary.IceSpikes) result.reach = IceSpikesEffect.DefaultReach;
+            if (Id == PixelFxLibrary.IceCrystal) result.height = IceCrystalEffect.DefaultHeight;
             if (Id == PixelFxLibrary.CartoonPow) result.text = CartoonPowEffect.DefaultText;
             for (int i = 0; i < palette.Length; i++)
                 result.palette[i] = new Color32((byte)(palette[i] >> 16), (byte)(palette[i] >> 8), (byte)palette[i], 255);
@@ -83,6 +84,7 @@ namespace PixelFx
         public const string FrostNova = "ice/frost-nova";
         public const string IceSpikes = "ice/ice-spikes";
         public const string IceShatter = "ice/ice-shatter";
+        public const string IceCrystal = "ice/ice-crystal";
         public const string SpellCharge = "arcane/spell-charge";
         public const string MagicCircleCast = "arcane/magic-circle-cast";
         public const string SmallExplosion = "explosions/small-explosion";
@@ -460,6 +462,16 @@ namespace PixelFx
                 (CriticalHitEffect.Width, CriticalHitEffect.Height, CriticalHitEffect.OriginX, CriticalHitEffect.OriginY),
                 CriticalHitEffect.CreateRenderer,
                 0x2a0510, 0x5c0a1c, 0xa3142a, 0xe0302c, 0xff7a2a, 0xffc23d, 0xfff09a, 0xffffff),
+            new PixelFxDefinition(IceCrystal, "Ice Crystal", "Ice", 21, 3f / 30, IceCrystalEffect.Duration,
+                (IceCrystalEffect.Width, IceCrystalEffect.Height, IceCrystalEffect.OriginX, IceCrystalEffect.OriginY),
+                IceCrystalEffect.CreateRenderer,
+                0x151a3d, 0x212f6b, 0x2c58aa, 0x3a8bd8, 0x62c8f4, 0xa6ecff, 0xdcfbff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = IceCrystalEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
             new PixelFxDefinition(IceShatter, "Ice Shatter", "Ice", 6, 16f / 30, IceShatterEffect.Duration,
                 (IceShatterEffect.Width, IceShatterEffect.Height, IceShatterEffect.OriginX, IceShatterEffect.OriginY),
                 IceShatterEffect.CreateRenderer,

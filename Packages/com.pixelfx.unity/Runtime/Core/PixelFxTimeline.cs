@@ -49,6 +49,8 @@ namespace PixelFx
             Settings.trailRate = Mathf.Clamp(Settings.trailRate, 0, 180);
             if (id == PixelFxLibrary.FrostNova)
                 Settings.reach = Limit(Settings.reach, FrostNovaEffect.MinReach, FrostNovaEffect.MaxReach, FrostNovaEffect.DefaultReach);
+            else if (id == PixelFxLibrary.IceCrystal)
+                Settings.height = Limit(Settings.height, IceCrystalEffect.MinHeight, IceCrystalEffect.MaxHeight, IceCrystalEffect.DefaultHeight);
             else if (id == PixelFxLibrary.IceSpikes)
             {
                 Settings.reach = Limit(Settings.reach, IceSpikesEffect.MinReach, IceSpikesEffect.MaxReach, IceSpikesEffect.DefaultReach);
