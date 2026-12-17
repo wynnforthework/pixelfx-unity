@@ -21,21 +21,29 @@ namespace PixelFx
         protected void DrawRocks(PixelPainter painter)
         {
             foreach (var rock in rocks)
-            {
-                if (rock.Life <= 0) continue;
-                double radius = 0.6 + rock.Size * 0.75;
-                var light = (X: Cos(rock.Angle) * radius * 0.4, Y: Sin(rock.Angle) * radius * 0.4);
-                painter.Shade(rock.X - radius - 1, rock.Y - radius - 1, rock.X + radius + 1, rock.Y + radius + 1,
-                    (rock, radius, light, stone), static (x, y, s) =>
+                if (rock.Life > 0) DrawRock(painter, rock);
+        }
+
+        protected void DrawRock(PixelPainter painter, Rock rock, double heat = 0, uint[] fire = null)
+        {
+            double radius = 0.6 + rock.Size * 0.75, fade = Min(1, rock.Life / 0.5);
+            var light = (X: Cos(rock.Angle) * radius * 0.4, Y: Sin(rock.Angle) * radius * 0.4);
+            painter.Shade(rock.X - radius - 1, rock.Y - radius - 1, rock.X + radius + 1, rock.Y + radius + 1,
+                (rock, radius, light, stone, heat, fire, fade), static (x, y, s) =>
+                {
+                    double dx = (x - s.rock.X) * 1.15, dy = y - s.rock.Y;
+                    double distance = Sqrt(dx * dx + dy * dy);
+                    if (distance > s.radius + 0.9) return default;
+                    if (distance > s.radius) return (Outline, s.fade);
+                    double lit = (x - s.rock.X) * s.light.X + dy * s.light.Y;
+                    if (s.heat > 0.08)
                     {
-                        double dx = x - s.rock.X, dy = y - s.rock.Y;
-                        double distance = Sqrt(dx * 1.15 * (dx * 1.15) + dy * dy);
-                        if (distance > s.radius + 0.9) return default;
-                        double lit = dx * s.light.X + dy * s.light.Y;
-                        uint ink = distance > s.radius ? Outline : lit < -0.4 ? s.stone.Light : lit > 0.6 ? s.stone.Shade : s.stone.Body;
-                        return (ink, Min(1, s.rock.Life / 0.5));
-                    });
-            }
+                        double g = s.heat * (1.1 - distance / (s.radius + 0.5)) + (lit > 0.3 ? s.heat * 0.45 : 0);
+                        if (g > 0.32) return (s.fire[g > 1 ? 1 : g > 0.8 ? 2 : g > 0.62 ? 3 : g > 0.5 ? 4 : 5], s.fade);
+                    }
+                    return (lit < -0.4 ? s.stone.Light : lit > 0.6 ? s.stone.Shade : s.stone.Body, s.fade);
+                });
+            if (heat > 0.05) painter.Glow(rock.X, rock.Y, radius * 2 + 3, fire[3], 0.32 * heat * fade);
         }
 
         protected void DrawParticles(PixelPainter p, bool back, uint[] inlineFire = null)
@@ -72,6 +80,9 @@ namespace PixelFx
                         p.Dot(q.X, q.Y, Sin(time * 40 + q.Seed) > 0 ? Hot[0] : Hot[1]);
                         p.Dot(q.X + 1, q.Y, Hot[1]);
                         p.Glow(q.X, q.Y, 7, Hot[2], 0.45);
+                        break;
+                    case Kind.Flake:
+                        p.Dot(q.X, q.Y, q.Color, Min(1, k * 3));
                         break;
                     case Kind.Grit:
                         if (k <= 0.125) break;

@@ -9,7 +9,7 @@ namespace PixelFx
     internal abstract partial class ExplosionParticles
     {
         protected const double Step = ImpactParticles.Step, Tau = 2 * PI, Gravity = 950;
-        protected enum Kind { Fire, Smoke, Spark, Ember, Brand, Grit, Dust }
+        protected enum Kind { Fire, Smoke, Spark, Ember, Brand, Grit, Dust, Flake }
 
         [System.Flags]
         protected enum Flags { None = 0, Smokes = 1, Big = 2, Back = 4 }
@@ -70,7 +70,8 @@ namespace PixelFx
 
         protected abstract void ResetEmission();
         protected virtual void Emit() { }
-        protected abstract void EmitDust(double x);
+        protected virtual void EmitDust(double x) { }
+        protected virtual void AfterParticles() { }
         protected abstract (double Life, double Power) BlazeOnLanding();
 
         internal void Advance(double t)
@@ -98,33 +99,36 @@ namespace PixelFx
                     if (AdvanceParticle(ref p)) particles[i] = p;
                     else particles.RemoveAt(i);
                 }
+                AfterParticles();
             }
         }
 
-        private void AdvanceRocks()
+        protected static void AdvanceRock(ref Rock r, double drag)
+        {
+            if (r.Life <= 0 || (r.Life -= Step) <= 0 || r.Rest) return;
+            r.Vy += Gravity * Step;
+            r.Vx -= r.Vx * drag * Step;
+            r.Vy -= r.Vy * drag * Step;
+            r.X += r.Vx * Step;
+            r.Y += r.Vy * Step;
+            r.Angle += r.Spin * Step;
+            if (r.Y < 0 || r.Vy <= 0) return;
+            r.Y = -0.01;
+            if (r.Vy > 70)
+            {
+                r.Vy *= -0.3;
+                r.Vx *= 0.7;
+                r.Spin *= 0.6;
+                return;
+            }
+            r.Rest = true;
+            r.Vx = r.Vy = 0;
+        }
+
+        protected virtual void AdvanceRocks()
         {
             for (int index = 0; index < rocks.Length; index++)
-            {
-                ref var r = ref rocks[index];
-                if (r.Life <= 0 || (r.Life -= Step) <= 0 || r.Rest) continue;
-                r.Vy += Gravity * Step;
-                r.Vx -= r.Vx * 0.4 * Step;
-                r.Vy -= r.Vy * 0.4 * Step;
-                r.X += r.Vx * Step;
-                r.Y += r.Vy * Step;
-                r.Angle += r.Spin * Step;
-                if (r.Y < 0 || r.Vy <= 0) continue;
-                r.Y = -0.01;
-                if (r.Vy > 70)
-                {
-                    r.Vy *= -0.3;
-                    r.Vx *= 0.7;
-                    r.Spin *= 0.6;
-                    continue;
-                }
-                r.Rest = true;
-                r.Vx = r.Vy = 0;
-            }
+                AdvanceRock(ref rocks[index], 0.4);
             // Dust uses the shared RNG after every rock has advanced, in emission order.
             for (int index = 0; index < rocks.Length; index++)
             {
@@ -134,6 +138,9 @@ namespace PixelFx
                 EmitDust(r.X);
             }
         }
+
+        protected void AddBlaze(double x, double life, double power) =>
+            blazes.Add(new Blaze { X = x, Life = life, MaxLife = life, Power = power, Accumulator = Next() });
 
         private void AdvanceBlazes()
         {
@@ -190,6 +197,11 @@ namespace PixelFx
                     p.Vx -= p.Vx * 1.6 * Step;
                     p.Vy -= p.Vy * 1.2 * Step;
                     break;
+                case Kind.Flake:
+                    p.Vx -= p.Vx * 2.2 * Step;
+                    p.Vy -= p.Vy * 2.2 * Step - 35 * Step;
+                    p.X += Sin(time * 2.5 + p.Seed) * 7 * Step;
+                    break;
                 case Kind.Ember:
                     p.Vy += (-30 + Sin(time * 3 + p.Seed) * 20) * Step;
                     p.Vx += Cos(time * 2.3 + p.Seed) * 45 * Step;
@@ -226,7 +238,7 @@ namespace PixelFx
                 {
                     case Kind.Brand:
                         var (life, power) = BlazeOnLanding();
-                        blazes.Add(new Blaze { X = p.X, Life = life, MaxLife = life, Power = power, Accumulator = Next() });
+                        AddBlaze(p.X, life, power);
                         return false;
                     case Kind.Grit:
                         if (p.Vy > 130 && Chance(0.4))
