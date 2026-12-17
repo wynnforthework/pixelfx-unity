@@ -83,9 +83,11 @@ namespace PixelFx
             }
         }
 
-        internal static void Flare(PixelPainter p, uint[] palette, double y, double size, double k, double centerX = 0)
+        internal static void Flare(PixelPainter p, uint[] palette, double y, double size, double k, double centerX = 0) =>
+            Flare(p, centerX, y, size * Pow(k, 1.4), k, palette[6], palette[5]);
+
+        internal static void Flare(PixelPainter p, double centerX, double y, double length, double k, uint bright, uint dim)
         {
-            double length = size * Pow(k, 1.4);
             if (length < 1) return;
             for (int i = 0; i < 8; i++)
             {
@@ -94,7 +96,7 @@ namespace PixelFx
                 for (double d = 0; d <= extent; d += 0.5)
                 {
                     double u = d / extent;
-                    p.Dot(centerX + dx * d, y + dy * d, u < 0.35 ? White : u < 0.7 ? palette[6] : palette[5],
+                    p.Dot(centerX + dx * d, y + dy * d, u < 0.35 ? White : u < 0.7 ? bright : dim,
                         u < 0.6 ? 1 : k * 1.5 * (1 - u) + 0.2);
                 }
             }

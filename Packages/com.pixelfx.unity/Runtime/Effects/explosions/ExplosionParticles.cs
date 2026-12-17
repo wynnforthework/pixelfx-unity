@@ -74,7 +74,7 @@ namespace PixelFx
         protected virtual void AfterParticles() { }
         protected virtual (double Life, double Power) BlazeOnLanding() => default;
 
-        protected void CullAndFade(int left, int top, int right, int bottom)
+        protected void CullAndFade(int left, int top, int right, int bottom, double fadeWidth = 24)
         {
             for (int i = particles.Count - 1; i >= 0; i--)
             {
@@ -86,7 +86,7 @@ namespace PixelFx
                 }
                 if (q.Kind != Kind.Smoke && q.Kind != Kind.Dust && q.Kind != Kind.Vapour) continue;
                 double radius = q.Size * 1.65;
-                double edge = Min((Min(q.X - left, right - q.X) - radius) / 24, (bottom - q.Y - radius) / 6);
+                double edge = Min((Min(q.X - left, right - q.X) - radius) / fadeWidth, (bottom - q.Y - radius) / 6);
                 if (edge <= 0) particles.RemoveAt(i);
                 else if (edge < 1)
                 {
