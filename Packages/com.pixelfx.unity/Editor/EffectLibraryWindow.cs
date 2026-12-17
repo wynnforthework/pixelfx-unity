@@ -603,7 +603,9 @@ namespace PixelFx.Editor
                     draft.lanceLength = EditorGUILayout.Slider("Lance Length (px)", draft.lanceLength, IceLanceEffect.MinLength, IceLanceEffect.MaxLength);
                     break;
                 case PixelFxLibrary.BulletImpact:
-                    draft.height = EditorGUILayout.Slider("Impact Height (px)", draft.height, BulletImpactEffect.MinHeight, BulletImpactEffect.MaxHeight);
+                case PixelFxLibrary.HeavyLanding:
+                    if (selectedId == PixelFxLibrary.BulletImpact)
+                        draft.height = EditorGUILayout.Slider("Impact Height (px)", draft.height, BulletImpactEffect.MinHeight, BulletImpactEffect.MaxHeight);
                     draft.stone = EditorGUILayout.ColorField(new GUIContent("Stone Color"), draft.stone, true, false, false);
                     break;
                 case PixelFxLibrary.BlizzardVortex:

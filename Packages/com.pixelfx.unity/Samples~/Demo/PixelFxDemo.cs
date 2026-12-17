@@ -45,6 +45,7 @@ namespace PixelFx.Samples
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Layered Fireball")) PlayLayeredFireball();
             if (GUILayout.Button("Ground Slam")) PlayGroundEffect(PixelFxLibrary.GroundSlam);
+            if (GUILayout.Button("Heavy Landing")) PlayGroundEffect(PixelFxLibrary.HeavyLanding, groundY: -1f);
             // Leave space for the rising cloud below the toolbar.
             if (GUILayout.Button("Big Explosion")) PlayGroundEffect(PixelFxLibrary.BigExplosion, groundY: -2.3f, scale: 0.85f);
             if (GUILayout.Button("Nuke")) PlayGroundEffect(PixelFxLibrary.Nuke, groundY: -2.6f, scale: 0.75f);

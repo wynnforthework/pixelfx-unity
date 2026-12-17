@@ -40,6 +40,7 @@ namespace PixelFx
         {
             var result = new PixelFxSettings { seed = seed, palette = new Color[palette.Length] };
             if (Id == PixelFxLibrary.IceSpikes) result.reach = IceSpikesEffect.DefaultReach;
+            if (Id == PixelFxLibrary.HeavyLanding) result.stone = new Color32(0x4a, 0x3f, 0x69, 255);
             if (Id == PixelFxLibrary.BulletImpact) result.height = BulletImpactEffect.DefaultHeight;
             if (Id == PixelFxLibrary.IceCrystal) result.height = IceCrystalEffect.DefaultHeight;
             if (Id == PixelFxLibrary.BlizzardVortex) result.height = BlizzardVortexEffect.DefaultHeight;
@@ -82,6 +83,7 @@ namespace PixelFx
         public const string Parry = "impacts/parry";
         public const string BluntHit = "impacts/blunt-hit";
         public const string BulletImpact = "impacts/bullet-impact";
+        public const string HeavyLanding = "impacts/heavy-landing";
         public const string CriticalHit = "impacts/crit-hit";
         public const string GroundSlam = "impacts/ground-slam";
         public const string FrostNova = "ice/frost-nova";
@@ -463,6 +465,16 @@ namespace PixelFx
                 (ParryEffect.Width, ParryEffect.Height, ParryEffect.OriginX, ParryEffect.OriginY),
                 ParryEffect.CreateRenderer,
                 0x2a1a08, 0x6a4410, 0xb07a1a, 0xe8b030, 0xffe066, 0xfff6c4, 0xffffff),
+            new PixelFxDefinition(HeavyLanding, "Heavy Landing", "Impacts", 14, 6f / 30, HeavyLandingEffect.Duration,
+                (HeavyLandingEffect.Width, HeavyLandingEffect.Height, HeavyLandingEffect.OriginX, HeavyLandingEffect.OriginY),
+                HeavyLandingEffect.CreateRenderer,
+                0x1c1a24, 0x2f2a3a, 0x4a4258, 0x6b6280, 0x9088a4, 0xbdb6cc, 0xe6e1ee)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = HeavyLandingEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
             new PixelFxDefinition(BulletImpact, "Bullet Impact", "Impacts", 6, 1f / 30, BulletImpactEffect.Duration,
                 (BulletImpactEffect.Width, BulletImpactEffect.Height, BulletImpactEffect.OriginX, BulletImpactEffect.OriginY),
                 BulletImpactEffect.CreateRenderer,
