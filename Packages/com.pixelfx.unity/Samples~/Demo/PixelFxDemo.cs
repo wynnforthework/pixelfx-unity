@@ -61,6 +61,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Resurrection")) PlayActorBuff(PixelFxLibrary.Resurrection);
             if (GUILayout.Button("Flame Pillar")) PlayGroundEffect(PixelFxLibrary.FlamePillar);
             if (GUILayout.Button("Fire Tornado")) PlayGroundEffect(PixelFxLibrary.FireTornado);
+            if (GUILayout.Button("Plasma Explosion")) PlayActorBuff(PixelFxLibrary.PlasmaExplosion, follow: false);
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Fire Breath", GUILayout.ExpandWidth(false)))
@@ -153,7 +154,7 @@ namespace PixelFx.Samples
             });
         }
 
-        private void PlayActorBuff(string effect, PixelFxLayer layer = PixelFxLayer.Middle)
+        private void PlayActorBuff(string effect, PixelFxLayer layer = PixelFxLayer.Middle, bool follow = true)
         {
             current?.Stop();
             EnsureActors();
@@ -162,7 +163,7 @@ namespace PixelFx.Samples
             caster.transform.position = transform.position + new Vector3(3.3f, 1, 0);
             current = player.Play(effect, context: new PixelFxContext
             {
-                Binding = new PixelFxActorBinding(caster, layer)
+                Binding = new PixelFxActorBinding(caster, layer, follow: follow)
             });
             current.Completed += _ => HideActors();
         }
