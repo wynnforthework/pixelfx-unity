@@ -79,17 +79,24 @@ namespace PixelFx
             p.Dot(q.X + 1, q.Y + 1, Scale(q.Color, 0.7));
         }
 
-        protected void DrawParticles(PixelPainter p, bool back, uint[] inlineFire = null, bool skipGrit = false)
+        // Without a layer filter the source draws all particles in spawn order, including vapour.
+        protected void DrawParticles(PixelPainter p, bool? back = null, uint[] inlineFire = null, bool skipGrit = false)
         {
             foreach (var q in particles)
             {
                 bool behind = q.Kind == Kind.Smoke || q.Kind == Kind.Dust || q.Kind == Kind.Vapour || (q.Flags & Flags.Back) != 0;
-                if (q.Delay > 0 || behind != back) continue;
+                if (q.Delay > 0 || (back.HasValue && behind != back.Value)) continue;
                 double k = q.Life / q.MaxLife;
                 switch (q.Kind)
                 {
                     case Kind.Vapour:
                         p.SoftDisc(q.X, q.Y, q.Size * (0.6 + (1 - k) * 0.9), q.Color, Pow(k, 1.3) * 0.45, 0);
+                        break;
+                    case Kind.Streak:
+                        DrawStreak(p, q);
+                        break;
+                    case Kind.Star:
+                        DrawStar(p, q, k);
                         break;
                     case Kind.Mote:
                         DrawMote(p, q, k);
@@ -131,6 +138,31 @@ namespace PixelFx
         }
 
         private uint SparkColor(double life) => life > 0.6 ? sparks.Head : life > 0.3 ? sparks.Bright : sparks.Warm;
+
+        private static void DrawStreak(PixelPainter p, Particle q)
+        {
+            double speed = Sqrt(q.Vx * q.Vx + q.Vy * q.Vy);
+            if (speed == 0) speed = 1;
+            double dx = q.Vx / speed, dy = q.Vy / speed, length = Max(1, Min(7, speed / 30));
+            uint tail = Scale(q.Color, 0.6);
+            for (double d = length; d >= 0; d -= 0.5)
+                p.Dot(q.X - dx * d, q.Y - dy * d, d < 1 ? White : d < length * 0.5 ? q.Color : tail,
+                    d < length * 0.5 ? 1 : 1.2 - d / length);
+            p.Glow(q.X, q.Y, 4, q.Color, 0.4);
+        }
+
+        private void DrawStar(PixelPainter p, Particle q, double life)
+        {
+            double twinkle = 0.6 + 0.4 * Sin(time * (8 + q.Seed % 5) + q.Seed);
+            if (q.Size < 1)
+            {
+                if (twinkle * life > 0.25) p.Dot(q.X, q.Y, twinkle > 0.8 ? White : q.Color);
+                p.Glow(q.X, q.Y, 3, q.Color, 0.4 * life * twinkle);
+                return;
+            }
+            ExplosionDrawing.Sparkle(p, q.X, q.Y, q.Size * twinkle * Min(1, life * 3),
+                q.Color, Scale(q.Color, 0.75), 0.5 * life * twinkle);
+        }
 
         private static void DrawMote(PixelPainter p, Particle q, double life)
         {

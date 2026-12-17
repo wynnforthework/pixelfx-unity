@@ -83,6 +83,31 @@ namespace PixelFx
             }
         }
 
+        internal static void Sparkle(PixelPainter p, double x, double y, double arm, uint ink, uint tip, double strength)
+        {
+            int n = (int)Floor(arm + 0.5);
+            if (n < 1) return;
+            double cx = Floor(x), cy = Floor(y);
+            for (int d = 1; d <= n; d++)
+            {
+                uint c = d > n * 0.6 ? tip : ink;
+                p.Dot(cx - d, cy, c);
+                p.Dot(cx + d, cy, c);
+                p.Dot(cx, cy - d, c);
+                p.Dot(cx, cy + d, c);
+            }
+            for (int d = 1; d <= 2 && n >= 3 * d; d++)
+            {
+                uint c = d == 1 ? ink : tip;
+                p.Dot(cx - d, cy - d, c);
+                p.Dot(cx + d, cy - d, c);
+                p.Dot(cx - d, cy + d, c);
+                p.Dot(cx + d, cy + d, c);
+            }
+            p.Dot(cx, cy, White);
+            p.Glow(x, y, 4 + n * 2, ink, strength);
+        }
+
         internal static void Flare(PixelPainter p, uint[] palette, double y, double size, double k, double centerX = 0) =>
             Flare(p, centerX, y, size * Pow(k, 1.4), k, palette[6], palette[5]);
 

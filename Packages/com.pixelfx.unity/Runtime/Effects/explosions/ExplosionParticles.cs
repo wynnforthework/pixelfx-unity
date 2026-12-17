@@ -9,7 +9,7 @@ namespace PixelFx
     internal abstract partial class ExplosionParticles
     {
         protected const double Step = ImpactParticles.Step, Tau = 2 * PI, Gravity = 950;
-        protected enum Kind { Fire, Smoke, Spark, Ember, Brand, Grit, Dust, Flake, Vapour, Mote }
+        protected enum Kind { Fire, Smoke, Spark, Ember, Brand, Grit, Dust, Flake, Vapour, Mote, Streak, Star }
 
         [System.Flags]
         protected enum Flags { None = 0, Smokes = 1, Big = 2, Back = 4 }
@@ -74,7 +74,10 @@ namespace PixelFx
         protected virtual void AfterParticles() { }
         protected virtual (double Life, double Power) BlazeOnLanding() => default;
 
-        protected void CullAndFade(int left, int top, int right, int bottom, double fadeWidth = 24)
+        protected void CullAndFade(int left, int top, int right, int bottom, double fadeWidth = 24) =>
+            Cull(left, top, right, bottom, fadeWidth);
+
+        protected void Cull(int left, int top, int right, int bottom, double fadeWidth = 0)
         {
             for (int i = particles.Count - 1; i >= 0; i--)
             {
@@ -84,7 +87,7 @@ namespace PixelFx
                     particles.RemoveAt(i);
                     continue;
                 }
-                if (q.Kind != Kind.Smoke && q.Kind != Kind.Dust && q.Kind != Kind.Vapour) continue;
+                if (fadeWidth <= 0 || (q.Kind != Kind.Smoke && q.Kind != Kind.Dust && q.Kind != Kind.Vapour)) continue;
                 double radius = q.Size * 1.65;
                 double edge = Min((Min(q.X - left, right - q.X) - radius) / fadeWidth, (bottom - q.Y - radius) / 6);
                 if (edge <= 0) particles.RemoveAt(i);
@@ -229,6 +232,14 @@ namespace PixelFx
                     p.Vx += Cos(time * 2.3 + p.Seed) * 45 * Step;
                     p.Vx -= p.Vx * 1.6 * Step;
                     p.Vy -= p.Vy * 1.6 * Step;
+                    break;
+                case Kind.Streak:
+                    p.Vx += p.Vx * 3 * Step;
+                    p.Vy += p.Vy * 3 * Step;
+                    break;
+                case Kind.Star:
+                    p.Vx -= p.Vx * 1.6 * Step;
+                    p.Vy -= p.Vy * 1.6 * Step + 5 * Step;
                     break;
                 case Kind.Mote:
                     p.Vx -= p.Vx * 0.6 * Step;
