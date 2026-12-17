@@ -91,6 +91,7 @@ namespace PixelFx
         public const string IceLance = "ice/ice-lance";
         public const string FrostBreath = "ice/frost-breath";
         public const string BlizzardVortex = "ice/blizzard-vortex";
+        public const string Freeze = "ice/freeze";
         public const string SpellCharge = "arcane/spell-charge";
         public const string MagicCircleCast = "arcane/magic-circle-cast";
         public const string SmallExplosion = "explosions/small-explosion";
@@ -468,6 +469,17 @@ namespace PixelFx
                 (CriticalHitEffect.Width, CriticalHitEffect.Height, CriticalHitEffect.OriginX, CriticalHitEffect.OriginY),
                 CriticalHitEffect.CreateRenderer,
                 0x2a0510, 0x5c0a1c, 0xa3142a, 0xe0302c, 0xff7a2a, 0xffc23d, 0xfff09a, 0xffffff),
+            new PixelFxDefinition(Freeze, "Freeze", "Ice", 5, 36f / 30, FreezeEffect.Duration,
+                (FreezeEffect.Width, FreezeEffect.Height, FreezeEffect.OriginX, FreezeEffect.OriginY),
+                FreezeEffect.CreateRenderer,
+                0x151a3d, 0x212f6b, 0x2c58aa, 0x3a8bd8, 0x62c8f4, 0xa6ecff, 0xdcfbff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = FreezeEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                KeepUpright = true,
+            },
             new PixelFxDefinition(BlizzardVortex, "Blizzard Vortex", "Ice", 17, 15f / 30, BlizzardVortexEffect.Duration,
                 (BlizzardVortexEffect.Width, BlizzardVortexEffect.Height, BlizzardVortexEffect.OriginX, BlizzardVortexEffect.OriginY),
                 BlizzardVortexEffect.CreateRenderer,
