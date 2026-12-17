@@ -47,6 +47,8 @@ namespace PixelFx
             Settings.blastSize = Limit(Settings.blastSize, 0.3f, 2, 1);
             Settings.spin = Limit(Settings.spin, 0, 16, 3.5f);
             Settings.trailRate = Mathf.Clamp(Settings.trailRate, 0, 180);
+            if (id == PixelFxLibrary.FrostNova)
+                Settings.reach = Limit(Settings.reach, FrostNovaEffect.MinReach, FrostNovaEffect.MaxReach, FrostNovaEffect.DefaultReach);
             context ??= new PixelFxContext();
             Quality = context.Quality ?? PixelFxPlayer.DefaultQuality;
             binding = context.Binding;

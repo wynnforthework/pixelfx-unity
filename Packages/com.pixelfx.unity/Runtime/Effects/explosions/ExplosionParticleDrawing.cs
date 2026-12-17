@@ -80,7 +80,7 @@ namespace PixelFx
         }
 
         // Without a layer filter the source draws all particles in spawn order, including vapour.
-        protected void DrawParticles(PixelPainter p, bool? back = null, uint[] inlineFire = null, bool skipGrit = false)
+        protected void DrawParticles(PixelPainter p, bool? back = null, uint[] inlineFire = null, bool skipGrit = false, uint haze = 0)
         {
             foreach (var q in particles)
             {
@@ -90,7 +90,9 @@ namespace PixelFx
                 switch (q.Kind)
                 {
                     case Kind.Vapour:
-                        p.SoftDisc(q.X, q.Y, q.Size * (0.6 + (1 - k) * 0.9), q.Color, Pow(k, 1.3) * 0.45, 0);
+                        double radius = q.Size * (0.6 + (1 - k) * 0.9);
+                        p.SoftDisc(q.X, q.Y, radius, q.Color, Pow(k, 1.3) * 0.45, 0);
+                        if (haze != 0) p.Glow(q.X, q.Y, radius * 1.8, haze, 0.16 * k);
                         break;
                     case Kind.Streak:
                         DrawStreak(p, q);

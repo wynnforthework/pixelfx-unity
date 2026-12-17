@@ -592,6 +592,9 @@ namespace PixelFx.Editor
             }
             switch (selectedId)
             {
+                case PixelFxLibrary.FrostNova:
+                    draft.reach = EditorGUILayout.Slider("Reach (px)", draft.reach, FrostNovaEffect.MinReach, FrostNovaEffect.MaxReach);
+                    break;
                 case PixelFxLibrary.CartoonPow:
                     draft.text = EditorGUILayout.TextField(new GUIContent("Text",
                         "Short words in the PixelFX font. Supports Latin letters, digits and selected punctuation."), draft.text ?? defaults.text);

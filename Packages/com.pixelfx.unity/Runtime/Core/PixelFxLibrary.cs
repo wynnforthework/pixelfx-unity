@@ -79,6 +79,7 @@ namespace PixelFx
         public const string BluntHit = "impacts/blunt-hit";
         public const string CriticalHit = "impacts/crit-hit";
         public const string GroundSlam = "impacts/ground-slam";
+        public const string FrostNova = "ice/frost-nova";
         public const string SpellCharge = "arcane/spell-charge";
         public const string MagicCircleCast = "arcane/magic-circle-cast";
         public const string SmallExplosion = "explosions/small-explosion";
@@ -456,6 +457,16 @@ namespace PixelFx
                 (CriticalHitEffect.Width, CriticalHitEffect.Height, CriticalHitEffect.OriginX, CriticalHitEffect.OriginY),
                 CriticalHitEffect.CreateRenderer,
                 0x2a0510, 0x5c0a1c, 0xa3142a, 0xe0302c, 0xff7a2a, 0xffc23d, 0xfff09a, 0xffffff),
+            new PixelFxDefinition(FrostNova, "Frost Nova", "Ice", 4, 29f / 30, FrostNovaEffect.Duration,
+                (FrostNovaEffect.Width, FrostNovaEffect.Height, FrostNovaEffect.OriginX, FrostNovaEffect.OriginY),
+                FrostNovaEffect.CreateRenderer,
+                0x151a3d, 0x212f6b, 0x2c58aa, 0x3a8bd8, 0x62c8f4, 0xa6ecff, 0xdcfbff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = FrostNovaEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
             new PixelFxDefinition(GroundSlam, "Ground Slam", "Impacts", 5, 0.2f, GroundSlamEffect.Duration,
                 (GroundSlamEffect.Width, GroundSlamEffect.Height, GroundSlamEffect.OriginX, GroundSlamEffect.OriginY),
                 GroundSlamEffect.CreateRenderer,
