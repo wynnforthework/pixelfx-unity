@@ -47,7 +47,25 @@ namespace PixelFx
             }
         }
 
-        internal static void Wave(PixelPainter p, uint[] palette, double k, double size, double width, uint body, uint light, bool back)
+        internal static void Dome(PixelPainter p, uint[] palette, double radius, double k)
+        {
+            // Upstream each() includes row ceil(0.5), whose pixel center is at y = 1.5.
+            p.Shade(-radius - 1.5, -radius - 1.5, radius + 1.5, 1.5,
+                (radius, k, palette), static (x, y, s) =>
+                {
+                    double d = Sqrt(x * x + y * y) / s.radius;
+                    if (d > 1 + 1.4 / s.radius) return default;
+                    if (d > 1) return (s.palette[2], 1);
+                    if (d > 0.8) return (s.palette[s.k > 0.45 ? 6 : 5], 1);
+                    return (s.k > (d > 0.5 ? 0.45 : 0.2) ? White : s.palette[6], 1);
+                });
+        }
+
+        internal static void Wave(PixelPainter p, uint[] palette, double k, double size, double width, uint body, uint light, bool back) =>
+            Wave(p, k, size, width, (body, light, palette[3], palette[6]), 1.15, back);
+
+        internal static void Wave(PixelPainter p, double k, double size, double width,
+            (uint Body, uint Light, uint Warm, uint Crest) colors, double opacity, bool back)
         {
             if (k <= 0 || k >= 1) return;
             double radius = size * (1 - Pow(1 - k, 3)), thickness = Max(1, width * (1 - k));
@@ -59,8 +77,8 @@ namespace PixelFx
                 for (double offset = thickness; offset >= 0; offset -= 0.5)
                 {
                     double u = offset / thickness, r = radius - offset;
-                    uint ink = u < 0.15 ? palette[6] : u < 0.4 ? palette[3] : u < 0.7 ? light : body;
-                    p.Dot(x * r, 0.5 + y * r * 0.16, ink, (1.15 - k) * (u < 0.4 ? 1.2 : 1.15 - u));
+                    uint ink = u < 0.15 ? colors.Crest : u < 0.4 ? colors.Warm : u < 0.7 ? colors.Light : colors.Body;
+                    p.Dot(x * r, 0.5 + y * r * 0.16, ink, (opacity - k) * (u < 0.4 ? 1.2 : 1.15 - u));
                 }
             }
         }

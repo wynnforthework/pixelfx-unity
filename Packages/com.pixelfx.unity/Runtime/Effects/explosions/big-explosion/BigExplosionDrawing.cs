@@ -71,16 +71,7 @@ namespace PixelFx
             if (t >= 0.11) return;
             double radius = t < 0.04 ? 44 : 38 - (t - 0.04) * 120;
             double k = t < 0.04 ? 1 : 1 - (t - 0.04) / 0.07;
-            // Upstream each() includes row ceil(0.5), whose pixel center is at y = 1.5.
-            p.Shade(-radius - 1.5, -radius - 1.5, radius + 1.5, 1.5,
-                (radius, k, palette), static (x, y, s) =>
-                {
-                    double d = Sqrt(x * x + y * y) / s.radius;
-                    if (d > 1 + 1.4 / s.radius) return default;
-                    if (d > 1) return (s.palette[2], 1);
-                    if (d > 0.8) return (s.palette[s.k > 0.45 ? 6 : 5], 1);
-                    return (s.k > (d > 0.5 ? 0.45 : 0.2) ? White : s.palette[6], 1);
-                });
+            ExplosionDrawing.Dome(p, palette, radius, k);
             if (t < 0.04) p.Glow(0, -30, 68, White, 0.6);
         }
 

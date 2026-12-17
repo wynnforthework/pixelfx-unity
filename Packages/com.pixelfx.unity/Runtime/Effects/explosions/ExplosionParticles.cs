@@ -72,7 +72,29 @@ namespace PixelFx
         protected virtual void Emit() { }
         protected virtual void EmitDust(double x) { }
         protected virtual void AfterParticles() { }
-        protected abstract (double Life, double Power) BlazeOnLanding();
+        protected virtual (double Life, double Power) BlazeOnLanding() => default;
+
+        protected void CullAndFade(int left, int top, int right, int bottom)
+        {
+            for (int i = particles.Count - 1; i >= 0; i--)
+            {
+                var q = particles[i];
+                if (q.X < left || q.X > right || q.Y < top || q.Y > bottom)
+                {
+                    particles.RemoveAt(i);
+                    continue;
+                }
+                if (q.Kind != Kind.Smoke && q.Kind != Kind.Dust) continue;
+                double radius = q.Size * 1.65;
+                double edge = Min((Min(q.X - left, right - q.X) - radius) / 24, (bottom - q.Y - radius) / 6);
+                if (edge <= 0) particles.RemoveAt(i);
+                else if (edge < 1)
+                {
+                    q.Life = Min(q.Life, q.MaxLife * 0.42 * edge);
+                    particles[i] = q;
+                }
+            }
+        }
 
         internal void Advance(double t)
         {
@@ -238,7 +260,7 @@ namespace PixelFx
                 {
                     case Kind.Brand:
                         var (life, power) = BlazeOnLanding();
-                        AddBlaze(p.X, life, power);
+                        if (life > 0) AddBlaze(p.X, life, power);
                         return false;
                     case Kind.Grit:
                         if (p.Vy > 130 && Chance(0.4))

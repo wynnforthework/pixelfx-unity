@@ -24,6 +24,14 @@ namespace PixelFx
                 Shade = Scale(body, 0.64);
                 Dust = Mix(Scale(body, 1.2), Rgb(150, 140, 150), 0.3);
             }
+
+            internal Stone(uint body, uint light, uint shade, uint dust)
+            {
+                Body = body;
+                Light = light;
+                Shade = shade;
+                Dust = dust;
+            }
         }
 
         private readonly PixelPainter painter;

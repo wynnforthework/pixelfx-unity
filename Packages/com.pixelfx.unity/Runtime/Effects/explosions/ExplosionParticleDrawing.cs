@@ -70,7 +70,16 @@ namespace PixelFx
             }
         }
 
-        protected void DrawParticles(PixelPainter p, bool back, uint[] inlineFire = null)
+        protected static void DrawGrit(PixelPainter p, Particle q)
+        {
+            p.Dot(q.X, q.Y, q.Color);
+            if (q.Size < 2) return;
+            p.Dot(q.X + 1, q.Y, q.Color);
+            p.Dot(q.X, q.Y + 1, Scale(q.Color, 0.8));
+            p.Dot(q.X + 1, q.Y + 1, Scale(q.Color, 0.7));
+        }
+
+        protected void DrawParticles(PixelPainter p, bool back, uint[] inlineFire = null, bool skipGrit = false)
         {
             foreach (var q in particles)
             {
@@ -109,12 +118,7 @@ namespace PixelFx
                         p.Dot(q.X, q.Y, q.Color, Min(1, k * 3));
                         break;
                     case Kind.Grit:
-                        if (k <= 0.125) break;
-                        p.Dot(q.X, q.Y, q.Color);
-                        if (q.Size < 2) break;
-                        p.Dot(q.X + 1, q.Y, q.Color);
-                        p.Dot(q.X, q.Y + 1, Scale(q.Color, 0.8));
-                        p.Dot(q.X + 1, q.Y + 1, Scale(q.Color, 0.7));
+                        if (!skipGrit && k > 0.125) DrawGrit(p, q);
                         break;
                 }
             }

@@ -149,28 +149,8 @@ namespace PixelFx
             }
         }
 
-        protected override void AfterParticles()
-        {
-            const int left = -OriginX + 3, right = Width - OriginX - 3, bottom = Height - OriginY - 3;
-            for (int i = particles.Count - 1; i >= 0; i--)
-            {
-                var q = particles[i];
-                if (q.X < left || q.X > right || q.Y < -OriginY + 3 || q.Y > bottom)
-                {
-                    particles.RemoveAt(i);
-                    continue;
-                }
-                if (q.Kind != Kind.Smoke && q.Kind != Kind.Dust) continue;
-                double radius = q.Size * 1.65;
-                double edge = Min((Min(q.X - left, right - q.X) - radius) / 24, (bottom - q.Y - radius) / 6);
-                if (edge <= 0) particles.RemoveAt(i);
-                else if (edge < 1)
-                {
-                    q.Life = Min(q.Life, q.MaxLife * 0.42 * edge);
-                    particles[i] = q;
-                }
-            }
-        }
+        protected override void AfterParticles() =>
+            CullAndFade(-OriginX + 3, -OriginY + 3, Width - OriginX - 3, Height - OriginY - 3);
 
         protected override (double Life, double Power) BlazeOnLanding() =>
             (random.Range(1.2, 2.2), random.Range(0.6, 1));
