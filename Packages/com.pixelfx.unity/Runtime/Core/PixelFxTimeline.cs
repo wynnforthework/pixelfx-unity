@@ -47,7 +47,9 @@ namespace PixelFx
             Settings.blastSize = Limit(Settings.blastSize, 0.3f, 2, 1);
             Settings.spin = Limit(Settings.spin, 0, 16, 3.5f);
             Settings.trailRate = Mathf.Clamp(Settings.trailRate, 0, 180);
-            if (id == PixelFxLibrary.FrostNova)
+            if (id == PixelFxLibrary.BulletImpact)
+                Settings.height = Limit(Settings.height, BulletImpactEffect.MinHeight, BulletImpactEffect.MaxHeight, BulletImpactEffect.DefaultHeight);
+            else if (id == PixelFxLibrary.FrostNova)
                 Settings.reach = Limit(Settings.reach, FrostNovaEffect.MinReach, FrostNovaEffect.MaxReach, FrostNovaEffect.DefaultReach);
             else if (id == PixelFxLibrary.SnowflakeBurst)
                 Settings.flakeCount = Mathf.Clamp(Settings.flakeCount, 1, SnowflakeBurstEffect.MaxCount);

@@ -29,6 +29,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Hit Spark")) Play(PixelFxLibrary.HitSpark);
             if (GUILayout.Button("Parry")) Play(PixelFxLibrary.Parry);
             if (GUILayout.Button("Blunt Hit")) Play(PixelFxLibrary.BluntHit);
+            if (GUILayout.Button("Bullet Impact")) PlayGroundEffect(PixelFxLibrary.BulletImpact, groundY: -1f);
             if (GUILayout.Button("Critical Hit")) Play(PixelFxLibrary.CriticalHit);
             if (GUILayout.Button("Fireball Throw")) Play(PixelFxLibrary.FireballThrow);
             if (GUILayout.Button("Shuriken")) Play(PixelFxLibrary.Shuriken);

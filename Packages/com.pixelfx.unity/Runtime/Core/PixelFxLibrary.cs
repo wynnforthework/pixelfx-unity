@@ -40,6 +40,7 @@ namespace PixelFx
         {
             var result = new PixelFxSettings { seed = seed, palette = new Color[palette.Length] };
             if (Id == PixelFxLibrary.IceSpikes) result.reach = IceSpikesEffect.DefaultReach;
+            if (Id == PixelFxLibrary.BulletImpact) result.height = BulletImpactEffect.DefaultHeight;
             if (Id == PixelFxLibrary.IceCrystal) result.height = IceCrystalEffect.DefaultHeight;
             if (Id == PixelFxLibrary.BlizzardVortex) result.height = BlizzardVortexEffect.DefaultHeight;
             if (Id == PixelFxLibrary.CartoonPow) result.text = CartoonPowEffect.DefaultText;
@@ -80,6 +81,7 @@ namespace PixelFx
         public const string HitFlash = "impacts/hit-flash";
         public const string Parry = "impacts/parry";
         public const string BluntHit = "impacts/blunt-hit";
+        public const string BulletImpact = "impacts/bullet-impact";
         public const string CriticalHit = "impacts/crit-hit";
         public const string GroundSlam = "impacts/ground-slam";
         public const string FrostNova = "ice/frost-nova";
@@ -461,6 +463,15 @@ namespace PixelFx
                 (ParryEffect.Width, ParryEffect.Height, ParryEffect.OriginX, ParryEffect.OriginY),
                 ParryEffect.CreateRenderer,
                 0x2a1a08, 0x6a4410, 0xb07a1a, 0xe8b030, 0xffe066, 0xfff6c4, 0xffffff),
+            new PixelFxDefinition(BulletImpact, "Bullet Impact", "Impacts", 6, 1f / 30, BulletImpactEffect.Duration,
+                (BulletImpactEffect.Width, BulletImpactEffect.Height, BulletImpactEffect.OriginX, BulletImpactEffect.OriginY),
+                BulletImpactEffect.CreateRenderer,
+                0x4a1712, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffe26b, 0xfff3a6, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = BulletImpactEffect.CreateLayerRenderer,
+            },
             new PixelFxDefinition(BluntHit, "Blunt Hit", "Impacts", 9, 1f / 30, BluntHitEffect.Duration,
                 (BluntHitEffect.Width, BluntHitEffect.Height, BluntHitEffect.OriginX, BluntHitEffect.OriginY),
                 BluntHitEffect.CreateRenderer,
