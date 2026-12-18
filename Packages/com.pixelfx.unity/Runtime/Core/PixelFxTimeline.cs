@@ -59,6 +59,8 @@ namespace PixelFx
             Settings.trailRate = Mathf.Clamp(Settings.trailRate, 0, 180);
             if (id == PixelFxLibrary.ImpactFrame)
                 Settings.lines = Mathf.Clamp(Settings.lines, 1, ImpactFrameEffect.MaxLines);
+            else if (id == PixelFxLibrary.SpinSlash)
+                Settings.radius = Limit(Settings.radius, SpinSlashEffect.MinRadius, SpinSlashEffect.MaxRadius, SpinSlashEffect.DefaultRadius);
             else if (id == PixelFxLibrary.BulletImpact)
                 Settings.height = Limit(Settings.height, BulletImpactEffect.MinHeight, BulletImpactEffect.MaxHeight, BulletImpactEffect.DefaultHeight);
             else if (id == PixelFxLibrary.Thunderclap)

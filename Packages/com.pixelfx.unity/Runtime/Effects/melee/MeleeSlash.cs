@@ -77,7 +77,10 @@ namespace PixelFx
 
         // Invert the tilted projection at a pixel centre. The inner edge of the
         // finishing cut rises by lift * (radius - r), so r solves a quadratic.
-        internal (double Radius, double U) Unproject(double x, double y)
+        internal (double Radius, double U) Unproject(double x, double y) => Unproject(x, y, radius);
+
+        // The closure ring in Spin Slash expands on the same plane with a moving rim.
+        internal (double Radius, double U) Unproject(double x, double y, double rimRadius)
         {
             double dx = x - X, dy = y - Y;
             double lx = dx * cosine + dy * sine, ly = -dx * sine + dy * cosine;
@@ -89,7 +92,7 @@ namespace PixelFx
             }
             else
             {
-                double m = ly + lift * radius, a = squash * squash - lift * lift;
+                double m = ly + lift * rimRadius, a = squash * squash - lift * lift;
                 double b = 2 * m * lift, c = lx * lx * squash * squash + m * m;
                 r = (-b + Sqrt(b * b + 4 * a * c)) / (2 * a);
                 ly = (m - lift * r) / squash;

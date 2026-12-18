@@ -45,7 +45,7 @@ namespace PixelFx
             if (Id == PixelFxLibrary.ShieldBlock) result.sparkPalette = ShieldBlockEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.ClawSwipe) result.sparkPalette = ClawSwipeEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.DaggerFlurry) result.sparkPalette = DaggerFlurryEffect.DefaultSparkPalette();
-            if (Id == PixelFxLibrary.DoubleSlash || Id == PixelFxLibrary.SpearSweep)
+            if (Id == PixelFxLibrary.DoubleSlash || Id == PixelFxLibrary.SpearSweep || Id == PixelFxLibrary.SpinSlash)
                 result.sparkPalette = DoubleSlashEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.ChargeUp) result.castDuration = ChargeUpEffect.DefaultCharge;
             if (Id == PixelFxLibrary.BallLightning || Id == PixelFxLibrary.ChainLightning ||
@@ -84,6 +84,7 @@ namespace PixelFx
         public const string HammerSmash = "melee/hammer-smash";
         public const string ScytheReap = "melee/scythe-reap";
         public const string SpearSweep = "melee/spear-sweep";
+        public const string SpinSlash = "melee/spin-slash";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -528,6 +529,15 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = SpearSweepEffect.CreateLayerRenderer,
+            },
+            new PixelFxDefinition(SpinSlash, "Spin Slash", "Melee", 3, 6f / 30, SpinSlashEffect.Duration,
+                (SpinSlashEffect.Width, SpinSlashEffect.Height, SpinSlashEffect.OriginX, SpinSlashEffect.OriginY),
+                SpinSlashEffect.CreateRenderer,
+                0x16224a, 0x1f4a86, 0x2a7fc0, 0x48b8ec, 0x9fe2ff, 0xe2f7ff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = SpinSlashEffect.CreateLayerRenderer,
             },
             new PixelFxDefinition(Fireball, "Fireball", "Fire", 5, 12f / 30, FireballEffect.Duration,
                 (FireballEffect.Width, FireballEffect.Height, FireballEffect.OriginX, FireballEffect.OriginY),
