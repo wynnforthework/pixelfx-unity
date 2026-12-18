@@ -37,6 +37,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Spin Slash")) PlayGroundEffect(PixelFxLibrary.SpinSlash, groundY: -1f);
             if (GUILayout.Button("Sword Slash")) PlayGroundEffect(PixelFxLibrary.SwordSlash, groundY: -1f);
             if (GUILayout.Button("Thrust")) PlayGroundEffect(PixelFxLibrary.Thrust, groundY: -1f);
+            if (GUILayout.Button("Uppercut")) PlayGroundEffect(PixelFxLibrary.Uppercut, groundY: -1f);
             if (GUILayout.Button("Hit Spark")) Play(PixelFxLibrary.HitSpark);
             if (GUILayout.Button("Zap Hit")) PlayZapHit();
             if (GUILayout.Button("Parry")) Play(PixelFxLibrary.Parry);
@@ -211,7 +212,7 @@ namespace PixelFx.Samples
                     effect == PixelFxLibrary.StormCloud || effect == PixelFxLibrary.TeslaCoil ||
                     effect == PixelFxLibrary.ClawSwipe || effect == PixelFxLibrary.DaggerFlurry ||
                     effect == PixelFxLibrary.DoubleSlash || effect == PixelFxLibrary.SwordSlash ||
-                    effect == PixelFxLibrary.Thrust
+                    effect == PixelFxLibrary.Thrust || effect == PixelFxLibrary.Uppercut
                         ? PixelFxLayer.Upper : PixelFxLayer.Middle, follow: false)
             });
             current.Completed += _ => HideActors();
