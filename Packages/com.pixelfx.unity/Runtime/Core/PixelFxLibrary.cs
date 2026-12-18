@@ -45,7 +45,9 @@ namespace PixelFx
             if (Id == PixelFxLibrary.ShieldBlock) result.sparkPalette = ShieldBlockEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.ClawSwipe) result.sparkPalette = ClawSwipeEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.DaggerFlurry) result.sparkPalette = DaggerFlurryEffect.DefaultSparkPalette();
-            if (Id == PixelFxLibrary.DoubleSlash || Id == PixelFxLibrary.SpearSweep || Id == PixelFxLibrary.SpinSlash)
+            if (Id == PixelFxLibrary.SwordSlash) result.radius = SwordSlashEffect.DefaultRadius;
+            if (Id == PixelFxLibrary.DoubleSlash || Id == PixelFxLibrary.SpearSweep ||
+                Id == PixelFxLibrary.SpinSlash || Id == PixelFxLibrary.SwordSlash)
                 result.sparkPalette = DoubleSlashEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.ChargeUp) result.castDuration = ChargeUpEffect.DefaultCharge;
             if (Id == PixelFxLibrary.BallLightning || Id == PixelFxLibrary.ChainLightning ||
@@ -85,6 +87,7 @@ namespace PixelFx
         public const string ScytheReap = "melee/scythe-reap";
         public const string SpearSweep = "melee/spear-sweep";
         public const string SpinSlash = "melee/spin-slash";
+        public const string SwordSlash = "melee/sword-slash";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -538,6 +541,13 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = SpinSlashEffect.CreateLayerRenderer,
+            },
+            new PixelFxDefinition(SwordSlash, "Sword Slash", "Melee", 2, 3f / 30, SwordSlashEffect.Duration,
+                (SwordSlashEffect.Width, SwordSlashEffect.Height, SwordSlashEffect.OriginX, SwordSlashEffect.OriginY),
+                SwordSlashEffect.CreateRenderer,
+                0x212f6b, 0x2c58aa, 0x3a8bd8, 0x62c8f4, 0xb8c9e8, 0xe8f1ff, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
             },
             new PixelFxDefinition(Fireball, "Fireball", "Fire", 5, 12f / 30, FireballEffect.Duration,
                 (FireballEffect.Width, FireballEffect.Height, FireballEffect.OriginX, FireballEffect.OriginY),

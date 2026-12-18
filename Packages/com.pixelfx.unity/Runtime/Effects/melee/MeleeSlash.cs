@@ -12,10 +12,11 @@ namespace PixelFx
         private readonly double radius, squash, lift, cosine, sine, first, direction, width, hold, trail;
         private readonly double halfX, halfY;
         private readonly bool lens;
+        internal double Radius => radius;
 
         internal MeleeSlash(double x, double y, double radius, double squash, double rotation,
             double first, int direction, double span, double width, double start,
-            double sweep, double hold, double trail, double lift = 0, bool lens = false)
+            double sweep, double hold, double trail, double lift = 0, bool lens = false, double tipStep = 0.01)
         {
             X = x;
             Y = y;
@@ -38,7 +39,7 @@ namespace PixelFx
             halfX = Length(a * cosine, b * sine) + 1;
             halfY = Length(a * sine, b * cosine) + 1;
             Tip = Edge(span);
-            var next = Edge(span + 0.01);
+            var next = Edge(span + tipStep);
             TipAngle = Atan2(next.Y - Tip.Y, next.X - Tip.X);
         }
 
@@ -103,12 +104,27 @@ namespace PixelFx
 
         internal void Draw(PixelPainter painter, uint[] colors, double time, double heat = 0, bool? back = null)
         {
+            var (tail, fade) = DrawCrescent(painter, colors, time, heat, back);
+            if (tail <= 0.02 || fade <= 0) return;
+            for (double u = 0; u <= Span * tail; u += 0.6 / Max(4, radius - 0.5))
+            {
+                if (back.HasValue && IsBack(u) != back.Value) continue;
+                var p = Project(u, radius - 0.5, lift * 0.5);
+                painter.Dot(p.X, p.Y, colors[2], fade * (0.4 + 0.6 * u / Span));
+            }
+        }
+
+        // The crescent and the dotted path share timing, but the path's sampling
+        // and palette index differ between melee/_lib.js and sword-slash.js.
+        internal (double Tail, double Fade) DrawCrescent(PixelPainter painter, uint[] colors, double time,
+            double heat = 0, bool? back = null, double minSpan = 0.01)
+        {
             double elapsed = time - Start, life = Sweep + hold + trail;
-            if (elapsed < 0 || elapsed >= life + 0.2) return;
+            if (elapsed < 0 || elapsed >= life + 0.2) return default;
             double t = Clamp((elapsed - (Sweep + hold)) / (life - (Sweep + hold)), 0, 1);
             double tail = t * t * (3 - 2 * t), age = Min(1, elapsed / life);
             double from = Span * tail, to = Head(elapsed), w = width * (1 - tail * 0.55);
-            if (to - from > 0.01)
+            if (to - from > minSpan)
             {
                 painter.Shade(X - halfX, Y - halfY, X + halfX, Y + halfY,
                     (slash: this, from, to, age, w, colors, heat, back), static (x, y, s) =>
@@ -139,13 +155,7 @@ namespace PixelFx
             }
 
             double fade = 0.7 * (1 - Clamp((elapsed - Sweep - hold) / (trail + 0.2), 0, 1));
-            if (tail <= 0.02 || fade <= 0) return;
-            for (double u = 0; u <= from; u += 0.6 / Max(4, radius - 0.5))
-            {
-                if (back.HasValue && IsBack(u) != back.Value) continue;
-                var p = Project(u, radius - 0.5, lift * 0.5);
-                painter.Dot(p.X, p.Y, colors[2], fade * (0.4 + 0.6 * u / Span));
-            }
+            return (tail, fade);
         }
 
         internal static void DrawSliver(PixelPainter painter, double x, double y, double angle,
