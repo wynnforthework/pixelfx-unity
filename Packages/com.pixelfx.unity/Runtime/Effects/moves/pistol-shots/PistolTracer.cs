@@ -20,7 +20,7 @@ namespace PixelFx
             this.seed = seed;
         }
 
-        internal void Draw(double x, double time, PistolSmokeCloud cloud)
+        internal void Draw(double x, double time, ProjectileSmokeCloud cloud)
         {
             // Pixel strokes transform the center of a local cell. The shader and lights
             // instead follow the continuous position of the projectile.
@@ -75,7 +75,7 @@ namespace PixelFx
         private static double Age(double t, int i, int count) =>
             ((t - i * Period / count + 1e-7) % Period + Period) % Period;
 
-        private void DrawSmoke(PistolSmokeCloud cloud, double offset, double time)
+        private void DrawSmoke(ProjectileSmokeCloud cloud, double offset, double time)
         {
             int stream = unchecked(seed + 7);
             cloud.Clear();

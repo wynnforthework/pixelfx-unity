@@ -215,15 +215,21 @@ namespace PixelFx
                 stage = PixelFxStage.Impact;
                 return localTime >= MeteorCallEffect.DropTime;
             }
-            if (!ForegroundMove && binding.Follow)
+            if (!ForegroundMove && Id != PixelFxLibrary.RocketLauncher && binding.Follow)
                 position = binding.PositionOr(anchor, Definition.DefaultActorAnchor) - targetOffset;
             return Projectile == null || Projectile.Sample(index, out stage, ref localTime, ref position, out angle, out strength);
         }
+
+        // The shared front texture contains the muzzle, rocket and near blast.
+        // Its rear partner contains only the far blast and always sorts against the target.
+        internal Renderer RocketForeground => PixelFxActorBinding.Foreground(castBinding, binding).SortingRenderer;
 
         internal PixelFxActorBinding BindingFor(PixelFxStage stage, int index)
         {
             switch (stage)
             {
+                case PixelFxStage.Single when Id == PixelFxLibrary.RocketLauncher && binding.SortingRenderer == null:
+                    return PixelFxActorBinding.Foreground(castBinding, default);
                 case PixelFxStage.Single when ForegroundMove:
                     return PixelFxActorBinding.Foreground(binding, foregroundTarget);
                 case PixelFxStage.Single: return binding;

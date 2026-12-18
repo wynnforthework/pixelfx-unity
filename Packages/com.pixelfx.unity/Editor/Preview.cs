@@ -16,7 +16,7 @@ namespace PixelFx.Editor
             if (id == PixelFxLibrary.ArrowShot) target += ArrowShotTimeline.LaunchOffset * (settings?.scale ?? 1);
             if (id == PixelFxLibrary.IceLanceThrow) target += IceLanceThrowTimeline.LaunchOffset * (settings?.scale ?? 1);
             var context = new PixelFxContext { Quality = quality };
-            if (id != PixelFxLibrary.MeteorCall) context.LandingPoint = target;
+            if (id != PixelFxLibrary.MeteorCall && id != PixelFxLibrary.RocketLauncher) context.LandingPoint = target;
             if (splash && context.LandingPoint.HasValue)
                 context.Hits = new[] { new PixelFxHit(target), new PixelFxHit(target + new Vector3(2.15f, 0.75f), 0.5f) };
             timeline = new PixelFxTimeline(id, settings, context, previewActor: true);

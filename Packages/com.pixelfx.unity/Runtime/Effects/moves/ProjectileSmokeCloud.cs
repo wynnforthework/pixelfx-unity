@@ -4,12 +4,12 @@ using static PixelFx.PixelPainter;
 
 namespace PixelFx
 {
-    // Patch PixelFX projectiles/_lib.js cloud(). One scratch field serves the muzzle
-    // and tracer of every round. Quantize opacity only after their puffs have merged.
-    internal sealed class PistolSmokeCloud
+    // Patch PixelFX projectiles/_lib.js cloud(). Share scratch buffers across launch and flight.
+    // Quantize opacity only after their puffs have merged.
+    internal sealed class ProjectileSmokeCloud
     {
         private readonly (double X, double Y, double Radius, double Alpha, double Brightness, double Warmth)[] puffs =
-            new (double, double, double, double, double, double)[36];
+            new (double, double, double, double, double, double)[132];
         private int count, left, top, right, bottom;
         private float[] densityField = new float[4096], brightnessField = new float[4096], warmthField = new float[4096];
         private float[] scratch = new float[4096], blurred = new float[4096];

@@ -23,6 +23,7 @@ namespace PixelFx.Samples
         private bool animateCall;
         private bool animateMeteor;
         private bool animatePistol;
+        private bool animateRocket;
         private Color targetColor;
 
         private void Start()
@@ -39,6 +40,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Heavy Cleave")) Play(PixelFxLibrary.HeavyCleave);
             if (GUILayout.Button("Meteor Call")) PlayMeteorCall();
             if (GUILayout.Button("Pistol Shots")) PlayPistolShots();
+            if (GUILayout.Button("Rocket Launcher")) PlayRocketLauncher();
             if (GUILayout.Button("Claw Swipe")) PlayGroundEffect(PixelFxLibrary.ClawSwipe, groundY: -1f);
             if (GUILayout.Button("Dagger Flurry")) PlayGroundEffect(PixelFxLibrary.DaggerFlurry, groundY: -1f);
             if (GUILayout.Button("Double Slash")) PlayGroundEffect(PixelFxLibrary.DoubleSlash, groundY: -1f);
@@ -157,6 +159,39 @@ namespace PixelFx.Samples
             current?.Stop();
             HideActors();
             current = player.Play(effect, context: Context());
+        }
+
+        private const float RocketScale = 0.8f;
+
+        private void PlayRocketLauncher()
+        {
+            current?.Stop();
+            HideActors();
+            EnsureActors();
+            caster.enabled = target.enabled = true;
+            targetColor = target.color;
+            animateRocket = true;
+            layeredTime = 0;
+            MoveRocketActors();
+            var settings = PixelFxLibrary.Get(PixelFxLibrary.RocketLauncher).Defaults();
+            settings.scale = RocketScale;
+            current = player.Play(PixelFxLibrary.RocketLauncher, settings, new PixelFxContext
+            {
+                CastBinding = new PixelFxActorBinding(caster, PixelFxLayer.Upper, follow: false),
+                Binding = new PixelFxActorBinding(target, PixelFxLayer.Middle, follow: false),
+            });
+            current.Completed += _ => HideActors();
+        }
+
+        private void MoveRocketActors()
+        {
+            float t = layeredTime;
+            var start = transform.position + Vector3.down * 1.5f;
+            float recoil = t < 0.6f ? 0 : Mathf.Lerp(-6, 0, Mathf.InverseLerp(2.06f, 3.36f, t));
+            float push = t < 1.16f ? 0 : Mathf.Lerp(3.8f, 0, (t - 1.16f) / 0.9f);
+            caster.transform.position = start + Vector3.right * (recoil * RocketScale / 32);
+            target.transform.position = start + Vector3.right * ((200 + push) * RocketScale / 32);
+            target.color = t >= 1.16f && t < 5.96f ? (Color)new Color32(64, 42, 52, 255) : targetColor;
         }
 
         private void PlayPistolShots()
@@ -562,7 +597,7 @@ namespace PixelFx.Samples
         private void Update()
         {
             if ((!animateFireballActors && !animateDash && !animatePound && !animateSmite && !animateLance && !animateCall && !animateMeteor
-                && !animatePistol)
+                && !animatePistol && !animateRocket)
                 || caster == null || !caster.enabled || !target.enabled) return;
             layeredTime += Time.deltaTime;
             if (animateDash) { MoveDashActor(); return; }
@@ -572,6 +607,7 @@ namespace PixelFx.Samples
             if (animateCall) { MoveCallActors(); return; }
             if (animateMeteor) { MoveMeteorActors(); return; }
             if (animatePistol) { MovePistolActors(); return; }
+            if (animateRocket) { MoveRocketActors(); return; }
             MoveActors();
         }
 
@@ -615,9 +651,10 @@ namespace PixelFx.Samples
             animateFireballActors = false;
             animateDash = false;
             animatePound = false;
-            if ((animateSmite || animateLance || animateCall || animateMeteor) && target != null) target.color = targetColor;
+            if ((animateSmite || animateLance || animateCall || animateMeteor || animateRocket) && target != null) target.color = targetColor;
             animateMeteor = false;
             animatePistol = false;
+            animateRocket = false;
             animateCall = false;
             animateLance = false;
             animateSmite = false;

@@ -16,7 +16,7 @@ namespace PixelFx
         private readonly PixelPainter canvas = new PixelPainter(Width, Height, OriginX, OriginY);
         private readonly (PistolMuzzle Muzzle, PistolTracer Tracer, HitSparkEffect Spark)[] rounds =
             new (PistolMuzzle, PistolTracer, HitSparkEffect)[Shots.Length];
-        private readonly PistolSmokeCloud cloud;
+        private readonly ProjectileSmokeCloud cloud;
 
         // Accumulate the parent and child clocks just like chain.js. Rounding a
         // fractional tracer position before shading can move a pixel at the rim.
@@ -35,7 +35,7 @@ namespace PixelFx
             var settings = timeline.Settings;
             bool full = timeline.Quality == PixelFxQuality.Full;
             canvas.LightStrength = settings.glow;
-            if (full) cloud = new PistolSmokeCloud();
+            if (full) cloud = new ProjectileSmokeCloud();
             var fire = Array.ConvertAll(settings.palette, color => Hex(PixelFxLibrary.Pack(color)));
             var impact = settings.Copy();
             impact.palette = settings.impactPalette;

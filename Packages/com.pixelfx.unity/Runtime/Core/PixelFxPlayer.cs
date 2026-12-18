@@ -178,7 +178,9 @@ namespace PixelFx
                         rotation = inverseFacing * rotation;
                     }
                     bool actorOverlay = timeline.Id == PixelFxLibrary.HitFlash && timeline.ActorMask != null;
-                    SetPlacement(renderer, sortingRenderer, !actorOverlay && binding.Layer == PixelFxLayer.Lower, point, rotation);
+                    var front = timeline.Id == PixelFxLibrary.RocketLauncher && binding.Layer != PixelFxLayer.Lower
+                        ? timeline.RocketForeground : sortingRenderer;
+                    SetPlacement(renderer, front, !actorOverlay && binding.Layer == PixelFxLayer.Lower, point, rotation);
                     if (actorOverlay)
                         HitFlashEffect.PlaceOverlay(renderer, binding.Actor, timeline.Settings.scale);
                     if (timeline.Definition.UsesProjectedActorMask && timeline.ActorMask != null && binding.Actor != null)

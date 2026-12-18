@@ -29,6 +29,7 @@ namespace PixelFx.Editor
             ValidateLightningCall();
             ValidateMeteorCall();
             ValidatePistolShots();
+            ValidateRocketLauncher();
             ValidatePlayback();
             ValidateVariantPlacement();
             ValidateActorLayers();
@@ -356,6 +357,27 @@ namespace PixelFx.Editor
                 foreach (int frame in new[] { 8, 17, 25 })
                     Check(Lit(frame, 170, -28), "Pistol Shots hit " + frame);
                 Check(!Lit(77, 170, -28), "Pistol Shots clears before completion");
+            }
+        }
+
+        private static void ValidateRocketLauncher()
+        {
+            foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified })
+            {
+                var move = new PixelFxTimeline(PixelFxLibrary.RocketLauncher, null, new PixelFxContext { Quality = quality });
+                using var surface = new PixelFxSurface(move, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+                Check(!Frame(17, PixelFxRenderPass.Combined).Any(b => b != 0), "Rocket Launcher waits for launch");
+                var flight = Frame(31, PixelFxRenderPass.Front);
+                Check(flight.Any(b => b != 0) && !Frame(31, PixelFxRenderPass.Back).Any(b => b != 0),
+                    "Rocket Launcher travels entirely in front");
+                Check(Frame(35, PixelFxRenderPass.Front).Any(b => b != 0)
+                    && Frame(41, PixelFxRenderPass.Back).Any(b => b != 0), "Rocket Launcher split ground impact");
+                Check(flight.SequenceEqual(Frame(31, PixelFxRenderPass.Front)), "Rocket Launcher rewind across impact");
             }
         }
 

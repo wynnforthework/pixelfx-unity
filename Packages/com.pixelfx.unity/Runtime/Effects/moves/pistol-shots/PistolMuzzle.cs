@@ -111,7 +111,7 @@ namespace PixelFx
             return list;
         }
 
-        internal void Draw(int ageTicks, PistolSmokeCloud cloud)
+        internal void Draw(int ageTicks, ProjectileSmokeCloud cloud)
         {
             if (ageTicks < 0 || ageTicks >= 216) return;
             double age = ageTicks / 120.0;
@@ -192,7 +192,7 @@ namespace PixelFx
             }
         }
 
-        private void DrawSmoke(PistolSmokeCloud cloud, double pop)
+        private void DrawSmoke(ProjectileSmokeCloud cloud, double pop)
         {
             cloud.Clear();
             foreach (var p in puffs)
