@@ -28,6 +28,7 @@ namespace PixelFx.Editor
             ValidatePlasmaShot();
             ValidateRocket();
             ValidateEmpBlast();
+            ValidateEnergyCore();
             ValidateMagicMissile();
             ValidatePistolShot();
             ValidateShotgunBlast();
@@ -515,6 +516,37 @@ namespace PixelFx.Editor
                 Check(Frame(77, PixelFxRenderPass.Front).Any(b => b != 0) == full &&
                     Frame(88, PixelFxRenderPass.Back).Any(b => b != 0) == full, "EMP Blast fragments and smoke");
                 Check(!Frame(96).Any(b => b != 0) && dome.SequenceEqual(Frame(23)), "EMP Blast endpoint and rewind");
+            }
+        }
+
+        private static void ValidateEnergyCore()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.EnergyCore, null, context);
+                Check(timeline.Duration == 2.4f && timeline.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Energy Core cycle and surfaces");
+                if (quality == PixelFxQuality.Off) continue;
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                // Seed 35, PNG coordinates from the top left.
+                byte Alpha(byte[] data, int x, int y) => data[4 * ((99 - y) * 112 + x) + 3];
+                var first = Frame(0);
+                var back = Frame(0, PixelFxRenderPass.Back);
+                var front = Frame(0, PixelFxRenderPass.Front);
+                Check(Alpha(back, 56, 75) == 255 && Alpha(front, 56, 75) < 255 &&
+                    Alpha(back, 56, 52) == 0 && Alpha(front, 56, 52) == 255, "Energy Core hoop behind and core in front");
+                Check(Alpha(first, 98, 52) == 0 && Alpha(Frame(10), 98, 52) == 255 &&
+                    Alpha(Frame(46), 98, 52) == 255, "Energy Core two expanding shock rings");
+                var last = Frame(71);
+                Check(!first.SequenceEqual(last) && first.SequenceEqual(Frame(72)) && last.SequenceEqual(Frame(71)) &&
+                    front.SequenceEqual(Frame(0, PixelFxRenderPass.Front)), "Energy Core loop and reverse seek");
             }
         }
 

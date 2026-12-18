@@ -8,6 +8,9 @@ namespace PixelFx
     {
         private readonly (double X, double Y)[] points;
 
+        internal int Count => points.Length;
+        internal (double X, double Y) this[int index] => points[index];
+
         internal SciFiArc(int depth = 4) => points = new (double, double)[(1 << depth) + 1];
 
         internal void Build(ref PixelFxRandom rng, double x0, double y0, double x1, double y1, double jag)

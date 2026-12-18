@@ -70,6 +70,7 @@ namespace PixelFx
                 result.glowPalette = PixelFxLibrary.Get(PixelFxLibrary.DoubleSlash).Defaults().palette;
                 result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.HeavyCleave).Defaults().palette;
             }
+            if (Id == PixelFxLibrary.EnergyCore) result.steelPalette = EnergyCoreEffect.MetalPalette();
             if (Id == PixelFxLibrary.Rocket)
             {
                 result.steelPalette = RocketEffect.MetalPalette();
@@ -237,6 +238,7 @@ namespace PixelFx
         public const string PlasmaShot = "projectiles/plasma-shot";
         public const string Rocket = "projectiles/rocket";
         public const string EmpBlast = "scifi/emp-blast";
+        public const string EnergyCore = "scifi/energy-core";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -823,6 +825,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = EmpBlastEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(EnergyCore, "Energy Core", "Sci-Fi", 35, 6f / 30, (float)EnergyCoreEffect.Period,
+                (EnergyCoreEffect.Width, EnergyCoreEffect.Height, EnergyCoreEffect.OriginX, EnergyCoreEffect.OriginY),
+                EnergyCoreEffect.CreateRenderer,
+                0x1a0516, 0x3d0a33, 0x701560, 0xb0228f, 0xf53cd1, 0xff86e6, 0xffd2f6, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = EnergyCoreEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
