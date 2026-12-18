@@ -95,11 +95,11 @@ namespace PixelFx
                 result.cloudPalette = ShotgunBlastEffect.SmokePalette();
                 result.copperPalette = ShotgunBlastEffect.ShellPalette();
             }
-            if (Id == PixelFxLibrary.PistolShot)
+            if (Id == PixelFxLibrary.PistolShot || Id == PixelFxLibrary.SmgBurst)
             {
-                result.height = PistolShotEffect.DefaultHeight;
-                result.cloudPalette = PistolShotEffect.SmokePalette();
-                result.copperPalette = PistolShotEffect.BrassPalette();
+                result.height = Id == PixelFxLibrary.SmgBurst ? SmgBurstEffect.DefaultHeight : PistolShotEffect.DefaultHeight;
+                result.cloudPalette = ProjectileMuzzle.SmokePalette();
+                result.copperPalette = ProjectileMuzzle.BrassPalette();
             }
             if (Id == PixelFxLibrary.MagicMissile)
             {
@@ -227,6 +227,7 @@ namespace PixelFx
         public const string MagicMissile = "projectiles/magic-missile";
         public const string PistolShot = "projectiles/muzzle-pistol";
         public const string ShotgunBlast = "projectiles/muzzle-shotgun";
+        public const string SmgBurst = "projectiles/muzzle-smg";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -784,6 +785,14 @@ namespace PixelFx
             new PixelFxDefinition(ShotgunBlast, "Shotgun Blast", "Projectiles", 5, 0, ShotgunBlastEffect.Duration,
                 (ShotgunBlastEffect.Width, ShotgunBlastEffect.Height, ShotgunBlastEffect.OriginX, ShotgunBlastEffect.OriginY),
                 ShotgunBlastEffect.CreateRenderer,
+                0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(SmgBurst, "SMG Burst", "Projectiles", 6, 0, SmgBurstEffect.Period,
+                (SmgBurstEffect.Width, SmgBurstEffect.Height, SmgBurstEffect.OriginX, SmgBurstEffect.OriginY),
+                SmgBurstEffect.CreateRenderer,
                 0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff)
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,

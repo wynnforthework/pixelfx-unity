@@ -142,7 +142,8 @@ namespace PixelFx
                 if (timeline.Definition.TargetFootX != 0 || timeline.Id == PixelFxLibrary.GroundPound
                     || timeline.Id == PixelFxLibrary.PistolShots || timeline.Id == PixelFxLibrary.SwordCombo
                     || timeline.Id == PixelFxLibrary.CannonShot || timeline.Id == PixelFxLibrary.MagicMissile
-                    || timeline.Id == PixelFxLibrary.PistolShot || timeline.Id == PixelFxLibrary.ShotgunBlast)
+                    || timeline.Id == PixelFxLibrary.PistolShot || timeline.Id == PixelFxLibrary.ShotgunBlast
+                    || timeline.Id == PixelFxLibrary.SmgBurst)
                     renderer.flipX = timeline.HitSide < 0;
                 return (renderer, surface);
             }

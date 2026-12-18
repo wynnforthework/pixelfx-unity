@@ -629,7 +629,8 @@ namespace PixelFx.Editor
             if (defaults.rainPalette != null) DrawPalette("Rain Palette", draft.rainPalette);
             if (defaults.copperPalette != null)
             {
-                string label = selectedId == PixelFxLibrary.PistolShot ? "Brass Palette" :
+                string label = selectedId == PixelFxLibrary.PistolShot || selectedId == PixelFxLibrary.SmgBurst
+                    ? "Brass Palette" :
                     selectedId == PixelFxLibrary.ShotgunBlast ? "Shell Palette" : "Copper Palette";
                 DrawPalette(label, draft.copperPalette);
             }
@@ -637,6 +638,10 @@ namespace PixelFx.Editor
                 DrawPalette(selectedId == PixelFxLibrary.CannonShot ? "Iron Palette" : "Steel Palette", draft.steelPalette);
             switch (selectedId)
             {
+                case PixelFxLibrary.SmgBurst:
+                    draft.height = EditorGUILayout.Slider("Muzzle Height (px)", draft.height,
+                        SmgBurstEffect.MinHeight, SmgBurstEffect.MaxHeight);
+                    break;
                 case PixelFxLibrary.ShotgunBlast:
                     draft.height = EditorGUILayout.Slider("Muzzle Height (px)", draft.height,
                         ShotgunBlastEffect.MinHeight, ShotgunBlastEffect.MaxHeight);

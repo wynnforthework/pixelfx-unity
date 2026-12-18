@@ -1,4 +1,5 @@
 using static System.Math;
+using static PixelFx.ProjectileMuzzle;
 using static PixelFx.PixelPainter;
 
 namespace PixelFx
@@ -10,19 +11,6 @@ namespace PixelFx
         internal const int Width = 96, Height = 72, OriginX = 44, OriginY = 66;
         internal const float Duration = 1.8f, DefaultHeight = 26, MinHeight = 12, MaxHeight = 32;
         private const double Step = ImpactParticles.Step;
-        private static readonly uint[] DefaultSmoke =
-        {
-            Hex(0x26222e), Hex(0x3b3644), Hex(0x544e5e), Hex(0x6f6979),
-            Hex(0x8c8596), Hex(0xaca5b5), Hex(0xcbc4d2)
-        };
-        private static readonly uint[] DefaultBrass = { Hex(0x8c5c1c), Hex(0xd9a441), Hex(0xffe39a) };
-
-        internal static UnityEngine.Color[] SmokePalette() => Palette(DefaultSmoke);
-        internal static UnityEngine.Color[] BrassPalette() => Palette(DefaultBrass);
-
-        private static UnityEngine.Color[] Palette(uint[] colors) => System.Array.ConvertAll(colors,
-            c => (UnityEngine.Color)new UnityEngine.Color32((byte)c, (byte)(c >> 8), (byte)(c >> 16), 255));
-
         private readonly PixelPainter painter;
         private readonly uint[] fire, smoke, brass, warmSmoke;
         private readonly int seed;
@@ -77,8 +65,9 @@ namespace PixelFx
             var rng = new PixelFxRandom(seed);
             int shapeSeed = (int)rng.Range(0, 1000001);
             tilt = rng.Range(-0.05, 0.05);
-            hot = new Flash(shapeSeed, true, muzzleY);
-            cool = new Flash(shapeSeed, false, muzzleY);
+            var shape = PixelFxRandom.Hashed(shapeSeed);
+            hot = new Flash(shape, true, muzzleY, 1.15, smg: false);
+            cool = new Flash(shape, false, muzzleY, 1.15, smg: false);
             if (!full) return;
 
             this.smoke = smoke ?? DefaultSmoke;
@@ -153,7 +142,8 @@ namespace PixelFx
             {
                 Advance(ageTicks);
                 DrawSmoke(cloud, pop);
-                DrawCasing();
+                DrawCasing(painter, brass, muzzleY, time, shellVx, shellVy, shellSpin, shellAngle,
+                    Min(1, (1.75 - time) / 0.3));
             }
             if (ageTicks < 8)
             {
@@ -237,123 +227,6 @@ namespace PixelFx
                     p.Warm * Exp(-p.Age * 5) * (0.4 + pop));
             }
             cloud.Draw(painter, smoke, warmSmoke, 1.5, 0.8, 1.4);
-        }
-
-        private void DrawCasing()
-        {
-            const double gravity = 850, floor = -0.5;
-            double x = -7, y = muzzleY - 1, vx = shellVx, vy = shellVy, angle = shellAngle, spin = shellSpin;
-            double start = 0, sinceBounce = -1;
-            for (int i = 0; i < 6; i++)
-            {
-                double flight = (-vy + Sqrt(Max(0, vy * vy + 2 * gravity * (floor - y)))) / gravity;
-                double elapsed = time - start;
-                if (elapsed < flight)
-                {
-                    x += vx * elapsed;
-                    y = y + vy * elapsed + 0.5 * gravity * elapsed * elapsed;
-                    angle += spin * elapsed;
-                    break;
-                }
-                x += vx * flight;
-                angle += spin * flight;
-                start += flight;
-                sinceBounce = time - start;
-                y = floor;
-                double rebound = (vy + gravity * flight) * 0.42;
-                if (rebound < 45)
-                {
-                    x += vx * 0.6 * ((1 - Exp(-7 * sinceBounce)) / 7);
-                    angle = Floor(angle / PI + 0.5) * PI;
-                    break;
-                }
-                vy = -rebound;
-                vx *= 0.55;
-                spin *= 0.6;
-            }
-
-            y -= 0.5;
-            double ca = Cos(angle), sa = Sin(angle), fade = Min(1, (1.75 - time) / 0.3);
-            painter.Dot(x - ca, y - sa, brass[0], fade);
-            painter.Dot(x, y, brass[1], fade);
-            painter.Dot(x + ca, y + sa, brass[2], fade);
-            if (sinceBounce < 0 || sinceBounce >= 0.07) return;
-            painter.Dot(x + ca * 0.5, y - 1, White);
-            painter.Glow(x, y, 5, brass[2], 0.55 * (1 - sinceBounce / 0.07));
-        }
-
-        // Each flash frame starts again from rng(shapeSeed), a single hashed integer.
-        // A skipped backward ray on the second frame also skips its offset draw.
-        private sealed class Flash
-        {
-            private readonly (double Offset, double Cosine, double Sine, double Length, double Width, double Core)[] lobes =
-                new (double, double, double, double, double, double)[8];
-            private readonly bool first;
-            private readonly double muzzleY;
-            private double extent;
-            private int count;
-
-            internal Flash(int shapeSeed, bool first, double muzzleY)
-            {
-                this.muzzleY = muzzleY;
-                this.first = first;
-                var rng = PixelFxRandom.Hashed(shapeSeed);
-                Add(0.5, rng.Range(-0.08, 0.08), rng.Range(5.5, 8), rng.Range(2.1, 2.6), 0.5);
-                Add(2, rng.Range(-0.07, 0.07), rng.Range(15, 22), rng.Range(1, 1.3), 0.35);
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    Ray(side * rng.Range(0.3, 0.8), rng.Range(7, 12), rng.Range(1.1, 1.5), rng.Range(0, 1) < 0.85);
-                    Ray(side * rng.Range(1.15, 1.7), rng.Range(4.5, 8), rng.Range(1, 1.3), rng.Range(0, 1) < 0.6);
-                    Ray(side * rng.Range(2, 2.7), rng.Range(3, 5.5), 1, rng.Range(0, 1) < 0.7 && first);
-                }
-
-                void Ray(double angle, double length, double width, bool enabled)
-                {
-                    if (enabled) Add(rng.Range(0.5, 2), angle, length, width, 0.25);
-                }
-            }
-
-            private void Add(double offset, double angle, double length, double width, double core)
-            {
-                length *= 1.15;
-                width *= 1.15;
-                if (!first) { length *= 0.6; width *= 0.72; }
-                lobes[count++] = (offset, Cos(angle), Sin(angle), length, width, core * 0.7);
-                extent = Max(extent, offset + length + 2);
-            }
-
-            internal void Draw(PixelPainter painter, double tilt, uint[] fire, int seed)
-            {
-                var state = (Flash: this, C: Cos(tilt), S: Sin(tilt), Fire: fire, Seed: seed);
-                painter.Shade(-extent, muzzleY - extent, extent, muzzleY + extent, state,
-                    static (x, y, q) => (q.Flash.Sample(x, y, q.C, q.S, q.Fire, q.Seed), 1.0));
-            }
-
-            private uint Sample(double x, double y, double c, double s, uint[] fire, int seed)
-            {
-                double dy = y - muzzleY;
-                double along = x * c + dy * s, across = -x * s + dy * c;
-                double depth = 1.6 - Sqrt((along - 0.5) * (along - 0.5) + across * across);
-                bool hot = depth > 0.6, warm = false;
-                for (int i = 0; i < count; i++)
-                {
-                    ref readonly var lobe = ref lobes[i];
-                    double u = (along - lobe.Offset) * lobe.Cosine + across * lobe.Sine;
-                    if (u < -1.5 || u > lobe.Length + 1) continue;
-                    double v = Abs(-(along - lobe.Offset) * lobe.Sine + across * lobe.Cosine);
-                    double k = Max(0, u) / lobe.Length;
-                    double radius = lobe.Width * Pow(Max(0, 1 - k), 0.8) * Min(1, 0.45 + k * 3);
-                    depth = Max(depth, radius - v);
-                    if (u < lobe.Length * lobe.Core && v <= radius * 0.5) hot = true;
-                    if (radius - v > radius * 0.4) warm = true;
-                }
-                int cell = (int)Floor(x) * 73 + (int)Floor(y) * 151;
-                depth += (PixelFxRandom.At(cell, seed) - 0.5) * 0.5 * Min(1, extent / 14);
-                if (depth < -0.85) return 0;
-                if (depth < 0) return fire[first ? 3 : 2];
-                if (hot) return first ? White : fire[7];
-                return warm ? fire[first ? 7 : 6] : fire[first ? 6 : 4];
-            }
         }
     }
 }

@@ -28,6 +28,7 @@ namespace PixelFx.Editor
             ValidateMagicMissile();
             ValidatePistolShot();
             ValidateShotgunBlast();
+            ValidateSmgBurst();
             ValidateSignalFlare();
             ValidateHomingMissile();
             ValidateArrowShot();
@@ -316,6 +317,49 @@ namespace PixelFx.Editor
                 using var shortened = new PixelFxSurface(new PixelFxTimeline(tracer.Id, settings, context), false);
                 shortened.Draw(stage, 0, 1);
                 Check(!start.SequenceEqual(shortened.Texture.GetRawTextureData()), "Bullet Tracer adjustable trail");
+            }
+        }
+
+        private static void ValidateSmgBurst()
+        {
+            foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified, PixelFxQuality.Off })
+            {
+                var context = new PixelFxContext { Quality = quality, Position = Target, Direction = Vector2.left };
+                var burst = new PixelFxTimeline(PixelFxLibrary.SmgBurst, null, context);
+                Check(burst.Duration == 1 && burst.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "SMG Burst runs one cycle in every quality");
+                if (quality == PixelFxQuality.Off) continue;
+                Check(burst.Sample(0, 0, out var stage, out _, out var point, out var angle, out _)
+                    && stage == PixelFxStage.Single && point == Target && angle == 0 && burst.HitSide == -1,
+                    "SMG Burst mirrors around the ground anchor");
+                using var surface = new PixelFxSurface(burst, false);
+                byte[] Frame(int frame)
+                {
+                    surface.Draw(stage, frame / 30f, 1);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                bool full = quality == PixelFxQuality.Full;
+                var first = Frame(0);
+                Check((surface.Texture.GetPixel(39, 47).a > 0) == full, "SMG Burst carries older smoke into frame zero");
+                Check((surface.Texture.GetPixel(30, 12).a == 1) == full, "SMG Burst casing glint");
+                Check((surface.Texture.GetPixel(88, 20).a == 1) == full, "SMG Burst forward spark");
+                for (int i = 0; i < 12; i++)
+                {
+                    // At 30 FPS every other shot begins halfway between two samples.
+                    int firstVisibleFrame = (i * 5 + 1) / 2;
+                    surface.Draw(stage, firstVisibleFrame / 30f, 1);
+                    Check(surface.Texture.GetPixel(56, 31).a == 1, "SMG Burst muzzle flash " + i);
+                }
+                var last = Frame(29);
+                Check((surface.Texture.GetPixel(39, 47).a > 0) == full, "SMG Burst smoke before wrap");
+                Check(!first.SequenceEqual(last) && first.SequenceEqual(Frame(30)) && last.SequenceEqual(Frame(29))
+                    && first.SequenceEqual(Frame(0)), "SMG Burst wraps and rewinds");
+                var settings = burst.Settings.Copy();
+                settings.height = 18;
+                using var variant = new PixelFxSurface(new PixelFxTimeline(burst.Id, settings, context), false);
+                variant.Draw(stage, 0, 1);
+                Check(variant.Texture.GetPixel(56, 23).a == 1, "SMG Burst variant changes muzzle height");
             }
         }
 

@@ -98,6 +98,9 @@ namespace PixelFx
                 Settings.tracerSpeed = Limit(Settings.tracerSpeed, BulletTracerEffect.MinSpeed, BulletTracerEffect.MaxSpeed,
                     BulletTracerEffect.DefaultSpeed);
             }
+            else if (id == PixelFxLibrary.SmgBurst)
+                Settings.height = Limit(Settings.height, SmgBurstEffect.MinHeight, SmgBurstEffect.MaxHeight,
+                    SmgBurstEffect.DefaultHeight);
             else if (id == PixelFxLibrary.ShotgunBlast)
                 Settings.height = Limit(Settings.height, ShotgunBlastEffect.MinHeight, ShotgunBlastEffect.MaxHeight,
                     ShotgunBlastEffect.DefaultHeight);
