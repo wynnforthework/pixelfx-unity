@@ -632,6 +632,12 @@ namespace PixelFx.Editor
                 DrawPalette(selectedId == PixelFxLibrary.CannonShot ? "Iron Palette" : "Steel Palette", draft.steelPalette);
             switch (selectedId)
             {
+                case PixelFxLibrary.MagicMissile:
+                    draft.height = EditorGUILayout.Slider("Launch Height (px)", draft.height,
+                        MagicMissileEffect.MinHeight, MagicMissileEffect.MaxHeight);
+                    draft.reach = EditorGUILayout.Slider("Reach (px)", draft.reach,
+                        MagicMissileEffect.MinReach, MagicMissileEffect.MaxReach);
+                    break;
                 case PixelFxLibrary.LaserBolt:
                     draft.laserLength = EditorGUILayout.Slider("Beam Length (px)", draft.laserLength,
                         LaserBoltEffect.MinLength, LaserBoltEffect.MaxLength);

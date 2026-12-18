@@ -89,6 +89,11 @@ namespace PixelFx
                     new Color32(0xcb, 0xc4, 0xd2, 255),
                 };
             }
+            if (Id == PixelFxLibrary.MagicMissile)
+            {
+                result.height = MagicMissileEffect.DefaultHeight;
+                result.reach = MagicMissileEffect.DefaultReach;
+            }
             if (Id == PixelFxLibrary.SignalFlare)
             {
                 result.height = SignalFlareEffect.DefaultHeight;
@@ -207,6 +212,7 @@ namespace PixelFx
         public const string SignalFlare = "projectiles/flare";
         public const string HomingMissile = "projectiles/homing-missile";
         public const string LaserBolt = "projectiles/laser-bolt";
+        public const string MagicMissile = "projectiles/magic-missile";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -745,6 +751,14 @@ namespace PixelFx
                 (LaserBoltEffect.Width, LaserBoltEffect.Height, LaserBoltEffect.OriginX, LaserBoltEffect.OriginY),
                 LaserBoltEffect.CreateRenderer,
                 0x2a0610, 0x5c0d1c, 0x9a1428, 0xd8243a, 0xff4d5e, 0xff8a94, 0xffd0d4, 0xffffff),
+            new PixelFxDefinition(MagicMissile, "Magic Missile", "Projectiles", 6, 19f / 30, MagicMissileEffect.Duration,
+                (MagicMissileEffect.Width, MagicMissileEffect.Height, MagicMissileEffect.OriginX, MagicMissileEffect.OriginY),
+                MagicMissileEffect.CreateRenderer,
+                0x140a26, 0x2b1252, 0x481c88, 0x6b2cc0, 0x9a48ec, 0xc684ff, 0xecc8ff, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+            },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
                 (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),
                 ArrowShotEffect.CreateRenderer, 0x7a1f2c, 0xb8323c, 0xe8e2d6, 0xffffff)

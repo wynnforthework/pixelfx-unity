@@ -52,6 +52,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Signal Flare")) PlayGroundEffect(PixelFxLibrary.SignalFlare, groundY: -2.8f, scale: 0.8f);
             if (GUILayout.Button("Homing Missile")) PlayGroundEffect(PixelFxLibrary.HomingMissile, groundY: -1.5f);
             if (GUILayout.Button("Laser Bolt")) PlayProjectile(PixelFxLibrary.LaserBolt);
+            if (GUILayout.Button("Magic Missile")) PlayGroundEffect(PixelFxLibrary.MagicMissile, groundY: -1f);
             if (GUILayout.Button("Claw Swipe")) PlayGroundEffect(PixelFxLibrary.ClawSwipe, groundY: -1f);
             if (GUILayout.Button("Dagger Flurry")) PlayGroundEffect(PixelFxLibrary.DaggerFlurry, groundY: -1f);
             if (GUILayout.Button("Double Slash")) PlayGroundEffect(PixelFxLibrary.DoubleSlash, groundY: -1f);
@@ -571,7 +572,7 @@ namespace PixelFx.Samples
             EnsureActors();
             caster.enabled = true;
             target.enabled = false;
-            float startX = effect == PixelFxLibrary.IceSpikes ? 0 : 3.3f;
+            float startX = effect == PixelFxLibrary.IceSpikes || effect == PixelFxLibrary.MagicMissile ? 0 : 3.3f;
             caster.transform.position = transform.position + new Vector3(startX, groundY + 1, 0);
             var settings = PixelFxLibrary.Get(effect).Defaults();
             settings.scale *= scale;
@@ -583,7 +584,7 @@ namespace PixelFx.Samples
                     effect == PixelFxLibrary.StormCloud || effect == PixelFxLibrary.TeslaCoil ||
                     effect == PixelFxLibrary.ClawSwipe || effect == PixelFxLibrary.DaggerFlurry ||
                     effect == PixelFxLibrary.DoubleSlash || effect == PixelFxLibrary.SwordSlash ||
-                    effect == PixelFxLibrary.SignalFlare ||
+                    effect == PixelFxLibrary.SignalFlare || effect == PixelFxLibrary.MagicMissile ||
                     effect == PixelFxLibrary.Thrust || effect == PixelFxLibrary.Uppercut || effect == PixelFxLibrary.WhipCrack
                         ? PixelFxLayer.Upper : PixelFxLayer.Middle, follow: false)
             });

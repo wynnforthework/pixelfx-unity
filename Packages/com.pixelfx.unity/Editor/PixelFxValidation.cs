@@ -25,6 +25,7 @@ namespace PixelFx.Editor
             ValidateCannonShot();
             ValidateEnergyDisc();
             ValidateLaserBolt();
+            ValidateMagicMissile();
             ValidateSignalFlare();
             ValidateHomingMissile();
             ValidateArrowShot();
@@ -313,6 +314,42 @@ namespace PixelFx.Editor
                 using var shortened = new PixelFxSurface(new PixelFxTimeline(tracer.Id, settings, context), false);
                 shortened.Draw(stage, 0, 1);
                 Check(!start.SequenceEqual(shortened.Texture.GetRawTextureData()), "Bullet Tracer adjustable trail");
+            }
+        }
+
+        private static void ValidateMagicMissile()
+        {
+            foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified, PixelFxQuality.Off })
+            {
+                var context = new PixelFxContext { Quality = quality, Position = Target, Direction = Vector2.left };
+                var missile = new PixelFxTimeline(PixelFxLibrary.MagicMissile, null, context);
+                Check(missile.Duration == 1.9f && missile.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Magic Missile duration and surface count");
+                if (quality == PixelFxQuality.Off) continue;
+                Check(missile.Sample(0, 0, out var stage, out _, out var point, out var angle, out _)
+                    && stage == PixelFxStage.Single && point == Target && angle == 0 && missile.HitSide == -1,
+                    "Magic Missile mirrors around the ground anchor");
+                using var surface = new PixelFxSurface(missile, false);
+                byte[] Frame(int frame)
+                {
+                    surface.Draw(stage, frame / 30f, 1);
+                    return surface.Texture.GetRawTextureData();
+                }
+                var charge = Frame(4);
+                Check(surface.Texture.GetPixel(24, 33).a == 1, "Magic Missile charge at hand height");
+                var flight = Frame(18);
+                var hit = Frame(25);
+                Check(surface.Texture.GetPixel(136, 33).a == 1, "Magic Missile burst at the authored reach");
+                Check(Frame(57).Any(b => b != 0) == (quality == PixelFxQuality.Full),
+                    "Magic Missile delayed stars survive the final sample only in Full");
+                Check(flight.SequenceEqual(Frame(18)) && hit.SequenceEqual(Frame(25)) && charge.SequenceEqual(Frame(4)),
+                    "Magic Missile rebuilds the ribbon and burst on rewind");
+                var settings = missile.Settings.Copy();
+                settings.reach = 64;
+                settings.height = 40;
+                using var variant = new PixelFxSurface(new PixelFxTimeline(missile.Id, settings, context), false);
+                variant.Draw(stage, 25f / 30, 1);
+                Check(variant.Texture.GetPixel(88, 47).a == 1, "Magic Missile variant moves the burst");
             }
         }
 
