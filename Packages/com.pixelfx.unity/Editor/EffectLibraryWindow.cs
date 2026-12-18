@@ -622,7 +622,8 @@ namespace PixelFx.Editor
                 draft.wind = EditorGUILayout.ColorField(new GUIContent("Wind Color"), draft.wind, true, false, false);
             }
             if (combo) DrawPalette("Double Slash Palette", draft.glowPalette);
-            if (defaults.sparkPalette != null) DrawPalette("Spark Palette", draft.sparkPalette);
+            if (defaults.sparkPalette != null)
+                DrawPalette(selectedId == PixelFxLibrary.Hologram ? "Split Color" : "Spark Palette", draft.sparkPalette);
             if (defaults.impactPalette != null) DrawPalette(combo ? "Heavy Cleave Palette" : "Impact Palette", draft.impactPalette);
             if (!combo && defaults.glowPalette != null)
                 DrawPalette(selectedId == PixelFxLibrary.IceLanceThrow ? "Charge Palette" : "Glow Palette", draft.glowPalette);

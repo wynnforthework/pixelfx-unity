@@ -72,6 +72,11 @@ namespace PixelFx
             }
             if (Id == PixelFxLibrary.ForceField) result.sparkPalette = ForceFieldEffect.SparkPalette();
             if (Id == PixelFxLibrary.EnergyCore) result.steelPalette = EnergyCoreEffect.MetalPalette();
+            if (Id == PixelFxLibrary.Hologram)
+            {
+                result.steelPalette = EnergyCoreEffect.MetalPalette();
+                result.sparkPalette = new Color[] { new Color32(0xff, 0x4f, 0xd8, 255) };
+            }
             if (Id == PixelFxLibrary.Rocket)
             {
                 result.steelPalette = RocketEffect.MetalPalette();
@@ -242,6 +247,7 @@ namespace PixelFx
         public const string EnergyCore = "scifi/energy-core";
         public const string ForceField = "scifi/force-field";
         public const string Glitch = "scifi/glitch";
+        public const string Hologram = "scifi/hologram";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -857,6 +863,14 @@ namespace PixelFx
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 UsesProjectedActorMask = true,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Hologram, "Hologram", "Sci-Fi", 21, 12f / 30, HologramEffect.Period,
+                (HologramEffect.Width, HologramEffect.Height, HologramEffect.OriginX, HologramEffect.OriginY),
+                HologramEffect.CreateRenderer,
+                0x050c1e, 0x0a1f48, 0x123b80, 0x1d64b8, 0x2e98e8, 0x6cd0ff, 0xc8f0ff, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

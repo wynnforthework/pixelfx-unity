@@ -29,6 +29,7 @@ namespace PixelFx.Editor
             ValidateRocket();
             ValidateEmpBlast();
             ValidateGlitch();
+            ValidateHologram();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -518,6 +519,37 @@ namespace PixelFx.Editor
                 Check(Frame(77, PixelFxRenderPass.Front).Any(b => b != 0) == full &&
                     Frame(88, PixelFxRenderPass.Back).Any(b => b != 0) == full, "EMP Blast fragments and smoke");
                 Check(!Frame(96).Any(b => b != 0) && dome.SequenceEqual(Frame(23)), "EMP Blast endpoint and rewind");
+            }
+        }
+
+        private static void ValidateHologram()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.Hologram, null, context);
+                Check(timeline.Duration == 4 && timeline.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Hologram duration and surfaces");
+                if (quality == PixelFxQuality.Off) continue;
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                // Seed 21, split pixels sampled from each of the three upstream glitches.
+                bool Split(byte[] data, int x, int y)
+                {
+                    int p = 4 * ((103 - y) * 112 + x);
+                    return data[p] == 255 && data[p + 1] < 128 && data[p + 2] >= 216 && data[p + 3] == 255;
+                }
+                var start = Frame(0);
+                var first = Frame(28);
+                Check(Split(first, 35, 48) && Split(Frame(77), 34, 40) && Split(Frame(104), 50, 52),
+                    "Hologram split bands");
+                Check(!start.SequenceEqual(Frame(119)) && start.SequenceEqual(Frame(120))
+                    && first.SequenceEqual(Frame(28)), "Hologram rotation, loop and rewind");
             }
         }
 
