@@ -21,6 +21,7 @@ namespace PixelFx.Samples
         private bool animateSmite;
         private bool animateLance;
         private bool animateCall;
+        private bool animateMeteor;
         private Color targetColor;
 
         private void Start()
@@ -35,6 +36,7 @@ namespace PixelFx.Samples
             GUILayout.BeginArea(new Rect(12, 12, Screen.width - 24, 96));
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Heavy Cleave")) Play(PixelFxLibrary.HeavyCleave);
+            if (GUILayout.Button("Meteor Call")) PlayMeteorCall();
             if (GUILayout.Button("Claw Swipe")) PlayGroundEffect(PixelFxLibrary.ClawSwipe, groundY: -1f);
             if (GUILayout.Button("Dagger Flurry")) PlayGroundEffect(PixelFxLibrary.DaggerFlurry, groundY: -1f);
             if (GUILayout.Button("Double Slash")) PlayGroundEffect(PixelFxLibrary.DoubleSlash, groundY: -1f);
@@ -153,6 +155,41 @@ namespace PixelFx.Samples
             current?.Stop();
             HideActors();
             current = player.Play(effect, context: Context());
+        }
+
+        private const float MeteorScale = 0.75f;
+
+        private void PlayMeteorCall()
+        {
+            current?.Stop();
+            HideActors();
+            EnsureActors();
+            caster.enabled = target.enabled = true;
+            targetColor = target.color;
+            layeredTime = 0;
+            animateMeteor = true;
+            MoveMeteorActors();
+            var settings = PixelFxLibrary.Get(PixelFxLibrary.MeteorCall).Defaults();
+            settings.scale = MeteorScale;
+            current = player.Play(PixelFxLibrary.MeteorCall, settings, new PixelFxContext
+            {
+                CastBinding = new PixelFxActorBinding(caster, PixelFxLayer.Middle),
+                Binding = new PixelFxActorBinding(target, PixelFxLayer.Middle, follow: false),
+            });
+            current.Completed += _ => HideActors();
+        }
+
+        // The game drives the gestures and restores the target after the charred pose.
+        private void MoveMeteorActors()
+        {
+            float t = layeredTime;
+            var start = transform.position + Vector3.down * 1.5f;
+            float point = t < 1.52f ? 0 : t < 2.05f ? 5 : Mathf.Lerp(-3, 0, (t - 2.05f) / 1.7f);
+            float lift = t < 1.52f ? Mathf.InverseLerp(0.75f, 1.4f, t) * 3 : -Mathf.Abs(point);
+            caster.transform.position = start + new Vector3(point, lift) / 32;
+            float push = t < 2.05f ? 0 : Mathf.Lerp(3.8f, 0, (t - 2.05f) / 0.9f);
+            target.transform.position = start + Vector3.right * ((170 * MeteorScale + push) / 32);
+            target.color = t >= 2.05f && t < 5.95f ? (Color)new Color32(64, 42, 52, 255) : targetColor;
         }
 
         private void PlayLightningCall()
@@ -492,7 +529,7 @@ namespace PixelFx.Samples
 
         private void Update()
         {
-            if ((!animateFireballActors && !animateDash && !animatePound && !animateSmite && !animateLance && !animateCall)
+            if ((!animateFireballActors && !animateDash && !animatePound && !animateSmite && !animateLance && !animateCall && !animateMeteor)
                 || caster == null || !caster.enabled || !target.enabled) return;
             layeredTime += Time.deltaTime;
             if (animateDash) { MoveDashActor(); return; }
@@ -500,6 +537,7 @@ namespace PixelFx.Samples
             if (animateSmite) { MoveSmiteActors(); return; }
             if (animateLance) { MoveLanceActors(); return; }
             if (animateCall) { MoveCallActors(); return; }
+            if (animateMeteor) { MoveMeteorActors(); return; }
             MoveActors();
         }
 
@@ -543,7 +581,8 @@ namespace PixelFx.Samples
             animateFireballActors = false;
             animateDash = false;
             animatePound = false;
-            if ((animateSmite || animateLance || animateCall) && target != null) target.color = targetColor;
+            if ((animateSmite || animateLance || animateCall || animateMeteor) && target != null) target.color = targetColor;
+            animateMeteor = false;
             animateCall = false;
             animateLance = false;
             animateSmite = false;

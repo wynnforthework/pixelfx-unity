@@ -16,7 +16,7 @@ namespace PixelFx
         internal Func<PixelFxTimeline, PixelFxLayerRenderer> CreateLayerRenderer { get; set; }
         internal PixelFxStage? LayeredStage { get; set; }
         internal PixelFxLayer? DefaultActorAnchor { get; set; }
-        // Single-stage moves drawn at a target's feet, in pixels from the caster's pivot.
+        // Target foot position in pixels from the caster's pivot.
         internal int TargetFootX { get; set; }
         internal bool UsesProjectedActorMask { get; set; }
         internal bool UsesBackActorMask { get; set; }
@@ -63,6 +63,8 @@ namespace PixelFx
                 result.sparkPalette = DoubleSlashEffect.DefaultSparkPalette();
                 result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.CriticalHit).Defaults().palette;
             }
+            if (Id == PixelFxLibrary.MeteorCall)
+                result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.Meteor).Defaults().palette;
             if (Id == PixelFxLibrary.Thrust) result.reach = ThrustEffect.DefaultReach;
             if (Id == PixelFxLibrary.DoubleSlash || Id == PixelFxLibrary.SpearSweep ||
                 Id == PixelFxLibrary.SpinSlash || Id == PixelFxLibrary.SwordSlash ||
@@ -135,6 +137,7 @@ namespace PixelFx
         public const string HolySmite = "moves/holy-smite";
         public const string IceLanceThrow = "moves/ice-lance-throw";
         public const string LightningCall = "moves/lightning-call";
+        public const string MeteorCall = "moves/meteor-call";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -678,6 +681,17 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 CreateLayerRenderer = LightningCallEffect.CreateLayerRenderer,
                 TargetFootX = LightningCallEffect.TargetX,
+            },
+            new PixelFxDefinition(MeteorCall, "Meteor Call", "Moves", 1, 53f / 30, MeteorCallEffect.Duration,
+                (MeteorCallEffect.Width, MeteorCallEffect.Height, MeteorCallEffect.OriginX, MeteorCallEffect.OriginY),
+                MeteorCallEffect.CreateRenderer,
+                0x140a26, 0x2b1252, 0x481c88, 0x6b2cc0, 0x9a48ec, 0xc684ff, 0xecc8ff, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+                LayeredStage = PixelFxStage.Single,
+                CreateLayerRenderer = MeteorCallEffect.CreateLayerRenderer,
+                TargetFootX = MeteorCallEffect.TargetX,
             },
             new PixelFxDefinition(FireballThrow, "Fireball Throw", "Moves", 1, 1.57f, SmallExplosionEffect.Duration,
                 (FireballThrowEffect.Width, FireballThrowEffect.Height, FireballThrowEffect.OriginX, FireballThrowEffect.OriginY),

@@ -28,15 +28,14 @@ namespace PixelFx
         private int steps;
         private double time, warmLife, whiteLife;
 
-        private MeteorEffect(PixelFxTimeline timeline)
+        internal MeteorEffect(PixelPainter painter, PixelFxSettings settings, bool full)
         {
-            var settings = timeline.Settings;
-            painter = new PixelPainter(Width, Height, OriginX, OriginY) { LightStrength = settings.glow };
+            this.painter = painter;
             heat = Array.ConvertAll(settings.palette, color => Hex(PixelFxLibrary.Pack(color)));
             Array.Reverse(heat);
             glow = Mix(Mix(heat[3], heat[4], 0.5), White, 0.25);
             seed = unchecked(settings.seed * 11);
-            if (timeline.Quality == PixelFxQuality.Full)
+            if (full)
                 particles = new MeteorParticles(settings.seed, heat);
         }
 
@@ -48,14 +47,20 @@ namespace PixelFx
 
         internal static PixelFxLayerRenderer CreateLayerRenderer(PixelFxTimeline timeline)
         {
-            var effect = new MeteorEffect(timeline);
-            return (pixels, _, sample, _, pass) => effect.Render(pixels, sample, pass);
+            var painter = new PixelPainter(Width, Height, OriginX, OriginY) { LightStrength = timeline.Settings.glow };
+            var effect = new MeteorEffect(painter, timeline.Settings, timeline.Quality == PixelFxQuality.Full);
+            return (pixels, _, sample, _, pass) =>
+            {
+                painter.Clear();
+                effect.Draw(sample, pass);
+                painter.FadeLightEdges();
+                painter.Composite(pixels, true, false);
+            };
         }
 
-        private void Render(byte[] pixels, double sample, PixelFxRenderPass pass)
+        internal void Draw(double sample, PixelFxRenderPass pass)
         {
             Advance(sample);
-            painter.Clear();
             double age = time - HitTime;
             if (pass != PixelFxRenderPass.Front)
             {
@@ -72,8 +77,6 @@ namespace PixelFx
                 particles?.DrawFront(painter);
                 if (age >= 0) DrawImpact(age);
             }
-            painter.FadeLightEdges();
-            painter.Composite(pixels, true, false);
         }
 
         private void Advance(double sample)

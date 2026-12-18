@@ -27,6 +27,7 @@ namespace PixelFx.Editor
             ValidateGroundPound();
             ValidateHolySmite();
             ValidateLightningCall();
+            ValidateMeteorCall();
             ValidatePlayback();
             ValidateVariantPlacement();
             ValidateActorLayers();
@@ -290,6 +291,51 @@ namespace PixelFx.Editor
             return sum;
         }
 
+        private static void ValidateMeteorCall()
+        {
+            var caster = new GameObject("Caster", typeof(SpriteRenderer));
+            var target = new GameObject("Target", typeof(SpriteRenderer));
+            try
+            {
+                var a = caster.GetComponent<SpriteRenderer>();
+                var b = target.GetComponent<SpriteRenderer>();
+                var landing = target.transform.position = new Vector3(-4, 1);
+                var context = new PixelFxContext
+                {
+                    Direction = Vector2.left, Quality = PixelFxQuality.Full,
+                    CastBinding = new PixelFxActorBinding(a, PixelFxLayer.Middle, caster.transform),
+                    Binding = new PixelFxActorBinding(b, PixelFxLayer.Middle, target.transform),
+                };
+                var move = new PixelFxTimeline(PixelFxLibrary.MeteorCall, null, context);
+                caster.transform.position = Vector3.up;
+                target.transform.position = Vector3.right;
+                Check(move.SurfaceCount == 2 && !move.Sample(1.42f, 1, out _, out _, out _, out _, out _),
+                    "Meteor Call waits for drop");
+                Check(move.Sample(2.1f, 0, out var cast, out _, out var start, out _, out _)
+                    && cast == PixelFxStage.Cast && start == caster.transform.position
+                    && move.BindingFor(cast, 0).Actor == a, "Meteor Call follows caster");
+                Check(move.Sample(2.1f, 1, out var impact, out _, out var origin, out _, out _)
+                    && impact == PixelFxStage.Impact && origin + Vector3.left * (170f / 32) == landing
+                    && move.BindingFor(impact, 1).Actor == b, "Meteor Call locks mirrored landing");
+                Check(!move.Sample(4, 0, out _, out _, out _, out _, out _)
+                    && move.Sample(4, 1, out _, out _, out _, out _, out _), "Meteor Call crater outlasts circle");
+                foreach (float distance in new[] { 0f, 0.5f, 12f })
+                {
+                    var point = Vector3.right * distance;
+                    var aimed = new PixelFxTimeline(PixelFxLibrary.MeteorCall, null,
+                        new PixelFxContext { LandingPoint = point, Quality = PixelFxQuality.Simplified });
+                    Check(aimed.Duration == move.Duration
+                        && aimed.Sample(1.43f, 1, out _, out _, out var pivot, out _, out _)
+                        && pivot + Vector3.right * (170f / 32) == point, "Meteor Call fixed timing at distance " + distance);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(caster);
+                Object.DestroyImmediate(target);
+            }
+        }
+
         private static void ValidatePlayback()
         {
             var obj = new GameObject("PixelFX Validation", typeof(PixelFxPlayer));
@@ -304,13 +350,18 @@ namespace PixelFx.Editor
                     Check(!asset.Placement.HasValue, "Built-in placement: " + effect.Id);
                     var context = new PixelFxContext { LandingPoint = Target, Quality = PixelFxQuality.Full };
                     var byId = player.Play(effect.Id, context: context);
+                    int surfaceCount = obj.transform.childCount;
                     var byAsset = player.Play(asset, context);
                     Check(byId.Duration == byAsset.Duration, "Built-in playback timing: " + effect.Id);
                     player.Tick(effect.ThumbnailTime);
-                    var idTexture = obj.transform.GetChild(0).GetComponent<SpriteRenderer>().sprite.texture;
-                    var assetTexture = obj.transform.GetChild(1).GetComponent<SpriteRenderer>().sprite.texture;
-                    Check(System.Linq.Enumerable.SequenceEqual(idTexture.GetRawTextureData(), assetTexture.GetRawTextureData()),
-                        "Built-in playback frame: " + effect.Id);
+                    Check(surfaceCount > 0 && obj.transform.childCount == 2 * surfaceCount, "Built-in surfaces: " + effect.Id);
+                    for (int i = 0; i < surfaceCount; i++)
+                    {
+                        var idTexture = obj.transform.GetChild(i).GetComponent<SpriteRenderer>().sprite.texture;
+                        var assetTexture = obj.transform.GetChild(i + surfaceCount).GetComponent<SpriteRenderer>().sprite.texture;
+                        Check(idTexture.GetRawTextureData().SequenceEqual(assetTexture.GetRawTextureData()),
+                            "Built-in playback frame: " + effect.Id);
+                    }
                     byId.Stop();
                     byAsset.Stop();
                 }

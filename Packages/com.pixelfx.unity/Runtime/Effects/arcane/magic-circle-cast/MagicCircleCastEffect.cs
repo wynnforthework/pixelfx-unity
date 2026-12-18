@@ -27,12 +27,11 @@ namespace PixelFx
         private readonly int seed;
         private double time;
 
-        private MagicCircleCastEffect(PixelFxTimeline timeline)
+        internal MagicCircleCastEffect(PixelPainter painter, PixelFxSettings settings, bool full)
         {
-            var settings = timeline.Settings;
             seed = settings.seed;
-            full = timeline.Quality == PixelFxQuality.Full;
-            painter = new PixelPainter(Width, Height, OriginX, OriginY) { LightStrength = settings.glow };
+            this.full = full;
+            this.painter = painter;
             colors = Array.ConvertAll(settings.palette, value => Hex(PixelFxLibrary.Pack(value)));
             columnColors = new[] { White, colors[6], colors[5], colors[4], colors[3] };
             var rng = new PixelFxRandom(seed);
@@ -50,14 +49,20 @@ namespace PixelFx
 
         internal static PixelFxLayerRenderer CreateLayerRenderer(PixelFxTimeline timeline)
         {
-            var effect = new MagicCircleCastEffect(timeline);
-            return (pixels, _, time, _, pass) => effect.Render(pixels, time, pass);
+            var painter = new PixelPainter(Width, Height, OriginX, OriginY) { LightStrength = timeline.Settings.glow };
+            var effect = new MagicCircleCastEffect(painter, timeline.Settings, timeline.Quality == PixelFxQuality.Full);
+            return (pixels, _, sample, _, pass) =>
+            {
+                painter.Clear();
+                effect.Draw(sample, pass);
+                painter.FadeLightEdges();
+                painter.Composite(pixels, true, false);
+            };
         }
 
-        private void Render(byte[] pixels, double sample, PixelFxRenderPass pass)
+        internal void Draw(double sample, PixelFxRenderPass pass)
         {
             Advance(sample);
-            painter.Clear();
             double lvl = Level(time);
             if (pass != PixelFxRenderPass.Front)
             {
@@ -79,8 +84,6 @@ namespace PixelFx
                 if (full) DrawParticles();
                 DrawFlashLights();
             }
-            painter.FadeLightEdges();
-            painter.Composite(pixels, true, false);
         }
 
         private void DrawFloor(double lvl, bool far)

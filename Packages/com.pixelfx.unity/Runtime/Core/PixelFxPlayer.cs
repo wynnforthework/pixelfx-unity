@@ -160,7 +160,7 @@ namespace PixelFx
                     var binding = visible ? timeline.BindingFor(stage, i) : default;
                     var sortingRenderer = binding.SortingRenderer;
                     bool split = sortingRenderer != null && binding.Layer == PixelFxLayer.Middle
-                        && timeline.Definition.LayeredStage == stage;
+                        && timeline.IsLayered(stage);
                     if (!split && i < rear.Length && rear[i].Renderer != null) rear[i].Renderer.enabled = false;
                     if (!visible) continue;
 

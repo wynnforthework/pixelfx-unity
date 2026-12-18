@@ -44,6 +44,7 @@ namespace PixelFx
         private readonly PixelFxActorBinding binding, castBinding;
         private readonly PixelFxActorBinding dashTarget;
         private readonly Vector3 targetOffset;
+        private readonly Vector3? separateCastOrigin;
         private readonly float angle;
         internal readonly ProjectileTimeline Projectile;
 
@@ -52,7 +53,8 @@ namespace PixelFx
         internal PixelFxHit[] Hits => Projectile?.Hits ?? Array.Empty<PixelFxHit>();
         internal float CastTime => Projectile?.CastTime ?? 0;
         internal float FlightTime => Projectile?.FlightTime ?? 0;
-        internal Vector3 PlacementOrigin => Projectile?.CastOrigin ?? anchor;
+        internal Vector3 PlacementOrigin => Projectile?.CastOrigin ?? separateCastOrigin ?? anchor;
+        internal bool IsLayered(PixelFxStage stage) => Definition.LayeredStage == stage || separateCastOrigin.HasValue;
 
         internal PixelFxTimeline(string id, PixelFxSettings settings, PixelFxContext context, bool previewActor = false,
             HitFlashPart hitFlashPart = HitFlashPart.Combined)
@@ -151,8 +153,12 @@ namespace PixelFx
                 // A bound target supplies the foot point. Without it, Position is the caster's foot.
                 if (context.Hits?.Count > 0 && (context.Hits[0].Binding.SortingRenderer != null || context.Hits[0].Binding.Anchor != null))
                     binding = context.Hits[0].Binding;
-                anchor = binding.PositionOr(context.LandingPoint ?? (castBinding.PositionOr(context.Position, PixelFxLayer.Lower)
-                    + targetOffset), PixelFxLayer.Lower);
+                var caster = castBinding.PositionOr(context.Position, PixelFxLayer.Lower);
+                anchor = binding.PositionOr(context.LandingPoint ?? (caster + targetOffset), PixelFxLayer.Lower);
+                // Keep the authored frame intact unless the cues need independent positions or sorting.
+                if (id == PixelFxLibrary.MeteorCall && (castBinding.SortingRenderer != null || castBinding.Anchor != null
+                    || binding.SortingRenderer != null || binding.Anchor != null || anchor != caster + targetOffset))
+                    separateCastOrigin = caster;
             }
             if (id == PixelFxLibrary.IceLanceThrow)
             {
@@ -185,18 +191,31 @@ namespace PixelFx
         }
 
         internal int SurfaceCount => Quality == PixelFxQuality.Off ? 0 :
-            Projectile == null ? 1 : Mathf.Max(1, Projectile.Hits.Length);
+            separateCastOrigin.HasValue ? 2 : Projectile == null ? 1 : Mathf.Max(1, Projectile.Hits.Length);
 
         internal bool Sample(float seconds, int index, out PixelFxStage stage, out float localTime,
             out Vector3 position, out float angle, out float strength)
         {
             localTime = seconds * Settings.playbackSpeed;
-            position = Id != PixelFxLibrary.DashStrike && binding.Follow ? binding.PositionOr(anchor, Definition.DefaultActorAnchor) : anchor;
-            position -= targetOffset;
+            position = anchor - targetOffset;
             angle = this.angle;
             strength = 1;
             stage = PixelFxStage.Single;
             if (index >= SurfaceCount || seconds < 0 || seconds >= Duration) return false;
+            if (separateCastOrigin is Vector3 caster)
+            {
+                // The circle may follow the caster. The meteor stays over the original ground point.
+                if (index == 0)
+                {
+                    stage = PixelFxStage.Cast;
+                    position = castBinding.Follow ? castBinding.PositionOr(caster, PixelFxLayer.Lower) : caster;
+                    return localTime < MagicCircleCastEffect.Duration;
+                }
+                stage = PixelFxStage.Impact;
+                return localTime >= MeteorCallEffect.DropTime;
+            }
+            if (Id != PixelFxLibrary.DashStrike && binding.Follow)
+                position = binding.PositionOr(anchor, Definition.DefaultActorAnchor) - targetOffset;
             return Projectile == null || Projectile.Sample(index, out stage, ref localTime, ref position, out angle, out strength);
         }
 
@@ -209,6 +228,7 @@ namespace PixelFx
                 case PixelFxStage.Single: return binding;
                 case PixelFxStage.Flight when Id == PixelFxLibrary.ArrowShot || Id == PixelFxLibrary.IceLanceThrow:
                 case PixelFxStage.Cast: return castBinding;
+                case PixelFxStage.Impact when separateCastOrigin.HasValue: return binding;
                 case PixelFxStage.Impact: return Hits[index].Binding;
                 default: return default;
             }

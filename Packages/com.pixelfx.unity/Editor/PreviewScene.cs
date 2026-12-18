@@ -151,7 +151,7 @@ namespace PixelFx.Editor
                     {
                         if (actorIsTarget)
                             context.Binding = new PixelFxActorBinding(actorRenderer, PixelFxLayer.Middle, actor.transform, follow: false);
-                        else context.CastBinding = upper;
+                        else context.CastBinding = id == PixelFxLibrary.MeteorCall ? middle : upper;
                     }
                     else if (!staged)
                         context.Binding = hitFlash || id == PixelFxLibrary.DashStrike ? upper : middle;
