@@ -3,10 +3,11 @@ using static PixelFx.PixelPainter;
 
 namespace PixelFx
 {
-    // Patch PixelFX projectiles/arrow, positioned by the parent move's flight cue.
-    internal sealed class ArrowShotProjectile
+    // Patch PixelFX 5294518 projectiles/arrow.js and _lib.js. Arrow Shot supplies its own moving tip.
+    internal sealed class ArrowEffect
     {
-        private const double Period = 0.6;
+        internal const int Width = 112, Height = 32, OriginX = 92, OriginY = 16;
+        internal const double Period = 0.6;
         private static readonly string[] Head = { "..LL....", "..sLLL..", "bbsSSSSW", "..dDDD..", "..DD...." };
         private static readonly string[][] Feathers =
         {
@@ -16,25 +17,46 @@ namespace PixelFx
         };
 
         private readonly PixelPainter painter;
-        private readonly uint[] palette;
+        private readonly uint[] palette, wood, steel;
+        private readonly uint wind;
         private readonly int seed;
         private readonly bool full;
 
-        internal ArrowShotProjectile(PixelPainter painter, PixelFxSettings settings, bool full)
+        internal static PixelFxFrameRenderer CreateRenderer(PixelFxTimeline timeline)
+        {
+            var painter = new PixelPainter(Width, Height, OriginX, OriginY) { LightStrength = timeline.Settings.glow };
+            var arrow = new ArrowEffect(painter, timeline.Settings, timeline.Quality == PixelFxQuality.Full);
+            return (pixels, _, time, _) => arrow.Render(pixels, 0, time);
+        }
+
+        internal ArrowEffect(PixelPainter painter, PixelFxSettings settings, bool full)
         {
             this.painter = painter;
             this.full = full;
             seed = settings.seed;
-            palette = System.Array.ConvertAll(settings.palette, color => Hex(PixelFxLibrary.Pack(color)));
+            palette = System.Array.ConvertAll(settings.palette, Ink);
+            wood = System.Array.ConvertAll(settings.woodPalette, Ink);
+            steel = System.Array.ConvertAll(settings.steelPalette, Ink);
+            wind = Ink(settings.wind);
         }
 
-        internal void Draw(double tip, double age)
+        private static uint Ink(UnityEngine.Color color) => Hex(PixelFxLibrary.Pack(color));
+
+        internal void Render(byte[] pixels, double tip, double age)
+        {
+            painter.Clear();
+            Draw(tip, age);
+            painter.FadeLightEdges();
+            painter.Composite(pixels, true, false, roundRgb: true);
+        }
+
+        private void Draw(double tip, double age)
         {
             double t = age % Period;
             int x = (int)Floor(tip + 0.5);
             if (full) Wind(x, t);
-            painter.Line(x - 25, 0, x - 7, 0, Hex(0xa8723c));
-            for (int i = -22; i < -8; i += 6) painter.Dot(x + i, 0, Hex(0xd8a868));
+            painter.Line(x - 25, 0, x - 7, 0, wood[2]);
+            for (int i = -22; i < -8; i += 6) painter.Dot(x + i, 0, wood[3]);
             int frame = (int)Floor(t * 30 + 1e-6);
             Stamp(Feathers[(int)(PixelFxRandom.At(frame, seed) * 3)], x - 36, -3);
             Stamp(Head, x - 7, -2);
@@ -43,7 +65,7 @@ namespace PixelFx
             double glint = -5 + phase * 16;
             int arm = 1 + (int)Floor(2 * Sin(phase * 4 * PI) + 0.5);
             // Solid cells snap to the tip, but the additive light keeps the fractional offset.
-            ExplosionDrawing.Sparkle(painter, x + glint, -1, arm, White, Hex(0xdfe7f2), 0);
+            ExplosionDrawing.Sparkle(painter, x + glint, -1, arm, White, steel[3], 0);
             painter.Glow(tip + glint, -1, 4 + arm * 2, White, 0.25);
         }
 
@@ -55,9 +77,9 @@ namespace PixelFx
                 uint ink = rows[j][i] switch
                 {
                     'c' => palette[0], 'C' => palette[1], 'a' => palette[2], 'A' => palette[3],
-                    'n' => Hex(0x3a2414), 'k' => Hex(0x6e4422), 'b' => Hex(0x3a2414),
-                    'L' => Hex(0xdfe7f2), 's' => Hex(0x9aa6ba), 'S' => Hex(0x9aa6ba),
-                    'd' => Hex(0x2e3648), 'D' => Hex(0x5a6680), 'W' => White,
+                    'n' or 'b' => wood[0], 'k' => wood[1],
+                    'L' => steel[3], 's' or 'S' => steel[2],
+                    'd' => steel[0], 'D' => steel[1], 'W' => White,
                     _ => 0u,
                 };
                 if (ink != 0) painter.Dot(x + i, y + j, ink);
@@ -70,7 +92,6 @@ namespace PixelFx
 
         private void Wind(int tip, double t)
         {
-            uint wind = Hex(0xb8c8e8);
             for (int i = 0; i < 9; i++)
             {
                 double age = Age(t, i, 9), life = new PixelFxRandom(seed, i, 911).Range(0.14, 0.26);

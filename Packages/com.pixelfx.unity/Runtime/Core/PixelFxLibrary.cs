@@ -93,6 +93,19 @@ namespace PixelFx
                     new Color32(0xd8, 0xf4, 0xff, 255), Color.white,
                 };
             }
+            if (Id == PixelFxLibrary.Arrow || Id == PixelFxLibrary.ArrowShot)
+            {
+                result.woodPalette = new Color[]
+                {
+                    new Color32(0x3a, 0x24, 0x14, 255), new Color32(0x6e, 0x44, 0x22, 255),
+                    new Color32(0xa8, 0x72, 0x3c, 255), new Color32(0xd8, 0xa8, 0x68, 255),
+                };
+                result.steelPalette = new Color[]
+                {
+                    new Color32(0x2e, 0x36, 0x48, 255), new Color32(0x5a, 0x66, 0x80, 255),
+                    new Color32(0x9a, 0xa6, 0xba, 255), new Color32(0xdf, 0xe7, 0xf2, 255),
+                };
+            }
             if (Id == PixelFxLibrary.ArrowShot)
             {
                 result.castDuration = ArrowShotTimeline.DrawTime;
@@ -141,6 +154,7 @@ namespace PixelFx
         public const string Thrust = "melee/thrust";
         public const string Uppercut = "melee/uppercut";
         public const string WhipCrack = "melee/whip-crack";
+        public const string Arrow = "projectiles/arrow";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -638,6 +652,9 @@ namespace PixelFx
                 (FireballEffect.Width, FireballEffect.Height, FireballEffect.OriginX, FireballEffect.OriginY),
                 FireballEffect.CreateRenderer,
                 0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff),
+            new PixelFxDefinition(Arrow, "Arrow", "Projectiles", 3, 1f / 30, (float)ArrowEffect.Period,
+                (ArrowEffect.Width, ArrowEffect.Height, ArrowEffect.OriginX, ArrowEffect.OriginY),
+                ArrowEffect.CreateRenderer, 0x7a1f2c, 0xb8323c, 0xe8e2d6, 0xffffff),
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
                 (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),
                 ArrowShotEffect.CreateRenderer, 0x7a1f2c, 0xb8323c, 0xe8e2d6, 0xffffff)

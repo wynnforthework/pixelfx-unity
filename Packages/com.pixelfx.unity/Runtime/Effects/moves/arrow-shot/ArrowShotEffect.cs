@@ -7,8 +7,7 @@ namespace PixelFx
     {
         internal const int Width = 300, Height = 74, OriginX = 38, OriginY = 66;
         private readonly ArrowShotTimeline move;
-        private readonly PixelPainter painter;
-        private readonly ArrowShotProjectile arrow;
+        private readonly ArrowEffect arrow;
         private readonly HitSparkEffect spark;
 
         internal static PixelFxFrameRenderer CreateRenderer(PixelFxTimeline timeline) =>
@@ -19,9 +18,9 @@ namespace PixelFx
             move = (ArrowShotTimeline)timeline.Projectile;
             bool full = timeline.Quality == PixelFxQuality.Full;
             var settings = timeline.Settings;
-            painter = new PixelPainter(Width, Height, OriginX, OriginY - ArrowShotTimeline.Height)
+            var painter = new PixelPainter(Width, Height, OriginX, OriginY - ArrowShotTimeline.Height)
                 { LightStrength = settings.glow };
-            arrow = new ArrowShotProjectile(painter, settings, full);
+            arrow = new ArrowEffect(painter, settings, full);
 
             // The second cue uses seed + 1 and bursts ten pixels back from the arrow tip.
             var hit = settings.Copy();
@@ -36,11 +35,8 @@ namespace PixelFx
             int step = (int)Math.Round(time * 120);
             if (stage == PixelFxStage.Flight)
             {
-                painter.Clear();
                 double x = ArrowShotTimeline.StartX + move.Progress(time) * (ArrowShotTimeline.EndX - ArrowShotTimeline.StartX);
-                arrow.Draw(x, Math.Max(0, step - move.ReleaseStep) / 120.0);
-                painter.FadeLightEdges();
-                painter.Composite(pixels, true, false, roundRgb: true);
+                arrow.Render(pixels, x, Math.Max(0, step - move.ReleaseStep) / 120.0);
             }
             else if (stage == PixelFxStage.Impact)
             {

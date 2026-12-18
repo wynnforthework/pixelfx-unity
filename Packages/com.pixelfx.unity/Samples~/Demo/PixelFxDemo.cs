@@ -12,6 +12,8 @@ namespace PixelFx.Samples
         private readonly SpriteRenderer[] chainTargets = new SpriteRenderer[3];
         private static readonly int[] ChainOffsets = { 58, 104, 150 };
         private Transform casterMouth, casterNozzle;
+        private Transform arrowTip;
+        private float arrowTime;
         private Sprite actorSprite;
         private Texture2D actorTexture;
         private float layeredTime;
@@ -43,6 +45,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Pistol Shots")) PlayPistolShots();
             if (GUILayout.Button("Rocket Launcher")) PlayRocketLauncher();
             if (GUILayout.Button("Sword Combo")) PlaySwordCombo();
+            if (GUILayout.Button("Arrow")) PlayArrow();
             if (GUILayout.Button("Claw Swipe")) PlayGroundEffect(PixelFxLibrary.ClawSwipe, groundY: -1f);
             if (GUILayout.Button("Dagger Flurry")) PlayGroundEffect(PixelFxLibrary.DaggerFlurry, groundY: -1f);
             if (GUILayout.Button("Double Slash")) PlayGroundEffect(PixelFxLibrary.DoubleSlash, groundY: -1f);
@@ -462,6 +465,27 @@ namespace PixelFx.Samples
             target.color = frozen ? (Color)new Color32(168, 232, 255, 255) : targetColor;
         }
 
+        // The game moves the tip. The standalone clip supplies the arrow and its wake.
+        private void PlayArrow()
+        {
+            current?.Stop();
+            HideActors();
+            if (arrowTip == null)
+            {
+                arrowTip = new GameObject("Arrow Tip").transform;
+                arrowTip.SetParent(transform, false);
+            }
+            arrowTime = 0;
+            arrowTip.position = transform.position;
+            current = player.Play(PixelFxLibrary.Arrow, context: new PixelFxContext
+            {
+                Binding = new PixelFxActorBinding(null, PixelFxLayer.Upper, arrowTip),
+                Direction = Vector2.right,
+            });
+            current.Completed += _ => arrowTip.gameObject.SetActive(false);
+            arrowTip.gameObject.SetActive(true);
+        }
+
         private void PlayArrowShot()
         {
             current?.Stop();
@@ -631,6 +655,12 @@ namespace PixelFx.Samples
 
         private void Update()
         {
+            if (arrowTip != null && arrowTip.gameObject.activeSelf)
+            {
+                arrowTime += Time.deltaTime;
+                arrowTip.position = transform.position + Vector3.right * (6 * Mathf.Clamp01(arrowTime / current.Duration));
+                return;
+            }
             if ((!animateFireballActors && !animateDash && !animatePound && !animateSmite && !animateLance && !animateCall && !animateMeteor
                 && !animatePistol && !animateRocket && !animateCombo)
                 || caster == null || !caster.enabled || !target.enabled) return;

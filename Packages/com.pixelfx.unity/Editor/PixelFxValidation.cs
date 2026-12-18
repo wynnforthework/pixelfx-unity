@@ -20,6 +20,7 @@ namespace PixelFx.Editor
         {
             ValidateVariants();
             ValidateStages();
+            ValidateArrow();
             ValidateArrowShot();
             ValidateIceLanceThrow();
             ValidateDashStrike();
@@ -239,6 +240,38 @@ namespace PixelFx.Editor
             Check(zero.FlightTime == 0 && zero.Sample(25f / 30, 0, out var hit, out _, out var point, out _, out _)
                 && hit == PixelFxStage.Impact && point + IceLanceThrowTimeline.EndOffset == Target,
                 "Ice Lance Throw skips flight at zero distance");
+        }
+
+        private static void ValidateArrow()
+        {
+            foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified, PixelFxQuality.Off })
+            {
+                var context = new PixelFxContext { Position = Target, Direction = Vector2.up, Quality = quality };
+                var arrow = new PixelFxTimeline(PixelFxLibrary.Arrow, null, context);
+                Check(Mathf.Approximately(arrow.Duration, 0.6f) && arrow.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Arrow cycle duration and surface count");
+                if (quality == PixelFxQuality.Off) continue;
+                Check(arrow.Sample(0, 0, out var stage, out _, out var tip, out var angle, out _)
+                    && stage == PixelFxStage.Single && tip == Target && Mathf.Approximately(angle, 90), "Arrow tip and facing");
+                using var surface = new PixelFxSurface(arrow, false);
+                byte[] Frame(int i)
+                {
+                    surface.Draw(stage, i / 30f, 1);
+                    return surface.Texture.GetRawTextureData();
+                }
+                var first = Frame(0);
+                var last = Frame(17);
+                Check(!first.SequenceEqual(last) && first.SequenceEqual(Frame(18)) && last.SequenceEqual(Frame(17)),
+                    "Arrow wrap and reverse seek");
+                bool wind = false;
+                for (int frame = 0; frame < 18; frame++)
+                {
+                    var pixels = Frame(frame);
+                    for (int i = 3; i < pixels.Length; i += 4)
+                        if (pixels[i] != 0 && (i / 4) % 112 < 56) wind = true;
+                }
+                Check(wind == (quality == PixelFxQuality.Full), "Only Full draws a wake behind the feathers");
+            }
         }
 
         private static void ValidateArrowShot()

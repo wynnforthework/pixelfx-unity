@@ -590,6 +590,8 @@ namespace PixelFx.Editor
                 draft.copperPalette = defaults.copperPalette;
             if (defaults.steelPalette != null && draft.steelPalette?.Length != defaults.steelPalette.Length)
                 draft.steelPalette = defaults.steelPalette;
+            if (defaults.woodPalette != null && draft.woodPalette?.Length != defaults.woodPalette.Length)
+                draft.woodPalette = defaults.woodPalette;
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.Label(selectedVariant == null ? effect.Name : selectedVariant.name, EditorStyles.boldLabel);
@@ -610,7 +612,13 @@ namespace PixelFx.Editor
                 draft.glow = EditorGUILayout.Slider("Glow", draft.glow, 0, 2);
             quality = (PixelFxQuality)EditorGUILayout.EnumPopup("Preview Quality", quality);
             bool combo = selectedId == PixelFxLibrary.SwordCombo;
-            DrawPalette(combo ? "Sword Slash Palette" : "Palette", draft.palette);
+            bool arrow = selectedId == PixelFxLibrary.Arrow || selectedId == PixelFxLibrary.ArrowShot;
+            DrawPalette(combo ? "Sword Slash Palette" : arrow ? "Fletching Palette" : "Palette", draft.palette);
+            if (arrow)
+            {
+                DrawPalette("Wood Palette", draft.woodPalette);
+                draft.wind = EditorGUILayout.ColorField(new GUIContent("Wind Color"), draft.wind, true, false, false);
+            }
             if (combo) DrawPalette("Double Slash Palette", draft.glowPalette);
             if (defaults.sparkPalette != null) DrawPalette("Spark Palette", draft.sparkPalette);
             if (defaults.impactPalette != null) DrawPalette(combo ? "Heavy Cleave Palette" : "Impact Palette", draft.impactPalette);

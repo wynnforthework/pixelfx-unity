@@ -17,6 +17,8 @@ namespace PixelFx
         public Color[] rainPalette;
         public Color[] copperPalette;
         public Color[] steelPalette;
+        public Color[] woodPalette;
+        [ColorUsage(false)] public Color wind = new Color32(0xb8, 0xc8, 0xe8, 255);
         [Range(0.15f, 4)] public float scale = 1;
         [Range(0.1f, 4)] public float playbackSpeed = 1;
         [Range(0, 2)] public float glow = 1;
@@ -52,6 +54,7 @@ namespace PixelFx
             copy.rainPalette = rainPalette == null ? null : (Color[])rainPalette.Clone();
             copy.copperPalette = copperPalette == null ? null : (Color[])copperPalette.Clone();
             copy.steelPalette = steelPalette == null ? null : (Color[])steelPalette.Clone();
+            copy.woodPalette = woodPalette == null ? null : (Color[])woodPalette.Clone();
             return copy;
         }
     }
