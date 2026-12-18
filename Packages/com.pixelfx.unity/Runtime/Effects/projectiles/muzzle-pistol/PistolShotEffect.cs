@@ -3,22 +3,30 @@ using static PixelFx.PixelPainter;
 
 namespace PixelFx
 {
-    // Patch PixelFX projectiles/muzzle-pistol.js and projectiles/_lib.js.
+    // Patch PixelFX 5294518 projectiles/muzzle-pistol.js and projectiles/_lib.js.
     // Muzzle flash, smoke and casing adapted from Sprite Fusion VFX (Hugo Duprez, MIT).
-    internal sealed class PistolMuzzle
+    internal sealed class PistolShotEffect
     {
-        private const double MuzzleY = -32, Step = ImpactParticles.Step;
-        private static readonly uint[] Smoke =
+        internal const int Width = 96, Height = 72, OriginX = 44, OriginY = 66;
+        internal const float Duration = 1.8f, DefaultHeight = 26, MinHeight = 12, MaxHeight = 32;
+        private const double Step = ImpactParticles.Step;
+        private static readonly uint[] DefaultSmoke =
         {
             Hex(0x26222e), Hex(0x3b3644), Hex(0x544e5e), Hex(0x6f6979),
             Hex(0x8c8596), Hex(0xaca5b5), Hex(0xcbc4d2)
         };
-        private static readonly uint BrassDark = Hex(0x8c5c1c), Brass = Hex(0xd9a441), BrassLight = Hex(0xffe39a);
+        private static readonly uint[] DefaultBrass = { Hex(0x8c5c1c), Hex(0xd9a441), Hex(0xffe39a) };
+
+        internal static UnityEngine.Color[] SmokePalette() => Palette(DefaultSmoke);
+        internal static UnityEngine.Color[] BrassPalette() => Palette(DefaultBrass);
+
+        private static UnityEngine.Color[] Palette(uint[] colors) => System.Array.ConvertAll(colors,
+            c => (UnityEngine.Color)new UnityEngine.Color32((byte)c, (byte)(c >> 8), (byte)(c >> 16), 255));
 
         private readonly PixelPainter painter;
-        private readonly uint[] fire, warmSmoke;
+        private readonly uint[] fire, smoke, brass, warmSmoke;
         private readonly int seed;
-        private readonly double tilt;
+        private readonly double tilt, muzzleY;
         private readonly Flash hot, cool;
         private readonly ImpactParticles sparks;
         private readonly Ember[] initialEmbers, embers;
@@ -38,23 +46,48 @@ namespace PixelFx
             internal double Alpha, Brightness, Drag, Rise, Grow, Curl, Warm;
         }
 
-        internal PistolMuzzle(PixelPainter painter, int seed, uint[] fire, bool full)
+        internal static PixelFxFrameRenderer CreateRenderer(PixelFxTimeline timeline)
         {
+            var settings = timeline.Settings;
+            var painter = new PixelPainter(Width, Height, OriginX, OriginY) { LightStrength = settings.glow };
+            bool full = timeline.Quality == PixelFxQuality.Full;
+            var cloud = full ? new ProjectileSmokeCloud(18) : null;
+            var shot = new PistolShotEffect(painter, settings.seed, Pack(settings.palette), full, settings.height,
+                full ? Pack(settings.cloudPalette) : null, full ? Pack(settings.copperPalette) : null);
+            return (pixels, _, time, _) =>
+            {
+                painter.Clear();
+                shot.Draw((int)Round(time * 120), cloud);
+                painter.FadeLightEdges();
+                painter.Composite(pixels, true, false, roundRgb: true);
+            };
+
+            static uint[] Pack(UnityEngine.Color[] colors) =>
+                System.Array.ConvertAll(colors, c => Hex(PixelFxLibrary.Pack(c)));
+        }
+
+        // Pistol Shots supplies its own offset canvas, muzzle height and shared smoke buffer.
+        internal PistolShotEffect(PixelPainter painter, int seed, uint[] fire, bool full, double height,
+            uint[] smoke = null, uint[] brass = null)
+        {
+            muzzleY = -height;
             this.painter = painter;
             this.seed = seed;
             this.fire = fire;
             var rng = new PixelFxRandom(seed);
             int shapeSeed = (int)rng.Range(0, 1000001);
             tilt = rng.Range(-0.05, 0.05);
-            hot = new Flash(shapeSeed, true);
-            cool = new Flash(shapeSeed, false);
+            hot = new Flash(shapeSeed, true, muzzleY);
+            cool = new Flash(shapeSeed, false, muzzleY);
             if (!full) return;
 
+            this.smoke = smoke ?? DefaultSmoke;
+            this.brass = brass ?? DefaultBrass;
             var spray = new ImpactParticles.Particle[6];
             for (int i = 0; i < spray.Length; i++)
             {
                 double angle = rng.Range(-0.3, 0.3), speed = rng.Range(180, 400);
-                spray[i] = ImpactParticles.Spawn(ref rng, ImpactParticles.ParticleKind.Spark, 3, MuzzleY,
+                spray[i] = ImpactParticles.Spawn(ref rng, ImpactParticles.ParticleKind.Spark, 3, muzzleY,
                     Cos(angle) * speed, Sin(angle) * speed, rng.Range(0.06, 0.16), White, 1, 0);
             }
             sparks = new ImpactParticles(spray, fire[7], fire[6], fire[4], fire[3]);
@@ -64,12 +97,12 @@ namespace PixelFx
                 double angle = rng.Range(-0.35, 0.25), speed = rng.Range(60, 160), life = rng.Range(0.25, 0.5);
                 initialEmbers[i] = new Ember
                 {
-                    X = 3, Y = MuzzleY, Vx = Cos(angle) * speed, Vy = Sin(angle) * speed,
+                    X = 3, Y = muzzleY, Vx = Cos(angle) * speed, Vy = Sin(angle) * speed,
                     Life = life, MaxLife = life, Seed = rng.Range(0, 100)
                 };
             }
             embers = (Ember[])initialEmbers.Clone();
-            warmSmoke = new[] { Smoke[0], Mix(fire[1], Smoke[1], 0.5), Mix(fire[2], Smoke[2], 0.4),
+            warmSmoke = new[] { this.smoke[0], Mix(fire[1], this.smoke[1], 0.5), Mix(fire[2], this.smoke[2], 0.4),
                 fire[3], fire[4], fire[5], fire[7] };
             initialPuffs = CreateSmoke(ref rng);
             puffs = (Puff[])initialPuffs.Clone();
@@ -79,13 +112,13 @@ namespace PixelFx
             shellAngle = rng.Range(0, 6.28);
         }
 
-        private static Puff[] CreateSmoke(ref PixelFxRandom rng)
+        private Puff[] CreateSmoke(ref PixelFxRandom rng)
         {
             var list = new Puff[18];
             for (int i = 0; i < 3; i++)
                 list[i] = new Puff
                 {
-                    X = 3, Y = MuzzleY, Vx = rng.Range(70, 120), Vy = rng.Range(-12, 6),
+                    X = 3, Y = muzzleY, Vx = rng.Range(70, 120), Vy = rng.Range(-12, 6),
                     StartRadius = 1.6, EndRadius = rng.Range(4.5, 6), Life = rng.Range(0.8, 1.05),
                     Alpha = 0.55, Brightness = 0.85, Drag = 3.5, Rise = 10, Grow = 2,
                     Warm = 0.9, Delay = i * 0.012, Seed = rng.Range(0, 100)
@@ -95,7 +128,7 @@ namespace PixelFx
                 double k = i / 13.0;
                 list[3 + i] = new Puff
                 {
-                    X = 2, Y = MuzzleY, Vx = 115 - 75 * k + rng.Range(-12, 12), Vy = -6 - 10 * k + rng.Range(-5, 5),
+                    X = 2, Y = muzzleY, Vx = 115 - 75 * k + rng.Range(-12, 12), Vy = -6 - 10 * k + rng.Range(-5, 5),
                     StartRadius = 1.4, EndRadius = (3.6 + k * 2.6) * rng.Range(0.75, 1.25),
                     Life = 1.15 + k * 0.3, Alpha = 0.62, Brightness = rng.Range(0.85, 1),
                     Drag = 2.2, Rise = 6, Curl = -4.4 + k * 1.8 + rng.Range(-0.5, 0.5),
@@ -104,7 +137,7 @@ namespace PixelFx
             }
             list[17] = new Puff
             {
-                X = -7, Y = MuzzleY - 2, Vx = -6, Vy = -18, StartRadius = 1.2, EndRadius = 4,
+                X = -7, Y = muzzleY - 2, Vx = -6, Vy = -18, StartRadius = 1.2, EndRadius = 4,
                 Life = 1.05, Alpha = 0.4, Brightness = 0.85, Drag = 2.5, Rise = 8, Grow = 2,
                 Delay = 0.03, Seed = rng.Range(0, 100)
             };
@@ -141,8 +174,8 @@ namespace PixelFx
                     painter.Glow(p.X, p.Y, 4, color, 0.35 * k);
                 }
             }
-            painter.Glow(4, MuzzleY, 30, fire[4], 0.85 * pop);
-            painter.Glow(2, MuzzleY, 8, White, 0.5 * pop);
+            painter.Glow(4, muzzleY, 30, fire[4], 0.85 * pop);
+            painter.Glow(2, muzzleY, 8, White, 0.5 * pop);
             painter.Glow(4, 0, 16, fire[4], 0.2 * pop);
         }
 
@@ -203,13 +236,13 @@ namespace PixelFx
                     p.Alpha * Min(1, p.Age * 30) * Pow(1 - k, 1.3), p.Brightness * (1 - k * 0.5),
                     p.Warm * Exp(-p.Age * 5) * (0.4 + pop));
             }
-            cloud.Draw(painter, Smoke, warmSmoke, 1.5, 0.8, 1.4);
+            cloud.Draw(painter, smoke, warmSmoke, 1.5, 0.8, 1.4);
         }
 
         private void DrawCasing()
         {
             const double gravity = 850, floor = -0.5;
-            double x = -7, y = MuzzleY - 1, vx = shellVx, vy = shellVy, angle = shellAngle, spin = shellSpin;
+            double x = -7, y = muzzleY - 1, vx = shellVx, vy = shellVy, angle = shellAngle, spin = shellSpin;
             double start = 0, sinceBounce = -1;
             for (int i = 0; i < 6; i++)
             {
@@ -241,12 +274,12 @@ namespace PixelFx
 
             y -= 0.5;
             double ca = Cos(angle), sa = Sin(angle), fade = Min(1, (1.75 - time) / 0.3);
-            painter.Dot(x - ca, y - sa, BrassDark, fade);
-            painter.Dot(x, y, Brass, fade);
-            painter.Dot(x + ca, y + sa, BrassLight, fade);
+            painter.Dot(x - ca, y - sa, brass[0], fade);
+            painter.Dot(x, y, brass[1], fade);
+            painter.Dot(x + ca, y + sa, brass[2], fade);
             if (sinceBounce < 0 || sinceBounce >= 0.07) return;
             painter.Dot(x + ca * 0.5, y - 1, White);
-            painter.Glow(x, y, 5, BrassLight, 0.55 * (1 - sinceBounce / 0.07));
+            painter.Glow(x, y, 5, brass[2], 0.55 * (1 - sinceBounce / 0.07));
         }
 
         // Each flash frame starts again from rng(shapeSeed), a single hashed integer.
@@ -256,11 +289,13 @@ namespace PixelFx
             private readonly (double Offset, double Cosine, double Sine, double Length, double Width, double Core)[] lobes =
                 new (double, double, double, double, double, double)[8];
             private readonly bool first;
+            private readonly double muzzleY;
             private double extent;
             private int count;
 
-            internal Flash(int shapeSeed, bool first)
+            internal Flash(int shapeSeed, bool first, double muzzleY)
             {
+                this.muzzleY = muzzleY;
                 this.first = first;
                 var rng = PixelFxRandom.Hashed(shapeSeed);
                 Add(0.5, rng.Range(-0.08, 0.08), rng.Range(5.5, 8), rng.Range(2.1, 2.6), 0.5);
@@ -290,13 +325,13 @@ namespace PixelFx
             internal void Draw(PixelPainter painter, double tilt, uint[] fire, int seed)
             {
                 var state = (Flash: this, C: Cos(tilt), S: Sin(tilt), Fire: fire, Seed: seed);
-                painter.Shade(-extent, MuzzleY - extent, extent, MuzzleY + extent, state,
+                painter.Shade(-extent, muzzleY - extent, extent, muzzleY + extent, state,
                     static (x, y, q) => (q.Flash.Sample(x, y, q.C, q.S, q.Fire, q.Seed), 1.0));
             }
 
             private uint Sample(double x, double y, double c, double s, uint[] fire, int seed)
             {
-                double dy = y - MuzzleY;
+                double dy = y - muzzleY;
                 double along = x * c + dy * s, across = -x * s + dy * c;
                 double depth = 1.6 - Sqrt((along - 0.5) * (along - 0.5) + across * across);
                 bool hot = depth > 0.6, warm = false;

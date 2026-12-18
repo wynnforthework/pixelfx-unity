@@ -89,6 +89,12 @@ namespace PixelFx
                     new Color32(0xcb, 0xc4, 0xd2, 255),
                 };
             }
+            if (Id == PixelFxLibrary.PistolShot)
+            {
+                result.height = PistolShotEffect.DefaultHeight;
+                result.cloudPalette = PistolShotEffect.SmokePalette();
+                result.copperPalette = PistolShotEffect.BrassPalette();
+            }
             if (Id == PixelFxLibrary.MagicMissile)
             {
                 result.height = MagicMissileEffect.DefaultHeight;
@@ -213,6 +219,7 @@ namespace PixelFx
         public const string HomingMissile = "projectiles/homing-missile";
         public const string LaserBolt = "projectiles/laser-bolt";
         public const string MagicMissile = "projectiles/magic-missile";
+        public const string PistolShot = "projectiles/muzzle-pistol";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -755,6 +762,14 @@ namespace PixelFx
                 (MagicMissileEffect.Width, MagicMissileEffect.Height, MagicMissileEffect.OriginX, MagicMissileEffect.OriginY),
                 MagicMissileEffect.CreateRenderer,
                 0x140a26, 0x2b1252, 0x481c88, 0x6b2cc0, 0x9a48ec, 0xc684ff, 0xecc8ff, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(PistolShot, "Pistol Shot", "Projectiles", 3, 0, PistolShotEffect.Duration,
+                (PistolShotEffect.Width, PistolShotEffect.Height, PistolShotEffect.OriginX, PistolShotEffect.OriginY),
+                PistolShotEffect.CreateRenderer,
+                0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff)
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 KeepUpright = true,

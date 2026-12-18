@@ -98,6 +98,9 @@ namespace PixelFx
                 Settings.tracerSpeed = Limit(Settings.tracerSpeed, BulletTracerEffect.MinSpeed, BulletTracerEffect.MaxSpeed,
                     BulletTracerEffect.DefaultSpeed);
             }
+            else if (id == PixelFxLibrary.PistolShot)
+                Settings.height = Limit(Settings.height, PistolShotEffect.MinHeight, PistolShotEffect.MaxHeight,
+                    PistolShotEffect.DefaultHeight);
             else if (id == PixelFxLibrary.MagicMissile)
             {
                 Settings.height = Limit(Settings.height, MagicMissileEffect.MinHeight, MagicMissileEffect.MaxHeight,

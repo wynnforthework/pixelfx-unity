@@ -26,6 +26,7 @@ namespace PixelFx.Editor
             ValidateEnergyDisc();
             ValidateLaserBolt();
             ValidateMagicMissile();
+            ValidatePistolShot();
             ValidateSignalFlare();
             ValidateHomingMissile();
             ValidateArrowShot();
@@ -314,6 +315,42 @@ namespace PixelFx.Editor
                 using var shortened = new PixelFxSurface(new PixelFxTimeline(tracer.Id, settings, context), false);
                 shortened.Draw(stage, 0, 1);
                 Check(!start.SequenceEqual(shortened.Texture.GetRawTextureData()), "Bullet Tracer adjustable trail");
+            }
+        }
+
+        private static void ValidatePistolShot()
+        {
+            foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified, PixelFxQuality.Off })
+            {
+                var context = new PixelFxContext { Quality = quality, Position = Target, Direction = Vector2.left };
+                var shot = new PixelFxTimeline(PixelFxLibrary.PistolShot, null, context);
+                Check(shot.Duration == 1.8f && shot.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Pistol Shot duration and surface count");
+                if (quality == PixelFxQuality.Off) continue;
+                Check(shot.Sample(0, 0, out var stage, out _, out var point, out var angle, out _)
+                    && stage == PixelFxStage.Single && point == Target && angle == 0 && shot.HitSide == -1,
+                    "Pistol Shot mirrors horizontally at the ground anchor");
+                using var surface = new PixelFxSurface(shot, false);
+                byte[] Frame(int frame)
+                {
+                    surface.Draw(stage, frame / 30f, 1);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                var hot = Frame(0);
+                Check(surface.Texture.GetPixel(44, 31).a == 1, "Pistol Shot muzzle height");
+                var cool = Frame(1);
+                Check(surface.Texture.GetPixel(44, 31).a == 1 && !hot.SequenceEqual(cool), "Pistol Shot cooler flash");
+                var smoke = Frame(12);
+                Check(smoke.Any(b => b != 0) == (quality == PixelFxQuality.Full), "Pistol Shot smoke and brass quality");
+                Check(!Frame(54).Any(b => b != 0), "Pistol Shot clears at completion");
+                Check(smoke.SequenceEqual(Frame(12)) && cool.SequenceEqual(Frame(1)) && hot.SequenceEqual(Frame(0)),
+                    "Pistol Shot restores smoke, casing and flash on rewind");
+                var settings = shot.Settings.Copy();
+                settings.height = 18;
+                using var variant = new PixelFxSurface(new PixelFxTimeline(shot.Id, settings, context), false);
+                variant.Draw(stage, 0, 1);
+                Check(variant.Texture.GetPixel(44, 23).a == 1, "Pistol Shot variant changes muzzle height");
             }
         }
 
