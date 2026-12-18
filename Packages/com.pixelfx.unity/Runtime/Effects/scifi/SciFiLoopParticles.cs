@@ -3,7 +3,7 @@ using static System.Math;
 
 namespace PixelFx
 {
-    // The Spark and Mote subset of Patch PixelFX 5294518 scifi/_lib.js Ghosts.
+    // The Spark, Mote, Star and Smoke subset of Patch PixelFX 5294518 scifi/_lib.js Ghosts.
     // Motion adapted from Sprite Fusion VFX, MIT, (c) 2026 Hugo Duprez. See NOTICE.txt.
     internal sealed class SciFiLoopParticles : ExplosionParticles
     {
@@ -21,11 +21,24 @@ namespace PixelFx
         internal void Mote(double born, double x, double y, double vx, double vy, double life, uint ink, double size) =>
             Add(Kind.Mote, born, x, y, vx, vy, life, ink, size);
 
+        internal void Star(double born, double x, double y, double vy, double life, uint ink, double size) =>
+            Add(Kind.Star, born, x, y, 0, vy, life, ink, size);
+
+        internal void Smoke(double born, double x, double y, double vx, double vy, double life, uint ink, double size) =>
+            Add(Kind.Smoke, born, x, y, vx, vy, life, ink, size);
+
         private void Add(Kind kind, double born, double x, double y, double vx, double vy, double life, uint ink, double size)
         {
+            double particleSeed = PixelFxRandom.At(births.Count, 41) * 100;
+            if (kind == Kind.Star)
+            {
+                // Choose a whole number of twinkles per loop, including stars crossing the seam.
+                double offset = Tau * Ceiling(8 * period / Tau) / period - 8;
+                if (offset < 5) particleSeed = offset + 5 * Floor(PixelFxRandom.At(births.Count, 43) * 19);
+            }
             births.Add((Wrap(born), new Particle
             {
-                Kind = kind, X = x, Y = y, Vx = vx, Vy = vy, Life = life, MaxLife = life, Color = ink, Size = size
+                Kind = kind, Seed = particleSeed, X = x, Y = y, Vx = vx, Vy = vy, Life = life, MaxLife = life, Color = ink, Size = size
             }));
         }
 
@@ -33,6 +46,7 @@ namespace PixelFx
 
         internal void Draw(PixelPainter painter, double t, int left, int top, int right, int bottom)
         {
+            time = t;
             particles.Clear();
             foreach (var birth in births)
             {
@@ -72,8 +86,23 @@ namespace PixelFx
                 }
                 else
                 {
-                    p.Vx -= p.Vx * 0.6 * dt;
-                    p.Vy -= p.Vy * 0.6 * dt;
+                    if (p.Kind == Kind.Smoke)
+                    {
+                        p.Vy -= 16 * dt;
+                        p.Vx += Sin(elapsed * 1.3 + p.Seed) * 8 * dt;
+                        p.Vx -= p.Vx * 1.6 * dt;
+                        p.Vy -= p.Vy * 1.2 * dt;
+                    }
+                    else if (p.Kind == Kind.Star)
+                    {
+                        p.Vx -= p.Vx * 1.6 * dt;
+                        p.Vy -= p.Vy * 1.6 * dt + 5 * dt;
+                    }
+                    else
+                    {
+                        p.Vx -= p.Vx * 0.6 * dt;
+                        p.Vy -= p.Vy * 0.6 * dt;
+                    }
                     p.X += p.Vx * dt;
                     p.Y += p.Vy * dt;
                 }

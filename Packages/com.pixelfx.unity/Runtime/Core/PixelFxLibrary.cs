@@ -70,6 +70,7 @@ namespace PixelFx
                 result.glowPalette = PixelFxLibrary.Get(PixelFxLibrary.DoubleSlash).Defaults().palette;
                 result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.HeavyCleave).Defaults().palette;
             }
+            if (Id == PixelFxLibrary.ForceField) result.sparkPalette = ForceFieldEffect.SparkPalette();
             if (Id == PixelFxLibrary.EnergyCore) result.steelPalette = EnergyCoreEffect.MetalPalette();
             if (Id == PixelFxLibrary.Rocket)
             {
@@ -239,6 +240,7 @@ namespace PixelFx
         public const string Rocket = "projectiles/rocket";
         public const string EmpBlast = "scifi/emp-blast";
         public const string EnergyCore = "scifi/energy-core";
+        public const string ForceField = "scifi/force-field";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -835,6 +837,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = EnergyCoreEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(ForceField, "Force Field", "Sci-Fi", 5, 16f / 30, (float)ForceFieldEffect.Period,
+                (ForceFieldEffect.Width, ForceFieldEffect.Height, ForceFieldEffect.OriginX, ForceFieldEffect.OriginY),
+                ForceFieldEffect.CreateRenderer,
+                0x0b1030, 0x152a63, 0x1d4f9e, 0x2582d2, 0x36b9ee, 0x8ae8ff, 0xd4fbff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = ForceFieldEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

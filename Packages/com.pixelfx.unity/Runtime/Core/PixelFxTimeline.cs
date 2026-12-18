@@ -116,6 +116,8 @@ namespace PixelFx
                 Settings.reach = Limit(Settings.reach, MagicMissileEffect.MinReach, MagicMissileEffect.MaxReach,
                     MagicMissileEffect.DefaultReach);
             }
+            else if (id == PixelFxLibrary.ForceField)
+                Settings.fieldRadius = Mathf.Clamp(Settings.fieldRadius, ForceFieldEffect.MinRadius, ForceFieldEffect.MaxRadius);
             else if (id == PixelFxLibrary.EmpBlast)
                 Settings.empRadius = Limit(Settings.empRadius, EmpBlastEffect.MinRadius, EmpBlastEffect.MaxRadius, EmpBlastEffect.MaxRadius);
             else if (id == PixelFxLibrary.Rocket)

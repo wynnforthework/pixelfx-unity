@@ -300,19 +300,23 @@ namespace PixelFx
                         int lr = Channel(glow, 0), lg = Channel(glow, 8), lb = Channel(glow, 16);
                         double nextAlpha = Max(a, Max(lr, Max(lg, lb)));
                         double premultiply = a / 255;
-                        double normalize = 255 / nextAlpha;
-                        r = (r * premultiply + lr) * normalize;
-                        g = (g * premultiply + lg) * normalize;
-                        b = (b * premultiply + lb) * normalize;
-                        a = nextAlpha;
-                        // JavaScript's Uint8ClampedArray rounds to nearest, ties to even.
-                        // Keep truncation for existing effects that use the original output.
                         if (roundRgb && a < 255)
                         {
-                            r = Round(r);
-                            g = Round(g);
-                            b = Round(b);
+                            // The upstream compositor divides by normalized alpha before
+                            // ties-to-even rounding. Multiplying by the reciprocal can change ties.
+                            double alpha = nextAlpha / 255;
+                            r = Round((r * premultiply + lr) / alpha);
+                            g = Round((g * premultiply + lg) / alpha);
+                            b = Round((b * premultiply + lb) / alpha);
                         }
+                        else
+                        {
+                            double normalize = 255 / nextAlpha;
+                            r = (r * premultiply + lr) * normalize;
+                            g = (g * premultiply + lg) * normalize;
+                            b = (b * premultiply + lb) * normalize;
+                        }
+                        a = nextAlpha;
                     }
                     if (fadeEdges)
                     {

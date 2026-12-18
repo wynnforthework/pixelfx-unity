@@ -17,6 +17,7 @@ namespace PixelFx.Samples
         private Sprite actorSprite;
         private Texture2D actorTexture;
         private float layeredTime;
+        private bool animateField;
         private bool animateFireballActors;
         private bool animateDash;
         private bool animatePound;
@@ -121,6 +122,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Feather Burst")) PlayActorBuff(PixelFxLibrary.FeatherBurst);
             if (GUILayout.Button("Resurrection")) PlayActorBuff(PixelFxLibrary.Resurrection);
             if (GUILayout.Button("EMP Blast")) PlayGroundEffect(PixelFxLibrary.EmpBlast, groundY: -1f);
+            if (GUILayout.Button("Force Field")) PlayForceField();
             if (GUILayout.Button("Energy Core")) PlayGroundEffect(PixelFxLibrary.EnergyCore, groundY: -1f);
             if (GUILayout.Button("Frost Nova")) PlayGroundEffect(PixelFxLibrary.FrostNova, groundY: -1f);
             if (GUILayout.Button("Ice Spikes")) PlayGroundEffect(PixelFxLibrary.IceSpikes, groundY: -1f);
@@ -573,6 +575,27 @@ namespace PixelFx.Samples
             current.Completed += _ => HideActors();
         }
 
+        private void PlayForceField()
+        {
+            // Keep the shield centered on the initial ground point while the dummy recoils.
+            PlayGroundEffect(PixelFxLibrary.ForceField, groundY: -1f, scale: 1.65f);
+            layeredTime = 0;
+            animateField = true;
+            MoveFieldActor();
+        }
+
+        private void MoveFieldActor()
+        {
+            float t = layeredTime;
+            float heavy = t < 0.42f ? 0 : 1 - Mathf.InverseLerp(0.42f, 0.7f, t);
+            float light = t < 1.5f ? 0 : 1 - Mathf.InverseLerp(1.5f, 1.75f, t);
+            float shift = t < 0.42f ? 0 : t < 0.7f ? -1 - heavy : t < 1.1f ? -1 + Mathf.InverseLerp(0.7f, 1.1f, t) : -2 * light;
+            float crouch = (3 + 2 * heavy + light) / 36;
+            caster.transform.localScale = new Vector3(1, 1 - crouch, 1);
+            caster.transform.localRotation = Quaternion.Euler(0, 0, -1 + 4 * heavy + 3 * light);
+            caster.transform.position = transform.position + new Vector3(3.3f + shift / 18, -crouch, 0);
+        }
+
         private void PlayGroundEffect(string effect, float groundY = 0, float scale = 1)
         {
             current?.Stop();
@@ -678,6 +701,12 @@ namespace PixelFx.Samples
                 projectileAnchor.position = transform.position + Vector3.right * (6 * Mathf.Clamp01(projectileTime / current.Duration));
                 return;
             }
+            if (animateField)
+            {
+                layeredTime += Time.deltaTime;
+                MoveFieldActor();
+                return;
+            }
             if ((!animateFireballActors && !animateDash && !animatePound && !animateSmite && !animateLance && !animateCall && !animateMeteor
                 && !animatePistol && !animateRocket && !animateCombo)
                 || caster == null || !caster.enabled || !target.enabled) return;
@@ -731,6 +760,12 @@ namespace PixelFx.Samples
 
         private void HideActors()
         {
+            if (animateField && caster != null)
+            {
+                caster.transform.localScale = Vector3.one;
+                caster.transform.localRotation = Quaternion.identity;
+            }
+            animateField = false;
             animateFireballActors = false;
             animateDash = false;
             animatePound = false;

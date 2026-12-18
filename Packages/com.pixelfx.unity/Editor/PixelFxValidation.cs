@@ -28,6 +28,7 @@ namespace PixelFx.Editor
             ValidatePlasmaShot();
             ValidateRocket();
             ValidateEmpBlast();
+            ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
             ValidatePistolShot();
@@ -516,6 +517,38 @@ namespace PixelFx.Editor
                 Check(Frame(77, PixelFxRenderPass.Front).Any(b => b != 0) == full &&
                     Frame(88, PixelFxRenderPass.Back).Any(b => b != 0) == full, "EMP Blast fragments and smoke");
                 Check(!Frame(96).Any(b => b != 0) && dome.SequenceEqual(Frame(23)), "EMP Blast endpoint and rewind");
+            }
+        }
+
+        private static void ValidateForceField()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var timeline = new PixelFxTimeline(PixelFxLibrary.ForceField, null, new PixelFxContext { Quality = quality });
+                Check(timeline.Duration == 2.4f && timeline.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Force Field cycle and surfaces");
+                if (quality == PixelFxQuality.Off) continue;
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                // Seed 5, PNG coordinates from the top left.
+                byte Alpha(byte[] data, int x, int y) => data[4 * ((103 - y) * 184 + x) + 3];
+                var first = Frame(0);
+                var back = Frame(0, PixelFxRenderPass.Back);
+                var front = Frame(0, PixelFxRenderPass.Front);
+                Check(Alpha(back, 76, 78) == 255 && Alpha(front, 76, 78) < 255 &&
+                    Alpha(back, 76, 89) < 255 && Alpha(front, 76, 89) == 255, "Force Field split ground ring");
+                Check(Alpha(Frame(10), 169, 51) == 255 && Alpha(Frame(12), 97, 62) < 255 &&
+                    Alpha(Frame(13), 97, 62) == 255, "Force Field high tracer and heavy hit");
+                var cracked = Frame(16);
+                Check(Alpha(Frame(42), 180, 63) == 255 && Alpha(Frame(44), 110, 75) < 255 &&
+                    Alpha(Frame(45), 110, 75) == 255, "Force Field low tracer and light hit");
+                Check(!first.SequenceEqual(Frame(71)) && first.SequenceEqual(Frame(72)) &&
+                    cracked.SequenceEqual(Frame(16)), "Force Field loop and rewind across both hits");
             }
         }
 
