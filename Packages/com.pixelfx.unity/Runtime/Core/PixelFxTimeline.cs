@@ -104,6 +104,8 @@ namespace PixelFx
                 Settings.radius = Limit(Settings.radius, SpinSlashEffect.MinRadius, SpinSlashEffect.MaxRadius, SpinSlashEffect.DefaultRadius);
             else if (id == PixelFxLibrary.SwordSlash || id == PixelFxLibrary.DashStrike || id == PixelFxLibrary.SwordCombo)
                 Settings.radius = Limit(Settings.radius, SwordSlashEffect.MinRadius, SwordSlashEffect.MaxRadius, SwordSlashEffect.DefaultRadius);
+            else if (id == PixelFxLibrary.CannonShot)
+                Settings.height = Limit(Settings.height, CannonShotEffect.MinHeight, CannonShotEffect.MaxHeight, CannonShotEffect.DefaultHeight);
             else if (id == PixelFxLibrary.BulletImpact)
                 Settings.height = Limit(Settings.height, BulletImpactEffect.MinHeight, BulletImpactEffect.MaxHeight, BulletImpactEffect.DefaultHeight);
             else if (id == PixelFxLibrary.Thrust)

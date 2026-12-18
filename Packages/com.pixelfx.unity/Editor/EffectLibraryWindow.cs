@@ -625,12 +625,17 @@ namespace PixelFx.Editor
             if (!combo && defaults.glowPalette != null)
                 DrawPalette(selectedId == PixelFxLibrary.IceLanceThrow ? "Charge Palette" : "Glow Palette", draft.glowPalette);
             if (defaults.cloudPalette != null)
-                DrawPalette(selectedId == PixelFxLibrary.BulletTracer ? "Smoke Palette" : "Cloud Palette", draft.cloudPalette);
+                DrawPalette(selectedId == PixelFxLibrary.StormCloud ? "Cloud Palette" : "Smoke Palette", draft.cloudPalette);
             if (defaults.rainPalette != null) DrawPalette("Rain Palette", draft.rainPalette);
             if (defaults.copperPalette != null) DrawPalette("Copper Palette", draft.copperPalette);
-            if (defaults.steelPalette != null) DrawPalette("Steel Palette", draft.steelPalette);
+            if (defaults.steelPalette != null)
+                DrawPalette(selectedId == PixelFxLibrary.CannonShot ? "Iron Palette" : "Steel Palette", draft.steelPalette);
             switch (selectedId)
             {
+                case PixelFxLibrary.CannonShot:
+                    draft.height = EditorGUILayout.Slider("Muzzle Height (px)", draft.height,
+                        CannonShotEffect.MinHeight, CannonShotEffect.MaxHeight);
+                    break;
                 case PixelFxLibrary.BulletTracer:
                     draft.tracerLength = EditorGUILayout.Slider("Trail Length (px)", draft.tracerLength,
                         BulletTracerEffect.MinLength, BulletTracerEffect.MaxLength);

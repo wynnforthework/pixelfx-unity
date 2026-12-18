@@ -22,6 +22,7 @@ namespace PixelFx.Editor
             ValidateStages();
             ValidateArrow();
             ValidateBulletTracer();
+            ValidateCannonShot();
             ValidateArrowShot();
             ValidateIceLanceThrow();
             ValidateDashStrike();
@@ -308,6 +309,34 @@ namespace PixelFx.Editor
                 using var shortened = new PixelFxSurface(new PixelFxTimeline(tracer.Id, settings, context), false);
                 shortened.Draw(stage, 0, 1);
                 Check(!start.SequenceEqual(shortened.Texture.GetRawTextureData()), "Bullet Tracer adjustable trail");
+            }
+        }
+
+        private static void ValidateCannonShot()
+        {
+            foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified, PixelFxQuality.Off })
+            {
+                var context = new PixelFxContext { Position = Target, Direction = Vector2.left, Quality = quality };
+                var shot = new PixelFxTimeline(PixelFxLibrary.CannonShot, null, context);
+                Check(Mathf.Approximately(shot.Duration, 3.8f) && shot.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Cannon Shot duration and surface count");
+                if (quality == PixelFxQuality.Off) continue;
+                Check(shot.Sample(0, 0, out var stage, out _, out var point, out var angle, out _)
+                    && stage == PixelFxStage.Single && point == Target && angle == 0 && shot.HitSide == -1,
+                    "Cannon Shot stays upright when facing left");
+                using var surface = new PixelFxSurface(shot, false);
+                byte[] Frame(int frame)
+                {
+                    surface.Draw(stage, frame / 30f, 1);
+                    return surface.Texture.GetRawTextureData();
+                }
+                var flash = Frame(0);
+                Check(surface.Texture.GetPixel(55, 26).a == 1, "Cannon Shot muzzle flash");
+                var arc = Frame(6);
+                Check(surface.Texture.GetPixel(114, 40).a == 1, "Cannon Shot ball above muzzle");
+                Check(Frame(30).Any(b => b != 0) == (quality == PixelFxQuality.Full), "Cannon Shot lingering smoke");
+                Check(!Frame(113).Any(b => b != 0), "Cannon Shot clears before completion");
+                Check(arc.SequenceEqual(Frame(6)) && flash.SequenceEqual(Frame(0)), "Cannon Shot deterministic rewind");
             }
         }
 

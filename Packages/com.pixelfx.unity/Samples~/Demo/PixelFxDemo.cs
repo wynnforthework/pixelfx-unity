@@ -47,6 +47,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Sword Combo")) PlaySwordCombo();
             if (GUILayout.Button("Arrow")) PlayProjectile(PixelFxLibrary.Arrow);
             if (GUILayout.Button("Bullet Tracer")) PlayProjectile(PixelFxLibrary.BulletTracer);
+            if (GUILayout.Button("Cannon Shot")) Play(PixelFxLibrary.CannonShot);
             if (GUILayout.Button("Claw Swipe")) PlayGroundEffect(PixelFxLibrary.ClawSwipe, groundY: -1f);
             if (GUILayout.Button("Dagger Flurry")) PlayGroundEffect(PixelFxLibrary.DaggerFlurry, groundY: -1f);
             if (GUILayout.Button("Double Slash")) PlayGroundEffect(PixelFxLibrary.DoubleSlash, groundY: -1f);

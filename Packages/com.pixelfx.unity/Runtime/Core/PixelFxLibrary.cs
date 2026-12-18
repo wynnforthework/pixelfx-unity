@@ -72,6 +72,22 @@ namespace PixelFx
             }
             if (Id == PixelFxLibrary.RocketLauncher)
                 result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.SmallExplosion).Defaults().palette;
+            if (Id == PixelFxLibrary.CannonShot)
+            {
+                result.height = CannonShotEffect.DefaultHeight;
+                result.cloudPalette = new Color[]
+                {
+                    new Color32(0x3a, 0x35, 0x42, 255), new Color32(0x55, 0x50, 0x5e, 255),
+                    new Color32(0x73, 0x6d, 0x7c, 255), new Color32(0x93, 0x8d, 0x9b, 255),
+                    new Color32(0xb3, 0xad, 0xba, 255), new Color32(0xd2, 0xcd, 0xd6, 255),
+                    new Color32(0xec, 0xe8, 0xee, 255),
+                };
+                result.steelPalette = new Color[]
+                {
+                    new Color32(0x14, 0x12, 0x18, 255), new Color32(0x2c, 0x2a, 0x34, 255),
+                    new Color32(0x4c, 0x4a, 0x58, 255), new Color32(0x8a, 0x88, 0x98, 255),
+                };
+            }
             if (Id == PixelFxLibrary.BulletTracer)
                 result.cloudPalette = BulletTracerEffect.SmokePalette();
             if (Id == PixelFxLibrary.PistolShots)
@@ -158,6 +174,7 @@ namespace PixelFx
         public const string WhipCrack = "melee/whip-crack";
         public const string Arrow = "projectiles/arrow";
         public const string BulletTracer = "projectiles/bullet-tracer";
+        public const string CannonShot = "projectiles/cannonball";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -662,6 +679,14 @@ namespace PixelFx
                 (BulletTracerEffect.Width, BulletTracerEffect.Height, BulletTracerEffect.OriginX, BulletTracerEffect.OriginY),
                 BulletTracerEffect.CreateRenderer,
                 0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff),
+            new PixelFxDefinition(CannonShot, "Cannon Shot", "Projectiles", 4, 2f / 30, CannonShotEffect.Duration,
+                (CannonShotEffect.Width, CannonShotEffect.Height, CannonShotEffect.OriginX, CannonShotEffect.OriginY),
+                CannonShotEffect.CreateRenderer,
+                0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+            },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
                 (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),
                 ArrowShotEffect.CreateRenderer, 0x7a1f2c, 0xb8323c, 0xe8e2d6, 0xffffff)
