@@ -19,6 +19,7 @@ namespace PixelFx.Samples
         private bool animateDash;
         private bool animatePound;
         private bool animateSmite;
+        private bool animateLance;
         private Color targetColor;
 
         private void Start()
@@ -101,6 +102,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Snowflake Burst")) PlayGroundEffect(PixelFxLibrary.SnowflakeBurst, groundY: -1f);
             if (GUILayout.Button("Icicle Fall")) PlayGroundEffect(PixelFxLibrary.IcicleFall, groundY: -1f);
             if (GUILayout.Button("Ice Lance")) Play(PixelFxLibrary.IceLance);
+            if (GUILayout.Button("Ice Lance Throw")) PlayIceLanceThrow();
             if (GUILayout.Button("Blizzard Vortex")) PlayGroundEffect(PixelFxLibrary.BlizzardVortex, groundY: -1f);
             if (GUILayout.Button("Freeze")) PlayGroundEffect(PixelFxLibrary.Freeze, groundY: -1f, scale: 1.65f);
             if (GUILayout.Button("Flame Pillar")) PlayGroundEffect(PixelFxLibrary.FlamePillar);
@@ -250,6 +252,38 @@ namespace PixelFx.Samples
             float x = t < 0.16f ? Mathf.Lerp(8, 116, t / 0.16f) : Mathf.Lerp(116, 0, (t - 1.32f) / 0.42f);
             float hop = Mathf.Sin(Mathf.PI * Mathf.Clamp01((t - 1.32f) / 0.42f)) * 18;
             caster.transform.position = transform.position + Vector3.up + new Vector3(x, hop) / 32;
+        }
+
+        private void PlayIceLanceThrow()
+        {
+            current?.Stop();
+            HideActors();
+            EnsureActors();
+            caster.enabled = target.enabled = true;
+            caster.transform.position = transform.position + Vector3.up;
+            target.transform.position = caster.transform.position + Vector3.right * (170f / 32);
+            targetColor = target.color;
+            animateLance = true;
+            layeredTime = 0;
+            var landing = target.transform.position;
+            current = player.Play(PixelFxLibrary.IceLanceThrow, context: new PixelFxContext
+            {
+                CastBinding = new PixelFxActorBinding(caster, PixelFxLayer.Upper, follow: false),
+                LaunchPoint = caster.transform.position + Vector3.right * (34f / 32),
+                LandingPoint = landing,
+                Hits = new[] { new PixelFxHit(landing, 1, new PixelFxActorBinding(target, PixelFxLayer.Upper, target.transform)) },
+            });
+            current.Completed += _ => HideActors();
+        }
+
+        private void MoveLanceActors()
+        {
+            float thrust = layeredTime < 0.8f ? 0 : 1 - Mathf.InverseLerp(1.44f, 2.04f, layeredTime);
+            caster.transform.position = transform.position + Vector3.up + Vector3.right * (thrust * 12 / 32);
+            bool frozen = layeredTime >= 1.14f && layeredTime < 2.75f;
+            float shake = frozen ? Mathf.Sin((layeredTime - 1.14f) * 64) * 1.4f : 0;
+            target.transform.position = transform.position + Vector3.up + Vector3.right * ((170 + shake) / 32);
+            target.color = frozen ? (Color)new Color32(168, 232, 255, 255) : targetColor;
         }
 
         private void PlayArrowShot()
@@ -421,12 +455,13 @@ namespace PixelFx.Samples
 
         private void Update()
         {
-            if ((!animateFireballActors && !animateDash && !animatePound && !animateSmite)
+            if ((!animateFireballActors && !animateDash && !animatePound && !animateSmite && !animateLance)
                 || caster == null || !caster.enabled || !target.enabled) return;
             layeredTime += Time.deltaTime;
             if (animateDash) { MoveDashActor(); return; }
             if (animatePound) { MovePoundActors(); return; }
             if (animateSmite) { MoveSmiteActors(); return; }
+            if (animateLance) { MoveLanceActors(); return; }
             MoveActors();
         }
 
@@ -470,7 +505,8 @@ namespace PixelFx.Samples
             animateFireballActors = false;
             animateDash = false;
             animatePound = false;
-            if (animateSmite && target != null) target.color = targetColor;
+            if ((animateSmite || animateLance) && target != null) target.color = targetColor;
+            animateLance = false;
             animateSmite = false;
             if (caster != null) caster.enabled = target.enabled = false;
             foreach (var actor in chainTargets)

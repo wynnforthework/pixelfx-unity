@@ -14,6 +14,7 @@ namespace PixelFx.Editor
         {
             var target = Vector3.right * distance;
             if (id == PixelFxLibrary.ArrowShot) target += ArrowShotTimeline.LaunchOffset * (settings?.scale ?? 1);
+            if (id == PixelFxLibrary.IceLanceThrow) target += IceLanceThrowTimeline.LaunchOffset * (settings?.scale ?? 1);
             var context = new PixelFxContext { LandingPoint = target, Quality = quality };
             if (splash)
                 context.Hits = new[] { new PixelFxHit(target), new PixelFxHit(target + new Vector3(2.15f, 0.75f), 0.5f) };
@@ -26,6 +27,9 @@ namespace PixelFx.Editor
         {
             if (timeline.Id == PixelFxLibrary.FireballThrow)
                 thumbnailTime = timeline.CastTime + timeline.FlightTime + 0.16f;
+            else if (timeline.Id == PixelFxLibrary.IceLanceThrow)
+                thumbnailTime = timeline.FlightTime >= 0.1f
+                    ? timeline.CastTime + timeline.FlightTime * 0.6f : timeline.CastTime + timeline.FlightTime + 0.23f;
             else if (timeline.Id == PixelFxLibrary.ArrowShot)
                 thumbnailTime = timeline.CastTime + timeline.FlightTime * 0.5f;
             else if (timeline.Id == PixelFxLibrary.ChargeUp)

@@ -164,6 +164,8 @@ namespace PixelFx
                     if (!split && i < rear.Length && rear[i].Renderer != null) rear[i].Renderer.enabled = false;
                     if (!visible) continue;
 
+                    if (timeline.Id == PixelFxLibrary.IceLanceThrow)
+                        renderer.flipX = stage == PixelFxStage.Cast && timeline.HitSide < 0;
                     var rotation = Quaternion.Euler(0, 0, angle);
                     if (placement is PixelFxPlacement saved)
                     {

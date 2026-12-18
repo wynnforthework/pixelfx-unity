@@ -154,7 +154,14 @@ namespace PixelFx
                 anchor = binding.PositionOr(context.LandingPoint ?? (castBinding.PositionOr(context.Position, PixelFxLayer.Lower)
                     + targetOffset), PixelFxLayer.Lower);
             }
-            if (id == PixelFxLibrary.ArrowShot)
+            if (id == PixelFxLibrary.IceLanceThrow)
+            {
+                Settings.lanceLength = Limit(Settings.lanceLength, IceLanceEffect.MinLength, IceLanceEffect.MaxLength, IceLanceEffect.DefaultLength);
+                Settings.flakeCount = Mathf.Clamp(Settings.flakeCount, 1, SnowflakeBurstEffect.MaxCount);
+                if (castBinding.SortingRenderer == null && castBinding.Anchor == null) castBinding = binding;
+                Projectile = new IceLanceThrowTimeline(context, Settings, direction, angle, castBinding);
+            }
+            else if (id == PixelFxLibrary.ArrowShot)
             {
                 if (castBinding.SortingRenderer == null && castBinding.Anchor == null) castBinding = binding;
                 Projectile = new ArrowShotTimeline(context, Settings, direction, angle, castBinding);
@@ -200,7 +207,7 @@ namespace PixelFx
                 case PixelFxStage.Single when Id == PixelFxLibrary.DashStrike:
                     return DashStrikeEffect.Foreground(binding, dashTarget);
                 case PixelFxStage.Single: return binding;
-                case PixelFxStage.Flight when Id == PixelFxLibrary.ArrowShot:
+                case PixelFxStage.Flight when Id == PixelFxLibrary.ArrowShot || Id == PixelFxLibrary.IceLanceThrow:
                 case PixelFxStage.Cast: return castBinding;
                 case PixelFxStage.Impact: return Hits[index].Binding;
                 default: return default;

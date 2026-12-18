@@ -24,16 +24,18 @@ namespace PixelFx
             double Angle, double Spin, double Size)[] shards;
         private readonly (double Born, double Life, double Y, double X, double Speed, double Size)[] streaks;
 
-        private IceLanceEffect(PixelFxTimeline timeline)
+        // Filled shapes sample fractional pixel centers. Dots and line ends snap to whole cells.
+        private double tip;
+        private int cell;
+
+        internal IceLanceEffect(PixelFxSettings settings, bool full, PixelPainter painter, int seed)
         {
-            var settings = timeline.Settings;
-            painter = new PixelPainter(Width, Height, OriginX, OriginY) { LightStrength = settings.glow };
+            this.painter = painter;
             colors = Array.ConvertAll(settings.palette, c => Hex(PixelFxLibrary.Pack(c)));
             length = settings.lanceLength;
-            if (timeline.Quality != PixelFxQuality.Full) return;
+            if (!full) return;
 
             // cycle() uses separate random streams for timing and motion. Every lifetime fits one period.
-            int seed = settings.seed;
             puffs = new (double, double, double, double, double, double)[14];
             for (int i = 0; i < puffs.Length; i++)
             {
@@ -43,7 +45,7 @@ namespace PixelFx
                     r.Range(-length + 2, -8), r.Range(-2.5, 2.5), -r.Range(150, 230),
                     (r.Range(0, 1) < 0.5 ? -1 : 1) * r.Range(8, 30));
             }
-            seed = unchecked(settings.seed + 1);
+            seed = unchecked(seed + 1);
             shards = new (double, double, double, double, double, double, double, double, double)[9];
             for (int i = 0; i < shards.Length; i++)
             {
@@ -53,7 +55,7 @@ namespace PixelFx
                     r.Range(-length, -6), r.Range(-3, 3), -r.Range(170, 260), r.Range(-35, 35),
                     r.Range(0, Tau), r.Range(10, 18) * (r.Range(0, 1) < 0.5 ? -1 : 1), r.Range(1.2, 2.2));
             }
-            seed = unchecked(settings.seed + 2);
+            seed = unchecked(seed + 1);
             streaks = new (double, double, double, double, double, double)[12];
             for (int i = 0; i < streaks.Length; i++)
             {
@@ -66,7 +68,9 @@ namespace PixelFx
 
         internal static PixelFxFrameRenderer CreateRenderer(PixelFxTimeline timeline)
         {
-            var effect = new IceLanceEffect(timeline);
+            var painter = new PixelPainter(Width, Height, OriginX, OriginY) { LightStrength = timeline.Settings.glow };
+            var effect = new IceLanceEffect(timeline.Settings, timeline.Quality == PixelFxQuality.Full,
+                painter, timeline.Settings.seed);
             return (pixels, _, time, _) => effect.Render(pixels, time);
         }
 
@@ -82,9 +86,18 @@ namespace PixelFx
         private void Render(byte[] pixels, double sample)
         {
             int frame = (int)Round(sample * FramesPerSecond) % FrameTimes.Length;
-            double time = FrameTimes[frame];
-            double phase = time / Period;
             painter.Clear();
+            Draw(FrameTimes[frame], 0);
+            painter.FadeLightEdges();
+            painter.Composite(pixels, true, false);
+        }
+
+        internal void Draw(double age, double tipX)
+        {
+            tip = tipX;
+            cell = (int)Floor(tipX + 0.5);
+            double time = age % Period;
+            double phase = time / Period;
             DrawWake(phase);
             if (puffs != null) DrawParticles(time);
             DrawRings(phase);
@@ -92,16 +105,14 @@ namespace PixelFx
             DrawFin(1, 9, 4);
             DrawFin(-0.2, 6, 3);
             DrawSpear(phase);
-            painter.FadeLightEdges();
-            painter.Composite(pixels, true, false);
         }
 
         private void DrawWake(double phase)
         {
             // Evaluate the oscillating ribbon once per column, at upstream pixel centers.
-            for (int x = (int)Floor(-length - 100); x <= Ceiling(-length + 4); x++)
+            for (int x = (int)Floor(tip - length - 100); x <= Ceiling(tip - length + 4); x++)
             {
-                double u = (-length + 4 - (x + 0.5)) / 104;
+                double u = (-length + 4 - (x + 0.5 - tip)) / 104;
                 if (u >= 1) continue;
                 double width = 4.5 * Pow(1 - u, 0.7) + 0.5 + 1.5 * Sin(u * 9 - phase * Tau * 2) * u;
                 double fade = Pow(1 - u, 1.4);
@@ -115,7 +126,7 @@ namespace PixelFx
                     if (alpha > 0.3) painter.Light(x, y, colors[5], 0.12 * alpha);
                 }
             }
-            painter.GlowLine(-length - 60, 0, 0, 0, 14, colors[4], 0.22);
+            painter.GlowLine(tip - length - 60, 0, tip, 0, 14, colors[4], 0.22);
         }
 
         private void DrawParticles(double time)
@@ -128,7 +139,7 @@ namespace PixelFx
                 double x = p.X + p.Vx * drag, y = p.Y + p.Vy * drag;
                 double k = age / p.Life, radius = 1.2 + 5.5 * k;
                 DrawPuff(x, y, radius, colors[k < 0.3 ? 6 : 5], 0.5 * Pow(1 - k, 1.3));
-                painter.Glow(x, y, radius * 1.6, colors[4], 0.1 * (1 - k));
+                painter.Glow(tip + x, y, radius * 1.6, colors[4], 0.1 * (1 - k));
             }
             foreach (var s in shards)
             {
@@ -138,21 +149,21 @@ namespace PixelFx
                 const double terminal = 60 / 1.2;
                 double x = s.X + s.Vx * drag, y = s.Y + terminal * age + (s.Vy - terminal) * drag;
                 double angle = s.Angle + age * s.Spin, dx = Cos(angle) * s.Size, dy = Sin(angle) * s.Size;
-                painter.Line(x - dx, y - dy, x + dx, y + dy, colors[5]);
-                painter.Dot(x + dx, y + dy, White);
+                painter.Line(cell + x - dx, y - dy, cell + x + dx, y + dy, colors[5]);
+                painter.Dot(cell + x + dx, y + dy, White);
                 if (Cos(angle * 2) <= 0.9) continue;
-                painter.Dot(x + 1, y, colors[6]);
-                painter.Dot(x - 1, y, colors[6]);
-                painter.Dot(x, y + 1, colors[6]);
-                painter.Dot(x, y - 1, colors[6]);
-                painter.Glow(x, y, 6, colors[5], 0.45);
+                painter.Dot(cell + x + 1, y, colors[6]);
+                painter.Dot(cell + x - 1, y, colors[6]);
+                painter.Dot(cell + x, y + 1, colors[6]);
+                painter.Dot(cell + x, y - 1, colors[6]);
+                painter.Glow(tip + x, y, 6, colors[5], 0.45);
             }
             foreach (var s in streaks)
             {
                 double age = (time - s.Born + Period) % Period;
                 if (age >= s.Life) continue;
                 double x = s.X - age * s.Speed;
-                painter.Line(x, s.Y, x + s.Size, s.Y, (colors, fade: 1 - age / s.Life),
+                painter.Line(cell + x, s.Y, cell + x + s.Size, s.Y, (colors, fade: 1 - age / s.Life),
                     static (u, line) => (line.colors[u > 0.7 ? 6 : 4], u * line.fade * 1.4));
             }
         }
@@ -163,9 +174,9 @@ namespace PixelFx
         {
             if (alpha <= 0.004) return;
             for (int row = (int)Floor(y - radius); row <= Ceiling(y + radius); row++)
-            for (int col = (int)Floor(x - radius); col <= Ceiling(x + radius); col++)
+            for (int col = (int)Floor(tip + x - radius); col <= Ceiling(tip + x + radius); col++)
             {
-                double dx = col + 0.5 - x, dy = row + 0.5 - y;
+                double dx = col + 0.5 - tip - x, dy = row + 0.5 - y;
                 double distance = Sqrt(dx * dx + dy * dy) / radius;
                 if (distance < 1) painter.BlendPixel(col, row, ink, alpha * (1 - distance * distance));
             }
@@ -183,9 +194,9 @@ namespace PixelFx
                     double angle = j / 40.0 * Tau, side = Cos(angle);
                     double x = center + side * rx, y = Sin(angle) * ry;
                     if (Abs(y) < 4.6 && x > -length - 2) continue;
-                    painter.Dot(x, y, side > 0 ? (k < 0.35 ? White : colors[6]) : colors[k < 0.4 ? 5 : 4]);
+                    painter.Dot(cell + x, y, side > 0 ? (k < 0.35 ? White : colors[6]) : colors[k < 0.4 ? 5 : 4]);
                 }
-                painter.GlowRing(center, 0, ry * 0.75, 3, colors[5], 0.14 * (1 - k));
+                painter.GlowRing(tip + center, 0, ry * 0.75, 3, colors[5], 0.14 * (1 - k));
             }
         }
 
@@ -195,9 +206,9 @@ namespace PixelFx
             double dx = tx - bx, dy = ty - by, size = Sqrt(dx * dx + dy * dy);
             double ux = dx / size, uy = dy / size, pad = width / 2 + 2;
             for (int y = (int)Floor(Min(by, ty) - pad); y <= Ceiling(Max(by, ty)); y++)
-            for (int x = (int)Floor(tx - pad); x <= Ceiling(bx + pad); x++)
+            for (int x = (int)Floor(tip + tx - pad); x <= Ceiling(tip + bx + pad); x++)
             {
-                double rx = x + 0.5 - bx, ry = y + 0.5 - by;
+                double rx = x + 0.5 - tip - bx, ry = y + 0.5 - by;
                 double u = (rx * ux + ry * uy) / size, s = ry * ux - rx * uy;
                 if (u < 0) continue;
                 double half = width / 2 * (1 - Min(u, 1)) + 0.35;
@@ -212,7 +223,7 @@ namespace PixelFx
                 else if (Abs(s - ridge) < 0.55) ink = colors[6];
                 else if (s < ridge) ink = colors[s + half < 1 ? 6 : (s + half) / Max(1, ridge + half) > 0.55 ? 5 : 4];
                 else ink = colors[half - s < 1.1 ? 1 : (s - ridge) / Max(1, half - ridge) > 0.5 ? 2 : 3];
-                if (s < ridge && ink != colors[6] && unchecked((x * 73856093) ^ (y * 19349663)) % 997 < 30)
+                if (s < ridge && ink != colors[6] && unchecked(((int)Floor(x + 0.5 - tip) * 73856093) ^ (y * 19349663)) % 997 < 30)
                     ink = colors[7];
                 painter.Dot(x, y, ink);
             }
@@ -222,8 +233,9 @@ namespace PixelFx
         {
             double pulse = -length + phase * 2 % 1 * (length + 6);
             double glint = -((phase * 2 + 0.5) % 1) * length * 1.2;
-            painter.Shade(-length - 1, -5.5, 1, 5.5, (length, colors, pulse, glint), static (x, y, s) =>
+            painter.Shade(tip - length - 1, -5.5, tip + 1, 5.5, (length, colors, pulse, glint, tip), static (x, y, s) =>
             {
+                x -= s.tip;
                 if (x > 0 || x < -s.length) return default;
                 double half = x > -16 ? 3.5 * (-x / 16) + 0.3
                     : x < -s.length + 3 ? 3.5 * (0.7 + 0.3 * ((x + s.length) / 3)) : 3.5;
@@ -233,10 +245,10 @@ namespace PixelFx
                     || (v < -0.3 && Abs(x - s.glint) < 1) || v < -0.72) return (White, 1);
                 return (s.colors[v < -0.36 ? 6 : v < -0.18 ? 7 : v < 0.38 ? 4 : v < 0.78 ? 2 : 1], 1);
             });
-            painter.GlowLine(-length, 0, 0, 0, 10, colors[4], 0.1);
-            painter.Glow(pulse, 0, 8, colors[6], 0.3);
-            painter.Glow(0, 0, 8, White, 0.4);
-            painter.Glow(-length * 0.4, 0, 30, colors[3], 0.16);
+            painter.GlowLine(tip - length, 0, tip, 0, 10, colors[4], 0.1);
+            painter.Glow(tip + pulse, 0, 8, colors[6], 0.3);
+            painter.Glow(tip, 0, 8, White, 0.4);
+            painter.Glow(tip - length * 0.4, 0, 30, colors[3], 0.16);
         }
     }
 }

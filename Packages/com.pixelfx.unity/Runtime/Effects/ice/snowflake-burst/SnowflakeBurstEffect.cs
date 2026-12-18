@@ -29,20 +29,31 @@ namespace PixelFx
         private bool popped;
         private double flashLife, blueLife;
 
-        private SnowflakeBurstEffect(PixelFxTimeline timeline, uint[] palette)
-            : base(timeline.Settings.seed, default, 0, (palette[7], palette[6], palette[5], palette[4]))
+        internal SnowflakeBurstEffect(PixelFxSettings settings, bool full, PixelPainter painter, int seed)
+            : this(settings.flakeCount, full, painter, seed, Array.ConvertAll(settings.palette, c => Hex(PixelFxLibrary.Pack(c)))) { }
+
+        private SnowflakeBurstEffect(int count, bool full, PixelPainter painter, int seed, uint[] palette)
+            : base(seed, default, 0, (palette[7], palette[6], palette[5], palette[4]))
         {
-            painter = new PixelPainter(Width, Height, OriginX, OriginY) { LightStrength = timeline.Settings.glow };
+            this.painter = painter;
             colors = palette;
-            full = timeline.Quality == PixelFxQuality.Full;
-            flakes = new Flake[timeline.Settings.flakeCount];
+            this.full = full;
+            flakes = new Flake[count];
             ResetEmission();
         }
 
         internal static PixelFxFrameRenderer CreateRenderer(PixelFxTimeline timeline)
         {
-            var effect = new SnowflakeBurstEffect(timeline, Array.ConvertAll(timeline.Settings.palette, c => Hex(PixelFxLibrary.Pack(c))));
-            return (pixels, _, sample, _) => effect.Render(pixels, sample);
+            var painter = new PixelPainter(Width, Height, OriginX, OriginY) { LightStrength = timeline.Settings.glow };
+            var effect = new SnowflakeBurstEffect(timeline.Settings, timeline.Quality == PixelFxQuality.Full,
+                painter, timeline.Settings.seed);
+            return (pixels, _, sample, _) =>
+            {
+                painter.Clear();
+                effect.Draw(sample);
+                painter.FadeLightEdges();
+                painter.Composite(pixels, true, false);
+            };
         }
 
         protected override void ResetEmission()

@@ -48,7 +48,9 @@ namespace PixelFx.Editor
         [SerializeField] private PixelFxQuality quality;
         [SerializeField] private float targetDistance = 156.4f / 32;
         [SerializeField] private float arrowDistance = ArrowShotTimeline.Distance;
-        private float PreviewDistance => selectedId == PixelFxLibrary.ArrowShot ? arrowDistance : targetDistance;
+        [SerializeField] private float lanceDistance = IceLanceThrowTimeline.Distance;
+        private float PreviewDistance => selectedId == PixelFxLibrary.IceLanceThrow ? lanceDistance
+            : selectedId == PixelFxLibrary.ArrowShot ? arrowDistance : targetDistance;
         [SerializeField] private bool splash = true;
         [SerializeField] private GameObject previewActor;
         [SerializeField] private bool actorIsTarget;
@@ -413,7 +415,8 @@ namespace PixelFx.Editor
         {
             string key = variant == null ? effect.Id : AssetDatabase.GetAssetPath(variant);
             if (thumbnails.TryGetValue(key, out var cached)) return cached;
-            float distance = effect.Id == PixelFxLibrary.ArrowShot ? ArrowShotTimeline.Distance : 156.4f / 32;
+            float distance = effect.Id == PixelFxLibrary.IceLanceThrow ? IceLanceThrowTimeline.Distance
+                : effect.Id == PixelFxLibrary.ArrowShot ? ArrowShotTimeline.Distance : 156.4f / 32;
             using var source = new Preview(effect.Id, variant == null ? null : variant.Settings, distance, false, PixelFxQuality.Full);
             var texture = source.CaptureThumbnail(effect.ThumbnailTime);
             thumbnails[key] = texture;
@@ -463,7 +466,8 @@ namespace PixelFx.Editor
                     FramePreview();
                 }
                 if (previewActor != null && (selectedId == PixelFxLibrary.FireballThrow ||
-                    selectedId == PixelFxLibrary.ArrowShot || selectedId == PixelFxLibrary.DashStrike ||
+                    selectedId == PixelFxLibrary.ArrowShot || selectedId == PixelFxLibrary.IceLanceThrow ||
+                    selectedId == PixelFxLibrary.DashStrike ||
                     selectedId == PixelFxLibrary.GroundPound || PixelFxLibrary.Get(selectedId).TargetFootX != 0))
                 {
                     int role = EditorGUILayout.Popup(actorIsTarget ? 1 : 0, ActorRoles, EditorStyles.toolbarPopup, GUILayout.Width(62));
@@ -607,7 +611,8 @@ namespace PixelFx.Editor
             DrawPalette("Palette", draft.palette);
             if (defaults.sparkPalette != null) DrawPalette("Spark Palette", draft.sparkPalette);
             if (defaults.impactPalette != null) DrawPalette("Impact Palette", draft.impactPalette);
-            if (defaults.glowPalette != null) DrawPalette("Glow Palette", draft.glowPalette);
+            if (defaults.glowPalette != null)
+                DrawPalette(selectedId == PixelFxLibrary.IceLanceThrow ? "Charge Palette" : "Glow Palette", draft.glowPalette);
             if (defaults.cloudPalette != null) DrawPalette("Cloud Palette", draft.cloudPalette);
             if (defaults.rainPalette != null) DrawPalette("Rain Palette", draft.rainPalette);
             if (defaults.copperPalette != null) DrawPalette("Copper Palette", draft.copperPalette);
@@ -685,6 +690,14 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.ChargeUp:
                     draft.castDuration = EditorGUILayout.Slider("Charge Duration", draft.castDuration,
                         ChargeUpEffect.MinCharge, ChargeUpEffect.MaxCharge);
+                    break;
+                case PixelFxLibrary.IceLanceThrow:
+                    draft.castDuration = EditorGUILayout.Slider("Cast Duration", draft.castDuration, 0, 4);
+                    draft.flightSpeed = EditorGUILayout.Slider("Flight Speed", draft.flightSpeed, 0.25f, 40);
+                    draft.lanceLength = EditorGUILayout.Slider("Lance Length (px)", draft.lanceLength, IceLanceEffect.MinLength, IceLanceEffect.MaxLength);
+                    draft.flakeCount = EditorGUILayout.IntSlider("Snowflakes", draft.flakeCount, 1, SnowflakeBurstEffect.MaxCount);
+                    lanceDistance = EditorGUILayout.Slider("Target Distance", lanceDistance, 0, 12);
+                    splash = EditorGUILayout.Toggle("Secondary Target", splash);
                     break;
                 case PixelFxLibrary.ArrowShot:
                     draft.castDuration = EditorGUILayout.Slider("Draw Duration", draft.castDuration, 0, 4);

@@ -68,6 +68,18 @@ namespace PixelFx
                 Id == PixelFxLibrary.SpinSlash || Id == PixelFxLibrary.SwordSlash ||
                 Id == PixelFxLibrary.Thrust || Id == PixelFxLibrary.Uppercut || Id == PixelFxLibrary.WhipCrack)
                 result.sparkPalette = DoubleSlashEffect.DefaultSparkPalette();
+            if (Id == PixelFxLibrary.IceLanceThrow)
+            {
+                result.castDuration = IceLanceThrowTimeline.ThrowTime;
+                result.flightSpeed = IceLanceThrowTimeline.Speed;
+                result.glowPalette = new Color[]
+                {
+                    new Color32(0x0c, 0x14, 0x30, 255), new Color32(0x16, 0x2c, 0x5c, 255),
+                    new Color32(0x1f, 0x4f, 0x94, 255), new Color32(0x2f, 0x7f, 0xcc, 255),
+                    new Color32(0x58, 0xb4, 0xec, 255), new Color32(0x9b, 0xdc, 0xff, 255),
+                    new Color32(0xd8, 0xf4, 0xff, 255), Color.white,
+                };
+            }
             if (Id == PixelFxLibrary.ArrowShot)
             {
                 result.castDuration = ArrowShotTimeline.DrawTime;
@@ -121,6 +133,7 @@ namespace PixelFx
         public const string EarthStomp = "moves/earth-stomp";
         public const string GroundPound = "moves/ground-pound";
         public const string HolySmite = "moves/holy-smite";
+        public const string IceLanceThrow = "moves/ice-lance-throw";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -651,6 +664,10 @@ namespace PixelFx
                 CreateLayerRenderer = HolySmiteEffect.CreateLayerRenderer,
                 TargetFootX = HolySmiteEffect.TargetX,
             },
+            new PixelFxDefinition(IceLanceThrow, "Ice Lance Throw", "Moves", 1, 30f / 30, SnowflakeBurstEffect.Duration,
+                (IceLanceThrowEffect.Width, IceLanceThrowEffect.Height, IceLanceThrowEffect.OriginX, IceLanceThrowEffect.OriginY),
+                IceLanceThrowEffect.CreateRenderer,
+                0x151a3d, 0x212f6b, 0x2c58aa, 0x3a8bd8, 0x62c8f4, 0xa6ecff, 0xdcfbff, 0xffffff),
             new PixelFxDefinition(FireballThrow, "Fireball Throw", "Moves", 1, 1.57f, SmallExplosionEffect.Duration,
                 (FireballThrowEffect.Width, FireballThrowEffect.Height, FireballThrowEffect.OriginX, FireballThrowEffect.OriginY),
                 FireballThrowEffect.CreateRenderer,

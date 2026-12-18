@@ -6,10 +6,9 @@ namespace PixelFx
     // Patch PixelFX 5294518 ice/snowflake-burst.js and ice/_lib.js. See NOTICE.txt.
     internal sealed partial class SnowflakeBurstEffect
     {
-        private void Render(byte[] pixels, double sample)
+        internal void Draw(double sample)
         {
             Advance(sample);
-            painter.Clear();
             if (!popped)
             {
                 double k = time / Pop;
@@ -42,8 +41,6 @@ namespace PixelFx
             if (full) DrawParticles(painter);
             if (flashLife > 0) DrawLight(44, White, 0.8, flashLife / 0.1);
             if (blueLife > 0) DrawLight(72, colors[4], 0.5, blueLife / 0.6);
-            painter.FadeLightEdges();
-            painter.Composite(pixels, true, false);
         }
 
         private void DrawLight(double radius, uint ink, double strength, double k) =>

@@ -21,6 +21,7 @@ namespace PixelFx.Editor
             ValidateVariants();
             ValidateStages();
             ValidateArrowShot();
+            ValidateIceLanceThrow();
             ValidateDashStrike();
             ValidateEarthStomp();
             ValidateGroundPound();
@@ -193,6 +194,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(attacker);
                 Object.DestroyImmediate(target);
             }
+        }
+
+        private static void ValidateIceLanceThrow()
+        {
+            var context = new PixelFxContext { Quality = PixelFxQuality.Full };
+            var move = new PixelFxTimeline(PixelFxLibrary.IceLanceThrow, null, context);
+            Check(Mathf.Abs(move.Duration - 4.34f) < 0.00001f, "Ice Lance Throw reference duration");
+            Check(!move.Sample(1f / 30, 0, out _, out _, out _, out _, out _), "Ice Lance Throw waits for charge");
+            foreach (int frame in new[] { 2, 24, 25, 34, 35 })
+            {
+                var expected = frame < 25 ? PixelFxStage.Cast : frame < 35 ? PixelFxStage.Flight : PixelFxStage.Impact;
+                Check(move.Sample(frame / 30f, 0, out var stage, out _, out var origin, out _, out _)
+                    && stage == expected && origin == Vector3.zero, "Ice Lance Throw reference frame " + frame);
+            }
+            context.LaunchPoint = context.LandingPoint = Target;
+            var zero = new PixelFxTimeline(PixelFxLibrary.IceLanceThrow, null, context);
+            Check(zero.FlightTime == 0 && zero.Sample(25f / 30, 0, out var hit, out _, out var point, out _, out _)
+                && hit == PixelFxStage.Impact && point + IceLanceThrowTimeline.EndOffset == Target,
+                "Ice Lance Throw skips flight at zero distance");
         }
 
         private static void ValidateArrowShot()

@@ -118,14 +118,16 @@ namespace PixelFx.Editor
         {
             ClearPlayback();
             bool arrow = id == PixelFxLibrary.ArrowShot;
+            bool lance = id == PixelFxLibrary.IceLanceThrow;
             var landing = Vector3.right * distance;
             if (arrow) landing += ArrowShotTimeline.LaunchOffset * (settings?.scale ?? 1);
+            if (lance) landing += IceLanceThrowTimeline.LaunchOffset * (settings?.scale ?? 1);
             int targetFootX = PixelFxLibrary.Get(id).TargetFootX;
             if (targetFootX != 0) landing = Vector3.right * (targetFootX / 32f * (settings?.scale ?? 1));
             var secondary = landing + new Vector3(2.15f, 0.75f);
             var context = new PixelFxContext { LandingPoint = landing, Quality = quality };
             if (splash) context.Hits = new[] { new PixelFxHit(landing), new PixelFxHit(secondary, 0.5f) };
-            bool staged = arrow || id == PixelFxLibrary.FireballThrow;
+            bool staged = arrow || lance || id == PixelFxLibrary.FireballThrow;
             bool hitFlash = id == PixelFxLibrary.HitFlash;
             if (actor != null)
             {
@@ -162,7 +164,7 @@ namespace PixelFx.Editor
                             : new[] { new PixelFxHit(landing, 1, upper) };
                     }
                     else
-                        context.CastBinding = arrow ? upper : middle;
+                        context.CastBinding = arrow || lance ? upper : middle;
                 }
             }
             bool separateBody = hitFlash && actorRenderer is SpriteRenderer;
@@ -191,7 +193,8 @@ namespace PixelFx.Editor
             if (staged)
                 foreach (var hit in timeline.Hits)
                 {
-                    var offset = arrow ? hit.Position - ArrowShotTimeline.EndOffset * timeline.Settings.scale : hit.Position;
+                    var end = lance ? IceLanceThrowTimeline.EndOffset : arrow ? ArrowShotTimeline.EndOffset : Vector3.zero;
+                    var offset = hit.Position - end * timeline.Settings.scale;
                     effectBounds.Encapsulate(new Bounds(canvas.center + offset, canvas.size));
                 }
             FramePlacement();
