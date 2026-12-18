@@ -47,6 +47,8 @@ namespace PixelFx.Editor
         [SerializeField] private bool loop = true;
         [SerializeField] private PixelFxQuality quality;
         [SerializeField] private float targetDistance = 156.4f / 32;
+        [SerializeField] private float arrowDistance = ArrowShotTimeline.Distance;
+        private float PreviewDistance => selectedId == PixelFxLibrary.ArrowShot ? arrowDistance : targetDistance;
         [SerializeField] private bool splash = true;
         [SerializeField] private GameObject previewActor;
         [SerializeField] private bool actorIsTarget;
@@ -255,7 +257,7 @@ namespace PixelFx.Editor
                 loadedActor = source;
             }
             preview.SetPlacement(previewEffectPosition, previewEffectRotation, previewEffectScaleAxes);
-            preview.SetEffect(selectedId, draft, targetDistance, splash, quality, actorIsTarget);
+            preview.SetEffect(selectedId, draft, PreviewDistance, splash, quality, actorIsTarget);
             time = Mathf.Clamp(time, 0, preview.Duration);
             Repaint();
         }
@@ -411,7 +413,8 @@ namespace PixelFx.Editor
         {
             string key = variant == null ? effect.Id : AssetDatabase.GetAssetPath(variant);
             if (thumbnails.TryGetValue(key, out var cached)) return cached;
-            using var source = new Preview(effect.Id, variant == null ? null : variant.Settings, 156.4f / 32, false, PixelFxQuality.Full);
+            float distance = effect.Id == PixelFxLibrary.ArrowShot ? ArrowShotTimeline.Distance : 156.4f / 32;
+            using var source = new Preview(effect.Id, variant == null ? null : variant.Settings, distance, false, PixelFxQuality.Full);
             var texture = source.CaptureThumbnail(effect.ThumbnailTime);
             thumbnails[key] = texture;
             return texture;
@@ -459,7 +462,7 @@ namespace PixelFx.Editor
                     Rebuild();
                     FramePreview();
                 }
-                if (previewActor != null && selectedId == PixelFxLibrary.FireballThrow)
+                if (previewActor != null && (selectedId == PixelFxLibrary.FireballThrow || selectedId == PixelFxLibrary.ArrowShot))
                 {
                     int role = EditorGUILayout.Popup(actorIsTarget ? 1 : 0, ActorRoles, EditorStyles.toolbarPopup, GUILayout.Width(62));
                     if ((role == 1) != actorIsTarget)
@@ -531,7 +534,7 @@ namespace PixelFx.Editor
                 {
                     quality = quality.ToString(),
                     timeSeconds = time,
-                    targetDistance = targetDistance,
+                    targetDistance = PreviewDistance,
                     secondaryTarget = splash,
                     effectPosition = previewEffectPosition,
                     effectRotation = previewEffectRotation,
@@ -670,6 +673,12 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.ChargeUp:
                     draft.castDuration = EditorGUILayout.Slider("Charge Duration", draft.castDuration,
                         ChargeUpEffect.MinCharge, ChargeUpEffect.MaxCharge);
+                    break;
+                case PixelFxLibrary.ArrowShot:
+                    draft.castDuration = EditorGUILayout.Slider("Draw Duration", draft.castDuration, 0, 4);
+                    draft.flightSpeed = EditorGUILayout.Slider("Flight Speed", draft.flightSpeed, 0.25f, 40);
+                    arrowDistance = EditorGUILayout.Slider("Target Distance", arrowDistance, 0, 12);
+                    splash = EditorGUILayout.Toggle("Secondary Target", splash);
                     break;
                 case PixelFxLibrary.FireballThrow:
                     draft.castDuration = EditorGUILayout.Slider("Cast Duration", draft.castDuration, 0, 4);

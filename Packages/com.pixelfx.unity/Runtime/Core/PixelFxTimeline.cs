@@ -6,6 +6,29 @@ namespace PixelFx
     internal enum PixelFxStage { Single, Cast, Flight, Impact }
     internal enum HitFlashPart { Combined, Body, Accents }
 
+    internal abstract class ProjectileTimeline
+    {
+        internal PixelFxHit[] Hits { get; private protected set; }
+        internal float CastTime { get; private protected set; }
+        internal float FlightTime { get; private protected set; }
+        internal Vector3 CastOrigin { get; private protected set; }
+
+        protected static PixelFxHit[] SnapshotHits(PixelFxContext context, Vector3 landing)
+        {
+            if (context.Hits == null) return new[] { new PixelFxHit(landing) };
+            var hits = new PixelFxHit[context.Hits.Count];
+            for (int i = 0; i < hits.Length; i++)
+            {
+                var hit = context.Hits[i];
+                hits[i] = new PixelFxHit(hit.Binding.PositionOr(hit.Position), hit.Strength, hit.Binding);
+            }
+            return hits;
+        }
+
+        internal abstract bool Sample(int index, out PixelFxStage stage, ref float localTime,
+            ref Vector3 position, out float rotation, out float strength);
+    }
+
     internal sealed class PixelFxTimeline
     {
         internal readonly PixelFxSettings Settings;
@@ -20,14 +43,14 @@ namespace PixelFx
         private readonly Vector3 anchor;
         private readonly PixelFxActorBinding binding, castBinding;
         private readonly float angle;
-        private readonly FireballThrowTimeline fireball;
+        internal readonly ProjectileTimeline Projectile;
 
         internal string Id => Definition.Id;
         internal bool KeepUpright => Definition.KeepUpright || Id == PixelFxLibrary.HitFlash;
-        internal PixelFxHit[] Hits => fireball?.Hits ?? Array.Empty<PixelFxHit>();
-        internal float CastTime => fireball?.CastTime ?? 0;
-        internal float FlightTime => fireball?.FlightTime ?? 0;
-        internal Vector3 PlacementOrigin => fireball?.CastOrigin ?? anchor;
+        internal PixelFxHit[] Hits => Projectile?.Hits ?? Array.Empty<PixelFxHit>();
+        internal float CastTime => Projectile?.CastTime ?? 0;
+        internal float FlightTime => Projectile?.FlightTime ?? 0;
+        internal Vector3 PlacementOrigin => Projectile?.CastOrigin ?? anchor;
 
         internal PixelFxTimeline(string id, PixelFxSettings settings, PixelFxContext context, bool previewActor = false,
             HitFlashPart hitFlashPart = HitFlashPart.Combined)
@@ -53,7 +76,7 @@ namespace PixelFx
             Settings.glow = Limit(Settings.glow, 0, 2, 1);
             Settings.bladeWidth = Limit(Settings.bladeWidth, 0.4f, 1.7f, 1);
             Settings.sparks = Limit(Settings.sparks, 0, 2, 1);
-            Settings.flightSpeed = Limit(Settings.flightSpeed, 0.25f, 40, 10.625f);
+            Settings.flightSpeed = Limit(Settings.flightSpeed, 0.25f, 40, defaults.flightSpeed);
             Settings.blastSize = Limit(Settings.blastSize, 0.3f, 2, 1);
             Settings.spin = Limit(Settings.spin, 0, 16, 3.5f);
             Settings.trailRate = Mathf.Clamp(Settings.trailRate, 0, 180);
@@ -107,9 +130,15 @@ namespace PixelFx
             Vector2 direction = context.Direction.sqrMagnitude > 0 ? context.Direction.normalized : Vector2.right;
             HitSide = direction.x < 0 ? -1 : 1;
             angle = KeepUpright ? 0 : Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-            if (id == PixelFxLibrary.FireballThrow)
+            if (id == PixelFxLibrary.ArrowShot)
             {
-                fireball = new FireballThrowTimeline(context, Settings, direction, angle);
+                if (castBinding.SortingRenderer == null && castBinding.Anchor == null) castBinding = binding;
+                Projectile = new ArrowShotTimeline(context, Settings, direction, angle, castBinding);
+            }
+            else if (id == PixelFxLibrary.FireballThrow)
+                Projectile = new FireballThrowTimeline(context, Settings, direction, angle);
+            if (Projectile != null)
+            {
                 Duration = (CastTime + FlightTime + definition.Duration) / Settings.playbackSpeed;
             }
             else if (id == PixelFxLibrary.ChargeUp)
@@ -125,7 +154,7 @@ namespace PixelFx
         }
 
         internal int SurfaceCount => Quality == PixelFxQuality.Off ? 0 :
-            fireball == null ? 1 : Mathf.Max(1, fireball.Hits.Length);
+            Projectile == null ? 1 : Mathf.Max(1, Projectile.Hits.Length);
 
         internal bool Sample(float seconds, int index, out PixelFxStage stage, out float localTime,
             out Vector3 position, out float angle, out float strength)
@@ -136,7 +165,7 @@ namespace PixelFx
             strength = 1;
             stage = PixelFxStage.Single;
             if (index >= SurfaceCount || seconds < 0 || seconds >= Duration) return false;
-            return fireball == null || fireball.Sample(index, out stage, ref localTime, ref position, out angle, out strength);
+            return Projectile == null || Projectile.Sample(index, out stage, ref localTime, ref position, out angle, out strength);
         }
 
         internal PixelFxActorBinding BindingFor(PixelFxStage stage, int index)
@@ -144,6 +173,7 @@ namespace PixelFx
             switch (stage)
             {
                 case PixelFxStage.Single: return binding;
+                case PixelFxStage.Flight when Id == PixelFxLibrary.ArrowShot:
                 case PixelFxStage.Cast: return castBinding;
                 case PixelFxStage.Impact: return Hits[index].Binding;
                 default: return default;

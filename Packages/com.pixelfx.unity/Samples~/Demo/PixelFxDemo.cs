@@ -15,6 +15,7 @@ namespace PixelFx.Samples
         private Sprite actorSprite;
         private Texture2D actorTexture;
         private float layeredTime;
+        private bool animateFireballActors;
 
         private void Start()
         {
@@ -47,6 +48,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Ricochet")) PlayGroundEffect(PixelFxLibrary.Ricochet, groundY: -1f);
             if (GUILayout.Button("Critical Hit")) Play(PixelFxLibrary.CriticalHit);
             if (GUILayout.Button("Impact Frame")) Play(PixelFxLibrary.ImpactFrame);
+            if (GUILayout.Button("Arrow Shot")) PlayArrowShot();
             if (GUILayout.Button("Fireball Throw")) Play(PixelFxLibrary.FireballThrow);
             if (GUILayout.Button("Shuriken")) Play(PixelFxLibrary.Shuriken);
             if (GUILayout.Button("Firework Burst")) PlayActorBuff(PixelFxLibrary.FireworkBurst, follow: false);
@@ -141,11 +143,30 @@ namespace PixelFx.Samples
             current = player.Play(effect, context: Context());
         }
 
+        private void PlayArrowShot()
+        {
+            current?.Stop();
+            EnsureActors();
+            caster.enabled = target.enabled = true;
+            caster.transform.position = transform.position + Vector3.up;
+            target.transform.position = caster.transform.position + Vector3.right * (180f / 32);
+            var hit = target.transform.position;
+            current = player.Play(PixelFxLibrary.ArrowShot, context: new PixelFxContext
+            {
+                CastBinding = new PixelFxActorBinding(caster, PixelFxLayer.Upper, follow: false),
+                LaunchPoint = caster.transform.position + Vector3.right * (30f / 32),
+                LandingPoint = hit,
+                Hits = new[] { new PixelFxHit(hit, 1, new PixelFxActorBinding(target, PixelFxLayer.Upper, target.transform, false)) },
+            });
+            current.Completed += _ => HideActors();
+        }
+
         private void PlayLayeredFireball()
         {
             current?.Stop();
             EnsureActors();
             caster.enabled = target.enabled = true;
+            animateFireballActors = true;
             layeredTime = 0;
             MoveActors();
             Vector3 hit = target.bounds.center;
@@ -291,7 +312,7 @@ namespace PixelFx.Samples
 
         private void Update()
         {
-            if (caster == null || !caster.enabled || !target.enabled) return;
+            if (!animateFireballActors || caster == null || !caster.enabled || !target.enabled) return;
             layeredTime += Time.deltaTime;
             MoveActors();
         }
@@ -333,6 +354,7 @@ namespace PixelFx.Samples
 
         private void HideActors()
         {
+            animateFireballActors = false;
             if (caster != null) caster.enabled = target.enabled = false;
             foreach (var actor in chainTargets)
                 if (actor != null) actor.enabled = false;

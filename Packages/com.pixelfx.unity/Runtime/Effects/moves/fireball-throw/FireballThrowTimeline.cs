@@ -2,40 +2,30 @@ using UnityEngine;
 
 namespace PixelFx
 {
-    internal sealed class FireballThrowTimeline
+    internal sealed class FireballThrowTimeline : ProjectileTimeline
     {
-        internal readonly PixelFxHit[] Hits;
-        internal readonly float CastTime, FlightTime;
-        private readonly Vector3 castOrigin, launch, landing;
+        private readonly Vector3 launch, landing;
         private readonly Vector3? explicitLaunch;
         private readonly PixelFxActorBinding castBinding;
         private readonly float angle;
         private Vector3 flightLaunch;
         private float flightAngle;
         private bool launched;
-        internal Vector3 CastOrigin => castOrigin;
 
         internal FireballThrowTimeline(PixelFxContext context, PixelFxSettings settings, Vector2 direction, float angle)
         {
             this.angle = angle;
             castBinding = context.CastBinding;
             explicitLaunch = context.LaunchPoint;
-            castOrigin = castBinding.PositionOr(explicitLaunch ?? context.Position);
-            launch = explicitLaunch ?? castOrigin;
+            CastOrigin = castBinding.PositionOr(explicitLaunch ?? context.Position);
+            launch = explicitLaunch ?? CastOrigin;
             landing = context.LandingPoint ?? (launch + (Vector3)(direction * (156.4f / 32)));
-            Hits = new PixelFxHit[context.Hits?.Count ?? 1];
-            if (context.Hits == null) Hits[0] = new PixelFxHit(landing);
-            else
-                for (int i = 0; i < Hits.Length; i++)
-                {
-                    var hit = context.Hits[i];
-                    Hits[i] = new PixelFxHit(hit.Binding.PositionOr(hit.Position), hit.Strength, hit.Binding);
-                }
+            Hits = SnapshotHits(context, landing);
             CastTime = PixelFxTimeline.Limit(settings.castDuration, 0, 4, 0.95f);
             FlightTime = Vector3.Distance(launch, landing) / settings.flightSpeed;
         }
 
-        internal bool Sample(int index, out PixelFxStage stage, ref float localTime,
+        internal override bool Sample(int index, out PixelFxStage stage, ref float localTime,
             ref Vector3 position, out float rotation, out float strength)
         {
             rotation = angle;
@@ -43,7 +33,7 @@ namespace PixelFx
             if (localTime < CastTime)
             {
                 stage = PixelFxStage.Cast;
-                position = castBinding.Follow ? castBinding.PositionOr(castOrigin) : castOrigin;
+                position = castBinding.Follow ? castBinding.PositionOr(CastOrigin) : CastOrigin;
                 if (castBinding.SortingRenderer != null && castBinding.Layer == PixelFxLayer.Middle) rotation = 0;
                 return index == 0;
             }

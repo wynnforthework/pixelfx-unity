@@ -8,8 +8,9 @@ namespace PixelFx
     {
         internal const int Width = 136, Height = 80, OriginX = 44, OriginY = 64;
         internal const float Duration = 0.5f;
-        private const double Aim = 0.1, Y = -20, Step = 1.0 / 120;
-        private readonly PixelPainter painter = new PixelPainter(Width, Height, OriginX, OriginY);
+        private const double Aim = 0.1, Step = 1.0 / 120;
+        private readonly double Y;
+        private readonly PixelPainter painter;
         private readonly (double Angle, double Length, double Width)[] rays;
         private readonly uint[] colors;
         private readonly Particle[] initial, particles;
@@ -24,8 +25,10 @@ namespace PixelFx
             internal bool Spark;
         }
 
-        private HitSparkEffect(PixelFxSettings settings, bool full)
+        internal HitSparkEffect(PixelFxSettings settings, bool full, PixelPainter canvas = null, int height = 20)
         {
+            painter = canvas ?? new PixelPainter(Width, Height, OriginX, OriginY);
+            Y = -height;
             painter.LightStrength = settings.glow;
             colors = System.Array.ConvertAll(settings.palette, color => Hex(PixelFxLibrary.Pack(color)));
             var rng = new PixelFxRandom(settings.seed);
@@ -98,7 +101,7 @@ namespace PixelFx
             }
         }
 
-        private void Render(byte[] pixels, double time)
+        internal void Render(byte[] pixels, double time)
         {
             Advance(time);
             painter.Clear();

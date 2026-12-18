@@ -20,6 +20,7 @@ namespace PixelFx.Editor
         {
             ValidateVariants();
             ValidateStages();
+            ValidateArrowShot();
             ValidatePlayback();
             ValidateVariantPlacement();
             ValidateActorLayers();
@@ -78,6 +79,25 @@ namespace PixelFx.Editor
                 }
             }
             finally { AssetDatabase.DeleteAsset(TestAsset); }
+        }
+
+        private static void ValidateArrowShot()
+        {
+            var context = new PixelFxContext { Quality = PixelFxQuality.Full };
+            var shot = new PixelFxTimeline(PixelFxLibrary.ArrowShot, null, context);
+            Check(Mathf.Abs(shot.Duration - 1.9f) < 0.00001f, "Arrow Shot reference duration");
+            Check(!shot.Sample(16f / 30, 0, out _, out _, out _, out _, out _), "Arrow Shot waits for release");
+            Check(shot.Sample(24f / 30, 0, out var stage, out _, out var origin, out _, out _)
+                && stage == PixelFxStage.Flight && origin == Vector3.zero, "Arrow Shot final flight frame");
+            Check(shot.Sample(25f / 30, 0, out stage, out _, out origin, out _, out _)
+                && stage == PixelFxStage.Impact && origin == Vector3.zero, "Arrow Shot first spark frame");
+            context.Direction = Vector2.left;
+            var left = new PixelFxTimeline(PixelFxLibrary.ArrowShot, null, context);
+            Check(left.Hits[0].Position == new Vector3(-180, 28) / 32, "Left-facing arrow stays above the feet");
+            context.LaunchPoint = context.LandingPoint = Target;
+            var zero = new PixelFxTimeline(PixelFxLibrary.ArrowShot, null, context);
+            Check(zero.FlightTime == 0 && zero.Sample(zero.CastTime, 0, out stage, out _, out _, out _, out _)
+                && stage == PixelFxStage.Impact, "Arrow Shot zero distance");
         }
 
         private static void ValidateStages()

@@ -117,15 +117,17 @@ namespace PixelFx.Editor
             bool actorIsTarget)
         {
             ClearPlayback();
+            bool arrow = id == PixelFxLibrary.ArrowShot;
             var landing = Vector3.right * distance;
+            if (arrow) landing += ArrowShotTimeline.LaunchOffset * (settings?.scale ?? 1);
             var secondary = landing + new Vector3(2.15f, 0.75f);
             var context = new PixelFxContext { LandingPoint = landing, Quality = quality };
             if (splash) context.Hits = new[] { new PixelFxHit(landing), new PixelFxHit(secondary, 0.5f) };
-            bool staged = id == PixelFxLibrary.FireballThrow;
+            bool staged = arrow || id == PixelFxLibrary.FireballThrow;
             bool hitFlash = id == PixelFxLibrary.HitFlash;
             if (actor != null)
             {
-                var destination = staged && actorIsTarget ? landing : Vector3.zero;
+                var destination = staged && actorIsTarget ? Vector3.right * landing.x : Vector3.zero;
                 var delta = destination - actor.transform.position;
                 actor.transform.position = destination;
                 actorBounds.center += delta;
@@ -144,7 +146,7 @@ namespace PixelFx.Editor
                             : new[] { new PixelFxHit(landing, 1, upper) };
                     }
                     else
-                        context.CastBinding = middle;
+                        context.CastBinding = arrow ? upper : middle;
                 }
             }
             bool separateBody = hitFlash && actorRenderer is SpriteRenderer;
@@ -172,7 +174,10 @@ namespace PixelFx.Editor
             effectBounds = canvas;
             if (staged)
                 foreach (var hit in timeline.Hits)
-                    effectBounds.Encapsulate(new Bounds(canvas.center + hit.Position, canvas.size));
+                {
+                    var offset = arrow ? hit.Position - ArrowShotTimeline.EndOffset * timeline.Settings.scale : hit.Position;
+                    effectBounds.Encapsulate(new Bounds(canvas.center + offset, canvas.size));
+                }
             FramePlacement();
         }
 

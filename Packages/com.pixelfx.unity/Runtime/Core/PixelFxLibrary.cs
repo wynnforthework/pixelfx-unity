@@ -51,6 +51,12 @@ namespace PixelFx
                 Id == PixelFxLibrary.SpinSlash || Id == PixelFxLibrary.SwordSlash ||
                 Id == PixelFxLibrary.Thrust || Id == PixelFxLibrary.Uppercut || Id == PixelFxLibrary.WhipCrack)
                 result.sparkPalette = DoubleSlashEffect.DefaultSparkPalette();
+            if (Id == PixelFxLibrary.ArrowShot)
+            {
+                result.castDuration = ArrowShotTimeline.DrawTime;
+                result.flightSpeed = ArrowShotTimeline.Speed;
+                result.sparkPalette = PixelFxLibrary.Get(PixelFxLibrary.HitSpark).Defaults().palette;
+            }
             if (Id == PixelFxLibrary.ChargeUp) result.castDuration = ChargeUpEffect.DefaultCharge;
             if (Id == PixelFxLibrary.BallLightning || Id == PixelFxLibrary.ChainLightning ||
                 Id == PixelFxLibrary.ChargeUp || Id == PixelFxLibrary.Electrified || Id == PixelFxLibrary.LightningStrike ||
@@ -93,6 +99,7 @@ namespace PixelFx
         public const string Thrust = "melee/thrust";
         public const string Uppercut = "melee/uppercut";
         public const string WhipCrack = "melee/whip-crack";
+        public const string ArrowShot = "moves/arrow-shot";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -579,6 +586,12 @@ namespace PixelFx
                 (FireballEffect.Width, FireballEffect.Height, FireballEffect.OriginX, FireballEffect.OriginY),
                 FireballEffect.CreateRenderer,
                 0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff),
+            new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
+                (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),
+                ArrowShotEffect.CreateRenderer, 0x7a1f2c, 0xb8323c, 0xe8e2d6, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+            },
             new PixelFxDefinition(FireballThrow, "Fireball Throw", "Moves", 1, 1.57f, SmallExplosionEffect.Duration,
                 (FireballThrowEffect.Width, FireballThrowEffect.Height, FireballThrowEffect.OriginX, FireballThrowEffect.OriginY),
                 FireballThrowEffect.CreateRenderer,
