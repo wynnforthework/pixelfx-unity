@@ -46,8 +46,9 @@ namespace PixelFx
             if (Id == PixelFxLibrary.ClawSwipe) result.sparkPalette = ClawSwipeEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.DaggerFlurry) result.sparkPalette = DaggerFlurryEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.SwordSlash) result.radius = SwordSlashEffect.DefaultRadius;
+            if (Id == PixelFxLibrary.Thrust) result.reach = ThrustEffect.DefaultReach;
             if (Id == PixelFxLibrary.DoubleSlash || Id == PixelFxLibrary.SpearSweep ||
-                Id == PixelFxLibrary.SpinSlash || Id == PixelFxLibrary.SwordSlash)
+                Id == PixelFxLibrary.SpinSlash || Id == PixelFxLibrary.SwordSlash || Id == PixelFxLibrary.Thrust)
                 result.sparkPalette = DoubleSlashEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.ChargeUp) result.castDuration = ChargeUpEffect.DefaultCharge;
             if (Id == PixelFxLibrary.BallLightning || Id == PixelFxLibrary.ChainLightning ||
@@ -88,6 +89,7 @@ namespace PixelFx
         public const string SpearSweep = "melee/spear-sweep";
         public const string SpinSlash = "melee/spin-slash";
         public const string SwordSlash = "melee/sword-slash";
+        public const string Thrust = "melee/thrust";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -546,6 +548,13 @@ namespace PixelFx
                 (SwordSlashEffect.Width, SwordSlashEffect.Height, SwordSlashEffect.OriginX, SwordSlashEffect.OriginY),
                 SwordSlashEffect.CreateRenderer,
                 0x212f6b, 0x2c58aa, 0x3a8bd8, 0x62c8f4, 0xb8c9e8, 0xe8f1ff, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+            },
+            new PixelFxDefinition(Thrust, "Thrust", "Melee", 4, 3f / 30, ThrustEffect.Duration,
+                (ThrustEffect.Width, ThrustEffect.Height, ThrustEffect.OriginX, ThrustEffect.OriginY),
+                ThrustEffect.CreateRenderer,
+                0x2a1608, 0x6b3c10, 0xb8701a, 0xf0b42e, 0xffe27a, 0xfff6cf, 0xffffff)
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
             },

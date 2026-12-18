@@ -65,6 +65,8 @@ namespace PixelFx
                 Settings.radius = Limit(Settings.radius, SwordSlashEffect.MinRadius, SwordSlashEffect.MaxRadius, SwordSlashEffect.DefaultRadius);
             else if (id == PixelFxLibrary.BulletImpact)
                 Settings.height = Limit(Settings.height, BulletImpactEffect.MinHeight, BulletImpactEffect.MaxHeight, BulletImpactEffect.DefaultHeight);
+            else if (id == PixelFxLibrary.Thrust)
+                Settings.reach = Limit(Settings.reach, ThrustEffect.MinReach, ThrustEffect.MaxReach, ThrustEffect.DefaultReach);
             else if (id == PixelFxLibrary.Thunderclap)
                 Settings.reach = Limit(Settings.reach, ThunderclapEffect.MinReach, ThunderclapEffect.MaxReach, ThunderclapEffect.DefaultReach);
             else if (id == PixelFxLibrary.FrostNova)

@@ -616,6 +616,9 @@ namespace PixelFx.Editor
                     draft.frostSpread = EditorGUILayout.Slider("Spread (rad)", draft.frostSpread, FrostBreathEffect.MinSpread, FrostBreathEffect.MaxSpread);
                     draft.frostPower = EditorGUILayout.Slider("Puff Speed", draft.frostPower, FrostBreathEffect.MinPower, FrostBreathEffect.MaxPower);
                     break;
+                case PixelFxLibrary.Thrust:
+                    draft.reach = EditorGUILayout.Slider("Reach (px)", draft.reach, ThrustEffect.MinReach, ThrustEffect.MaxReach);
+                    break;
                 case PixelFxLibrary.SwordSlash:
                     draft.radius = EditorGUILayout.Slider("Radius (px)", draft.radius, SwordSlashEffect.MinRadius, SwordSlashEffect.MaxRadius);
                     break;
