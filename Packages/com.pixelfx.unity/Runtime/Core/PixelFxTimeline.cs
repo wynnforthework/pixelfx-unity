@@ -236,7 +236,8 @@ namespace PixelFx
                 stage = PixelFxStage.Impact;
                 return localTime >= MeteorCallEffect.DropTime;
             }
-            if (binding.Follow && !ForegroundMove && Id != PixelFxLibrary.RocketLauncher && Id != PixelFxLibrary.SwordCombo)
+            if (binding.Follow && !ForegroundMove && Id != PixelFxLibrary.HomingMissile
+                && Id != PixelFxLibrary.RocketLauncher && Id != PixelFxLibrary.SwordCombo)
                 position = binding.PositionOr(anchor, Definition.DefaultActorAnchor) - targetOffset;
             return Projectile == null || Projectile.Sample(index, out stage, ref localTime, ref position, out angle, out strength);
         }

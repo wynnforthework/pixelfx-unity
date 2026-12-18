@@ -25,6 +25,7 @@ namespace PixelFx.Editor
             ValidateCannonShot();
             ValidateEnergyDisc();
             ValidateSignalFlare();
+            ValidateHomingMissile();
             ValidateArrowShot();
             ValidateIceLanceThrow();
             ValidateDashStrike();
@@ -354,6 +355,49 @@ namespace PixelFx.Editor
                 settings.discRadius = 14;
                 Check(!MatchesStart(), "Energy Disc radius changes the silhouette");
             }
+        }
+
+        private static void ValidateHomingMissile()
+        {
+            var actor = new GameObject("Missile target", typeof(SpriteRenderer));
+            try
+            {
+                var renderer = actor.GetComponent<SpriteRenderer>();
+                foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified, PixelFxQuality.Off })
+                {
+                    actor.transform.position = Target;
+                    var context = new PixelFxContext
+                    {
+                        Quality = quality, Direction = Vector2.down,
+                        Binding = new PixelFxActorBinding(renderer, PixelFxLayer.Middle, actor.transform),
+                    };
+                    var missile = new PixelFxTimeline(PixelFxLibrary.HomingMissile, null, context);
+                    Check(missile.Duration == 3.8f && missile.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                        "Homing Missile timing and surfaces");
+                    if (quality == PixelFxQuality.Off) continue;
+                    actor.transform.position += Vector3.right;
+                    Check(missile.Sample(1.2f, 0, out var stage, out _, out var point, out var angle, out _)
+                        && missile.IsLayered(stage) && point == Target && angle == 0, "Missile locks the initial target point");
+                    using var surface = new PixelFxSurface(missile, false);
+                    byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                    {
+                        surface.Draw(stage, frame / 30f, 1, pass);
+                        return surface.Texture.GetRawTextureData();
+                    }
+                    Check(!Frame(34, PixelFxRenderPass.Back).Any(b => b != 0), "No scorch before impact");
+                    var approach = Frame(34);
+                    Check(approach.Any(b => b != 0), "Missile visible on approach");
+                    var hit = Frame(35);
+                    Check(surface.Texture.GetPixel(160, 25).a == 1, "Missile flash reaches the target");
+                    var back = Frame(38, PixelFxRenderPass.Back);
+                    var front = Frame(38, PixelFxRenderPass.Front);
+                    Check(back.Any(b => b != 0) && front.Any(b => b != 0) && !back.SequenceEqual(front),
+                        "Missile impact spans both sides of the actor");
+                    Check(!Frame(114).Any(b => b != 0), "Missile clears by completion");
+                    Check(hit.SequenceEqual(Frame(35)) && approach.SequenceEqual(Frame(34)), "Missile rewind across impact");
+                }
+            }
+            finally { Object.DestroyImmediate(actor); }
         }
 
         private static void ValidateSignalFlare()

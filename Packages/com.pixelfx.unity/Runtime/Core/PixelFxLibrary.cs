@@ -72,6 +72,23 @@ namespace PixelFx
             }
             if (Id == PixelFxLibrary.RocketLauncher)
                 result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.SmallExplosion).Defaults().palette;
+            if (Id == PixelFxLibrary.HomingMissile)
+            {
+                result.stone = new Color32(0x4a, 0x3f, 0x69, 255);
+                result.steelPalette = new Color[]
+                {
+                    new Color32(0x25, 0x24, 0x3a, 255), new Color32(0x3e, 0x40, 0x58, 255),
+                    new Color32(0x61, 0x66, 0x7f, 255), new Color32(0x8e, 0x97, 0xb0, 255),
+                    new Color32(0xc4, 0xcc, 0xe0, 255),
+                };
+                result.cloudPalette = new Color[]
+                {
+                    new Color32(0x26, 0x22, 0x2e, 255), new Color32(0x3b, 0x36, 0x44, 255),
+                    new Color32(0x54, 0x4e, 0x5e, 255), new Color32(0x6f, 0x69, 0x79, 255),
+                    new Color32(0x8c, 0x85, 0x96, 255), new Color32(0xac, 0xa5, 0xb5, 255),
+                    new Color32(0xcb, 0xc4, 0xd2, 255),
+                };
+            }
             if (Id == PixelFxLibrary.SignalFlare)
             {
                 result.height = SignalFlareEffect.DefaultHeight;
@@ -188,6 +205,7 @@ namespace PixelFx
         public const string CannonShot = "projectiles/cannonball";
         public const string EnergyDisc = "projectiles/energy-disc";
         public const string SignalFlare = "projectiles/flare";
+        public const string HomingMissile = "projectiles/homing-missile";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -709,6 +727,16 @@ namespace PixelFx
                 SignalFlareEffect.CreateRenderer,
                 0x2a0610, 0x5c0d1c, 0x9a1428, 0xd8243a, 0xff4d5e, 0xff8a94, 0xffd0d4, 0xffffff)
             {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(HomingMissile, "Homing Missile", "Projectiles", 8, 37f / 30, HomingMissileEffect.Duration,
+                (HomingMissileEffect.Width, HomingMissileEffect.Height, HomingMissileEffect.OriginX, HomingMissileEffect.OriginY),
+                HomingMissileEffect.CreateRenderer,
+                0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                CreateLayerRenderer = HomingMissileEffect.CreateLayerRenderer,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 KeepUpright = true,
             },
