@@ -90,7 +90,7 @@ namespace PixelFx
             if (Id == PixelFxLibrary.BallLightning || Id == PixelFxLibrary.ChainLightning ||
                 Id == PixelFxLibrary.ChargeUp || Id == PixelFxLibrary.Electrified || Id == PixelFxLibrary.LightningStrike ||
                 Id == PixelFxLibrary.SparkArc || Id == PixelFxLibrary.StormCloud || Id == PixelFxLibrary.TeslaCoil ||
-                Id == PixelFxLibrary.Thunderclap)
+                Id == PixelFxLibrary.Thunderclap || Id == PixelFxLibrary.LightningCall)
                 result.sparkPalette = LightningBolt.DefaultSparkPalette();
             if (Id == PixelFxLibrary.TeslaCoil)
             {
@@ -134,6 +134,7 @@ namespace PixelFx
         public const string GroundPound = "moves/ground-pound";
         public const string HolySmite = "moves/holy-smite";
         public const string IceLanceThrow = "moves/ice-lance-throw";
+        public const string LightningCall = "moves/lightning-call";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -668,6 +669,16 @@ namespace PixelFx
                 (IceLanceThrowEffect.Width, IceLanceThrowEffect.Height, IceLanceThrowEffect.OriginX, IceLanceThrowEffect.OriginY),
                 IceLanceThrowEffect.CreateRenderer,
                 0x151a3d, 0x212f6b, 0x2c58aa, 0x3a8bd8, 0x62c8f4, 0xa6ecff, 0xdcfbff, 0xffffff),
+            new PixelFxDefinition(LightningCall, "Lightning Call", "Moves", 1, 24f / 30, LightningCallEffect.Duration,
+                (LightningCallEffect.Width, LightningCallEffect.Height, LightningCallEffect.OriginX, LightningCallEffect.OriginY),
+                LightningCallEffect.CreateRenderer, LightningBolt.Volt)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+                LayeredStage = PixelFxStage.Single,
+                CreateLayerRenderer = LightningCallEffect.CreateLayerRenderer,
+                TargetFootX = LightningCallEffect.TargetX,
+            },
             new PixelFxDefinition(FireballThrow, "Fireball Throw", "Moves", 1, 1.57f, SmallExplosionEffect.Duration,
                 (FireballThrowEffect.Width, FireballThrowEffect.Height, FireballThrowEffect.OriginX, FireballThrowEffect.OriginY),
                 FireballThrowEffect.CreateRenderer,

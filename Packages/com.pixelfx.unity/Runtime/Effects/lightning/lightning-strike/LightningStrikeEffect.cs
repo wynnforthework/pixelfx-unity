@@ -14,7 +14,7 @@ namespace PixelFx
         private const double First = 0.76, LeaderStart = 0.48;
         private static readonly (double Start, double Power)[] Strikes = { (First, 1), (1.04, 0.8), (1.26, 0.55) };
         private static readonly double[] Flicker = { 1, 0.72, 0.3, 0.95, 0.5, 0.8, 0.22 };
-        private readonly PixelPainter painter = new PixelPainter(Width, Height, OriginX, OriginY);
+        private readonly PixelPainter painter;
         private readonly LightningBolt bolt;
         private readonly LightningBolt.Path[] main;
         private readonly (double X, double Y)[][] channels = new (double, double)[Strikes.Length][];
@@ -27,9 +27,11 @@ namespace PixelFx
             : base(timeline.Settings.seed, default, 0, (sparks[0], sparks[1], sparks[2], sparks[3]))
         {
             effectSeed = timeline.Settings.seed;
-            painter.LightStrength = timeline.Settings.glow;
+            var (width, height, x, y) = timeline.Definition.Canvas;
+            x += timeline.Definition.TargetFootX;
+            painter = new PixelPainter(width, height, x, y) { LightStrength = timeline.Settings.glow };
             colors = Array.ConvertAll(timeline.Settings.palette, c => Hex(PixelFxLibrary.Pack(c)));
-            bolt = new LightningBolt(painter, colors, Width, Height, OriginX, OriginY);
+            bolt = new LightningBolt(painter, colors, width, height, x, y);
             startX = random.Range(8, 18) * (Chance(0.5) ? 1 : -1);
             bolt.Zigzag(ref random, startX, Top, 0, -1, 0.17, 0.5);
             main = bolt.CapturePaths(OriginX - 5, Top + 6, -3);
@@ -59,14 +61,17 @@ namespace PixelFx
             return (pixels, stage, sample, strength) => render(pixels, stage, sample, strength, PixelFxRenderPass.Combined);
         }
 
-        internal static PixelFxLayerRenderer CreateLayerRenderer(PixelFxTimeline timeline)
+        internal static PixelFxLayerRenderer CreateLayerRenderer(PixelFxTimeline timeline) =>
+            CreateLayerRenderer(timeline, roundRgb: false);
+
+        internal static PixelFxLayerRenderer CreateLayerRenderer(PixelFxTimeline timeline, bool roundRgb)
         {
             var effect = new LightningStrikeEffect(timeline,
                 Array.ConvertAll(timeline.Settings.sparkPalette, c => Hex(PixelFxLibrary.Pack(c))));
-            return (pixels, _, sample, _, pass) => effect.Render(pixels, sample, pass);
+            return (pixels, _, sample, _, pass) => effect.Render(pixels, sample, pass, roundRgb);
         }
 
-        private void Render(byte[] pixels, double sample, PixelFxRenderPass pass)
+        private void Render(byte[] pixels, double sample, PixelFxRenderPass pass, bool roundRgb)
         {
             Advance(sample);
             painter.Clear();
@@ -105,7 +110,7 @@ namespace PixelFx
                 DrawLights();
             }
             painter.FadeLightEdges();
-            painter.Composite(pixels, true, false);
+            painter.Composite(pixels, true, false, roundRgb);
         }
 
         private void DrawStatic(int frame, double charge)

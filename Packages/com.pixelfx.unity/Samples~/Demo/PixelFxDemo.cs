@@ -20,6 +20,7 @@ namespace PixelFx.Samples
         private bool animatePound;
         private bool animateSmite;
         private bool animateLance;
+        private bool animateCall;
         private Color targetColor;
 
         private void Start()
@@ -77,6 +78,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Big Explosion")) PlayGroundEffect(PixelFxLibrary.BigExplosion, groundY: -2.3f, scale: 0.85f);
             if (GUILayout.Button("Nuke")) PlayGroundEffect(PixelFxLibrary.Nuke, groundY: -2.6f, scale: 0.75f);
             if (GUILayout.Button("Lightning Strike")) PlayGroundEffect(PixelFxLibrary.LightningStrike, groundY: -2.5f, scale: 0.72f);
+            if (GUILayout.Button("Lightning Call")) PlayLightningCall();
             if (GUILayout.Button("Thunderclap")) PlayGroundEffect(PixelFxLibrary.Thunderclap, groundY: -1f);
             if (GUILayout.Button("Barrel Explosion")) PlayGroundEffect(PixelFxLibrary.BarrelExplosion, groundY: -1.5f);
             if (GUILayout.Button("Implosion")) Play(PixelFxLibrary.Implosion);
@@ -151,6 +153,41 @@ namespace PixelFx.Samples
             current?.Stop();
             HideActors();
             current = player.Play(effect, context: Context());
+        }
+
+        private void PlayLightningCall()
+        {
+            current?.Stop();
+            HideActors();
+            EnsureActors();
+            caster.enabled = target.enabled = true;
+            targetColor = target.color;
+            layeredTime = 0;
+            animateCall = true;
+            MoveCallActors();
+            var settings = PixelFxLibrary.Get(PixelFxLibrary.LightningCall).Defaults();
+            settings.scale = CallScale;
+            current = player.Play(PixelFxLibrary.LightningCall, settings, new PixelFxContext
+            {
+                Binding = new PixelFxActorBinding(target, PixelFxLayer.Middle, follow: false),
+            });
+            current.Completed += _ => HideActors();
+        }
+
+        // Keep the sky below the toolbar. The sample animates the actors around a fixed strike.
+        private const float CallScale = 0.72f;
+
+        private void MoveCallActors()
+        {
+            var origin = transform.position + Vector3.down * 1.5f;
+            float t = layeredTime;
+            float bend = t < 0.76f ? 0 : 1 - Mathf.InverseLerp(0.76f, 2, t);
+            caster.transform.position = origin + new Vector3(5, -5) * (bend / 32);
+            bool shocked = t >= 0.76f && t < 2.5f;
+            float age = t - (t >= 1.26f ? 1.26f : t >= 1.04f ? 1.04f : 0.76f);
+            float jolt = shocked ? Mathf.Sin(age * 62) * Mathf.Clamp01(1 - age / 0.2f) * 3 : 0;
+            target.transform.position = origin + Vector3.right * ((130 * CallScale + jolt) / 32);
+            target.color = shocked ? (age < 0.05f ? Color.white : (Color)new Color32(173, 151, 255, 255)) : targetColor;
         }
 
         private void PlayHolySmite()
@@ -455,13 +492,14 @@ namespace PixelFx.Samples
 
         private void Update()
         {
-            if ((!animateFireballActors && !animateDash && !animatePound && !animateSmite && !animateLance)
+            if ((!animateFireballActors && !animateDash && !animatePound && !animateSmite && !animateLance && !animateCall)
                 || caster == null || !caster.enabled || !target.enabled) return;
             layeredTime += Time.deltaTime;
             if (animateDash) { MoveDashActor(); return; }
             if (animatePound) { MovePoundActors(); return; }
             if (animateSmite) { MoveSmiteActors(); return; }
             if (animateLance) { MoveLanceActors(); return; }
+            if (animateCall) { MoveCallActors(); return; }
             MoveActors();
         }
 
@@ -505,7 +543,8 @@ namespace PixelFx.Samples
             animateFireballActors = false;
             animateDash = false;
             animatePound = false;
-            if ((animateSmite || animateLance) && target != null) target.color = targetColor;
+            if ((animateSmite || animateLance || animateCall) && target != null) target.color = targetColor;
+            animateCall = false;
             animateLance = false;
             animateSmite = false;
             if (caster != null) caster.enabled = target.enabled = false;

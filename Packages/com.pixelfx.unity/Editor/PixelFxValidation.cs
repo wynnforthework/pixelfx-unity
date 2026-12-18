@@ -26,6 +26,7 @@ namespace PixelFx.Editor
             ValidateEarthStomp();
             ValidateGroundPound();
             ValidateHolySmite();
+            ValidateLightningCall();
             ValidatePlayback();
             ValidateVariantPlacement();
             ValidateActorLayers();
@@ -84,6 +85,27 @@ namespace PixelFx.Editor
                 }
             }
             finally { AssetDatabase.DeleteAsset(TestAsset); }
+        }
+
+        private static void ValidateLightningCall()
+        {
+            var move = new PixelFxTimeline(PixelFxLibrary.LightningCall, null,
+                new PixelFxContext { Quality = PixelFxQuality.Full });
+            using var surface = new PixelFxSurface(move, false);
+            // The child starts on the first update. Frame 23 is still the leader, then
+            // the three stroke peaks arrive on frames 24, 32 and 39 at 30 FPS.
+            foreach (int frame in new[] { 24, 32, 39 })
+            {
+                surface.Draw(PixelFxStage.Single, frame / 30f, 1, PixelFxRenderPass.Front);
+                var strike = surface.Texture.GetRawTextureData();
+                Check(strike.Any(b => b != 0), "Lightning Call visible strike " + frame);
+                surface.Draw(PixelFxStage.Single, (frame - 1) / 30f, 1, PixelFxRenderPass.Front);
+                Check(!strike.SequenceEqual(surface.Texture.GetRawTextureData()), "Lightning Call strike transition " + frame);
+                surface.Draw(PixelFxStage.Single, frame / 30f, 1, PixelFxRenderPass.Front);
+                Check(strike.SequenceEqual(surface.Texture.GetRawTextureData()), "Lightning Call replay " + frame);
+            }
+            surface.Draw(PixelFxStage.Single, 0, 1);
+            Check(surface.Texture.GetRawTextureData().All(b => b == 0), "Lightning Call clears on rewind");
         }
 
         private static void ValidateHolySmite()
