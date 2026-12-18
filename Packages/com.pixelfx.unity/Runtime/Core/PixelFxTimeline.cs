@@ -98,6 +98,14 @@ namespace PixelFx
                 Settings.tracerSpeed = Limit(Settings.tracerSpeed, BulletTracerEffect.MinSpeed, BulletTracerEffect.MaxSpeed,
                     BulletTracerEffect.DefaultSpeed);
             }
+            else if (id == PixelFxLibrary.EnergyDisc)
+            {
+                Settings.discRadius = Limit(Settings.discRadius, EnergyDiscEffect.MinRadius, EnergyDiscEffect.MaxRadius,
+                    EnergyDiscEffect.DefaultRadius);
+                Settings.discTeeth = Mathf.Clamp(Settings.discTeeth, EnergyDiscEffect.MinTeeth, EnergyDiscEffect.MaxTeeth);
+                Settings.discSpeed = Limit(Settings.discSpeed, EnergyDiscEffect.MinSpeed, EnergyDiscEffect.MaxSpeed,
+                    EnergyDiscEffect.DefaultSpeed);
+            }
             else if (id == PixelFxLibrary.ImpactFrame)
                 Settings.lines = Mathf.Clamp(Settings.lines, 1, ImpactFrameEffect.MaxLines);
             else if (id == PixelFxLibrary.SpinSlash)

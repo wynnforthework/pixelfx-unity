@@ -632,6 +632,15 @@ namespace PixelFx.Editor
                 DrawPalette(selectedId == PixelFxLibrary.CannonShot ? "Iron Palette" : "Steel Palette", draft.steelPalette);
             switch (selectedId)
             {
+                case PixelFxLibrary.EnergyDisc:
+                    draft.discRadius = EditorGUILayout.Slider("Disc Radius (px)", draft.discRadius,
+                        EnergyDiscEffect.MinRadius, EnergyDiscEffect.MaxRadius);
+                    draft.discTeeth = EditorGUILayout.IntSlider("Teeth", draft.discTeeth,
+                        EnergyDiscEffect.MinTeeth, EnergyDiscEffect.MaxTeeth);
+                    draft.discSpeed = EditorGUILayout.Slider(new GUIContent("Spark Drift (px/s)",
+                        "Speed input for the spark wake in Full quality. The game controls the disc's movement."),
+                        draft.discSpeed, EnergyDiscEffect.MinSpeed, EnergyDiscEffect.MaxSpeed);
+                    break;
                 case PixelFxLibrary.CannonShot:
                     draft.height = EditorGUILayout.Slider("Muzzle Height (px)", draft.height,
                         CannonShotEffect.MinHeight, CannonShotEffect.MaxHeight);

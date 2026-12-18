@@ -23,6 +23,7 @@ namespace PixelFx.Editor
             ValidateArrow();
             ValidateBulletTracer();
             ValidateCannonShot();
+            ValidateEnergyDisc();
             ValidateArrowShot();
             ValidateIceLanceThrow();
             ValidateDashStrike();
@@ -309,6 +310,48 @@ namespace PixelFx.Editor
                 using var shortened = new PixelFxSurface(new PixelFxTimeline(tracer.Id, settings, context), false);
                 shortened.Draw(stage, 0, 1);
                 Check(!start.SequenceEqual(shortened.Texture.GetRawTextureData()), "Bullet Tracer adjustable trail");
+            }
+        }
+
+        private static void ValidateEnergyDisc()
+        {
+            foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified, PixelFxQuality.Off })
+            {
+                var context = new PixelFxContext { Quality = quality, Position = Target, Direction = Vector2.up };
+                var disc = new PixelFxTimeline(PixelFxLibrary.EnergyDisc, null, context);
+                Check(disc.Duration == 0.5f && disc.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Energy Disc cycle and surface count");
+                if (quality == PixelFxQuality.Off) continue;
+                Check(disc.Sample(0, 0, out var stage, out _, out var point, out var angle, out _)
+                    && stage == PixelFxStage.Single && point == Target && Mathf.Approximately(angle, 90),
+                    "Energy Disc follows the supplied hub and direction");
+                using var surface = new PixelFxSurface(disc, false);
+                byte[] Frame(int frame)
+                {
+                    surface.Draw(stage, frame / 30f, 1);
+                    return surface.Texture.GetRawTextureData();
+                }
+                var start = Frame(0);
+                var last = Frame(14);
+                Check(surface.Texture.GetPixel(99, 33).r == 1 && surface.Texture.GetPixel(84, 18).r == 1,
+                    "Energy Disc leading edges stay white at frame 14");
+                Check(!start.SequenceEqual(last) && start.SequenceEqual(Frame(15)) && last.SequenceEqual(Frame(14)),
+                    "Energy Disc loop and reverse seek");
+                var settings = disc.Settings.Copy();
+                bool MatchesStart()
+                {
+                    using var other = new PixelFxSurface(new PixelFxTimeline(disc.Id, settings, context), false);
+                    other.Draw(stage, 0, 1);
+                    return start.SequenceEqual(other.Texture.GetRawTextureData());
+                }
+                settings.discSpeed = 0;
+                Check(MatchesStart() == (quality == PixelFxQuality.Simplified), "Only Full draws drifting disc sparks");
+                settings.discSpeed = disc.Settings.discSpeed;
+                settings.discTeeth = 5;
+                Check(!MatchesStart(), "Energy Disc tooth count changes the silhouette");
+                settings.discTeeth = disc.Settings.discTeeth;
+                settings.discRadius = 14;
+                Check(!MatchesStart(), "Energy Disc radius changes the silhouette");
             }
         }
 

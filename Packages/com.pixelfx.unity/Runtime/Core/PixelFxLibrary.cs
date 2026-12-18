@@ -175,6 +175,7 @@ namespace PixelFx
         public const string Arrow = "projectiles/arrow";
         public const string BulletTracer = "projectiles/bullet-tracer";
         public const string CannonShot = "projectiles/cannonball";
+        public const string EnergyDisc = "projectiles/energy-disc";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -687,6 +688,10 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 KeepUpright = true,
             },
+            new PixelFxDefinition(EnergyDisc, "Energy Disc", "Projectiles", 5, 5f / 30, EnergyDiscEffect.Period,
+                (EnergyDiscEffect.Width, EnergyDiscEffect.Height, EnergyDiscEffect.OriginX, EnergyDiscEffect.OriginY),
+                EnergyDiscEffect.CreateRenderer,
+                0x0a0f2e, 0x172a78, 0x2550d0, 0x3f8cff, 0x7cc8ff, 0xc8f0ff, 0xffffff),
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
                 (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),
                 ArrowShotEffect.CreateRenderer, 0x7a1f2c, 0xb8323c, 0xe8e2d6, 0xffffff)
