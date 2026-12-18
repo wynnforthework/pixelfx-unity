@@ -70,6 +70,12 @@ namespace PixelFx
                 result.glowPalette = PixelFxLibrary.Get(PixelFxLibrary.DoubleSlash).Defaults().palette;
                 result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.HeavyCleave).Defaults().palette;
             }
+            if (Id == PixelFxLibrary.Rocket)
+            {
+                result.steelPalette = RocketEffect.MetalPalette();
+                result.paintPalette = RocketEffect.PaintPalette();
+                result.cloudPalette = RocketEffect.SmokePalette();
+            }
             if (Id == PixelFxLibrary.RocketLauncher)
                 result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.SmallExplosion).Defaults().palette;
             if (Id == PixelFxLibrary.HomingMissile)
@@ -229,6 +235,7 @@ namespace PixelFx
         public const string ShotgunBlast = "projectiles/muzzle-shotgun";
         public const string SmgBurst = "projectiles/muzzle-smg";
         public const string PlasmaShot = "projectiles/plasma-shot";
+        public const string Rocket = "projectiles/rocket";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -803,6 +810,10 @@ namespace PixelFx
                 (PlasmaShotEffect.Width, PlasmaShotEffect.Height, PlasmaShotEffect.OriginX, PlasmaShotEffect.OriginY),
                 PlasmaShotEffect.CreateRenderer,
                 0x061a1c, 0x0b3b34, 0x0f6a4a, 0x18a05a, 0x3fd46a, 0x8cf57e, 0xd6ffc4, 0xffffff),
+            new PixelFxDefinition(Rocket, "Rocket", "Projectiles", 5, 9f / 30, (float)RocketEffect.Period,
+                (RocketEffect.Width, RocketEffect.Height, RocketEffect.OriginX, RocketEffect.OriginY),
+                RocketEffect.CreateRenderer,
+                0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff),
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
                 (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),
                 ArrowShotEffect.CreateRenderer, 0x7a1f2c, 0xb8323c, 0xe8e2d6, 0xffffff)

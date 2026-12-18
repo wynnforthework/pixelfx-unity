@@ -590,6 +590,8 @@ namespace PixelFx.Editor
                 draft.copperPalette = defaults.copperPalette;
             if (defaults.steelPalette != null && draft.steelPalette?.Length != defaults.steelPalette.Length)
                 draft.steelPalette = defaults.steelPalette;
+            if (defaults.paintPalette != null && draft.paintPalette?.Length != defaults.paintPalette.Length)
+                draft.paintPalette = defaults.paintPalette;
             if (defaults.woodPalette != null && draft.woodPalette?.Length != defaults.woodPalette.Length)
                 draft.woodPalette = defaults.woodPalette;
             using (new EditorGUILayout.HorizontalScope())
@@ -636,6 +638,7 @@ namespace PixelFx.Editor
             }
             if (defaults.steelPalette != null)
                 DrawPalette(selectedId == PixelFxLibrary.CannonShot ? "Iron Palette" : "Steel Palette", draft.steelPalette);
+            if (defaults.paintPalette != null) DrawPalette("Paint Palette", draft.paintPalette);
             switch (selectedId)
             {
                 case PixelFxLibrary.SmgBurst:
@@ -655,6 +658,11 @@ namespace PixelFx.Editor
                         MagicMissileEffect.MinHeight, MagicMissileEffect.MaxHeight);
                     draft.reach = EditorGUILayout.Slider("Reach (px)", draft.reach,
                         MagicMissileEffect.MinReach, MagicMissileEffect.MaxReach);
+                    break;
+                case PixelFxLibrary.Rocket:
+                    draft.rocketSpeed = EditorGUILayout.Slider(
+                        new GUIContent("Wake Speed", "Backward drift of smoke and sparks in pixels per second at Full quality."),
+                        draft.rocketSpeed, RocketEffect.MinSpeed, RocketEffect.MaxSpeed);
                     break;
                 case PixelFxLibrary.PlasmaShot:
                     draft.plasmaSize = EditorGUILayout.Slider("Core Size (px)", draft.plasmaSize,

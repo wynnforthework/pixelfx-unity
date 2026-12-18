@@ -17,6 +17,7 @@ namespace PixelFx
         public Color[] rainPalette;
         public Color[] copperPalette;
         public Color[] steelPalette;
+        public Color[] paintPalette;
         public Color[] woodPalette;
         [ColorUsage(false)] public Color wind = new Color32(0xb8, 0xc8, 0xe8, 255);
         [Range(0.15f, 4)] public float scale = 1;
@@ -30,6 +31,7 @@ namespace PixelFx
         [Range(0.3f, 2)] public float blastSize = 1;
         [Range(BulletTracerEffect.MinLength, BulletTracerEffect.MaxLength)] public float tracerLength = BulletTracerEffect.DefaultLength;
         [Range(BulletTracerEffect.MinSpeed, BulletTracerEffect.MaxSpeed)] public float tracerSpeed = BulletTracerEffect.DefaultSpeed;
+        [Range(RocketEffect.MinSpeed, RocketEffect.MaxSpeed)] public float rocketSpeed = RocketEffect.DefaultSpeed;
         [Range(PlasmaShotEffect.MinSize, PlasmaShotEffect.MaxSize)] public float plasmaSize = PlasmaShotEffect.DefaultSize;
         [Range(PlasmaShotEffect.MinSpeed, PlasmaShotEffect.MaxSpeed)] public float plasmaSpeed = PlasmaShotEffect.DefaultSpeed;
         [Range(LaserBoltEffect.MinLength, LaserBoltEffect.MaxLength)] public float laserLength = LaserBoltEffect.DefaultLength;
@@ -62,6 +64,7 @@ namespace PixelFx
             copy.rainPalette = rainPalette == null ? null : (Color[])rainPalette.Clone();
             copy.copperPalette = copperPalette == null ? null : (Color[])copperPalette.Clone();
             copy.steelPalette = steelPalette == null ? null : (Color[])steelPalette.Clone();
+            copy.paintPalette = paintPalette == null ? null : (Color[])paintPalette.Clone();
             copy.woodPalette = woodPalette == null ? null : (Color[])woodPalette.Clone();
             return copy;
         }

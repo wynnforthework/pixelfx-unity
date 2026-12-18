@@ -26,6 +26,7 @@ namespace PixelFx.Editor
             ValidateEnergyDisc();
             ValidateLaserBolt();
             ValidatePlasmaShot();
+            ValidateRocket();
             ValidateMagicMissile();
             ValidatePistolShot();
             ValidateShotgunBlast();
@@ -480,6 +481,45 @@ namespace PixelFx.Editor
                 using var variant = new PixelFxSurface(new PixelFxTimeline(missile.Id, settings, context), false);
                 variant.Draw(stage, 25f / 30, 1);
                 Check(variant.Texture.GetPixel(88, 47).a == 1, "Magic Missile variant moves the burst");
+            }
+        }
+
+        private static void ValidateRocket()
+        {
+            foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified, PixelFxQuality.Off })
+            {
+                var context = new PixelFxContext { Quality = quality, Position = Target, Direction = Vector2.up };
+                var rocket = new PixelFxTimeline(PixelFxLibrary.Rocket, null, context);
+                Check(rocket.Duration == 1.2f && rocket.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Rocket cycle and surface count");
+                if (quality == PixelFxQuality.Off) continue;
+                Check(rocket.Sample(0, 0, out var stage, out _, out var point, out var angle, out _)
+                    && stage == PixelFxStage.Single && point == Target && Mathf.Approximately(angle, 90),
+                    "Rocket pivot and direction");
+                using var surface = new PixelFxSurface(rocket, false);
+                byte[] Frame(int frame)
+                {
+                    surface.Draw(stage, frame / 30f, 1);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                var first = Frame(0);
+                Check(surface.Texture.GetPixel(265, 33).a == 1 && surface.Texture.GetPixel(238, 33).a == 1
+                    && surface.Texture.GetPixel(230, 33).a == 1, "Rocket nose, nozzle and jet");
+                var last = Frame(35);
+                Check(!first.SequenceEqual(last) && first.SequenceEqual(Frame(36)) && last.SequenceEqual(Frame(35)),
+                    "Rocket wraps and restores the exhaust on rewind");
+                var settings = rocket.Settings.Copy();
+                settings.rocketSpeed = 0;
+                using var still = new PixelFxSurface(new PixelFxTimeline(rocket.Id, settings, context), false);
+                still.Draw(stage, 0, 1);
+                Check(first.SequenceEqual(still.Texture.GetRawTextureData()) == (quality == PixelFxQuality.Simplified),
+                    "Rocket drift changes the Full plume only");
+                settings.paintPalette[4] = Color.green;
+                using var variant = new PixelFxSurface(new PixelFxTimeline(rocket.Id, settings, context), false);
+                variant.Draw(stage, 0, 1);
+                Check(variant.Texture.GetPixel(265, 33).g == 1 && rocket.Settings.paintPalette[4] != Color.green,
+                    "Rocket nose paint is isolated from the built-in palette");
             }
         }
 

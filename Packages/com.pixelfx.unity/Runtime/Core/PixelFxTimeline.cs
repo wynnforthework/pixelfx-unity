@@ -80,6 +80,8 @@ namespace PixelFx
                 Settings.copperPalette = defaults.copperPalette;
             if (defaults.steelPalette != null && Settings.steelPalette?.Length != defaults.steelPalette.Length)
                 Settings.steelPalette = defaults.steelPalette;
+            if (defaults.paintPalette != null && Settings.paintPalette?.Length != defaults.paintPalette.Length)
+                Settings.paintPalette = defaults.paintPalette;
             if (defaults.woodPalette != null && Settings.woodPalette?.Length != defaults.woodPalette.Length)
                 Settings.woodPalette = defaults.woodPalette;
             Settings.scale = Limit(Settings.scale, 0.15f, 4, 1);
@@ -114,6 +116,9 @@ namespace PixelFx
                 Settings.reach = Limit(Settings.reach, MagicMissileEffect.MinReach, MagicMissileEffect.MaxReach,
                     MagicMissileEffect.DefaultReach);
             }
+            else if (id == PixelFxLibrary.Rocket)
+                Settings.rocketSpeed = Limit(Settings.rocketSpeed, RocketEffect.MinSpeed, RocketEffect.MaxSpeed,
+                    RocketEffect.DefaultSpeed);
             else if (id == PixelFxLibrary.PlasmaShot)
             {
                 Settings.plasmaSize = Limit(Settings.plasmaSize, PlasmaShotEffect.MinSize, PlasmaShotEffect.MaxSize,
