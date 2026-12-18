@@ -10,8 +10,9 @@ namespace PixelFx
     {
         internal const int Width = 216, Height = 136, OriginX = 84, OriginY = 106;
         internal const float Duration = 0.9f;
-        private const double Y = -26, Aim = 0.12, Tau = 2 * PI;
-        private readonly PixelPainter painter = new PixelPainter(Width, Height, OriginX, OriginY);
+        private readonly double Y;
+        private const double Aim = 0.12, Tau = 2 * PI;
+        private readonly PixelPainter painter;
         private readonly uint[] colors;
         private readonly (double Angle, double Length, double Width)[] rays = new (double, double, double)[14];
         private readonly (double Angle, double Gap, double Drift, double Width)[] arcs = new (double, double, double, double)[7];
@@ -22,8 +23,10 @@ namespace PixelFx
             (1, 0, 1), (0, 1, 0.45), (0.7, 0.7, 0.16), (0.7, -0.7, 0.16)
         };
 
-        private CriticalHitEffect(PixelFxSettings settings, bool full)
+        internal CriticalHitEffect(PixelFxSettings settings, bool full, PixelPainter painter, int height = 26)
         {
+            this.painter = painter;
+            Y = -height;
             painter.LightStrength = settings.glow;
             colors = Array.ConvertAll(settings.palette, color => Hex(PixelFxLibrary.Pack(color)));
             var rng = new PixelFxRandom(settings.seed);
@@ -96,13 +99,19 @@ namespace PixelFx
 
         internal static PixelFxFrameRenderer CreateRenderer(PixelFxTimeline timeline)
         {
-            var effect = new CriticalHitEffect(timeline.Settings, timeline.Quality == PixelFxQuality.Full);
-            return (pixels, _, time, _) => effect.Render(pixels, time);
+            var painter = new PixelPainter(Width, Height, OriginX, OriginY);
+            var effect = new CriticalHitEffect(timeline.Settings, timeline.Quality == PixelFxQuality.Full, painter);
+            return (pixels, _, time, _) =>
+            {
+                painter.Clear();
+                effect.Draw(time);
+                painter.FadeLightEdges();
+                painter.Composite(pixels, true, false);
+            };
         }
 
-        private void Render(byte[] pixels, double time)
+        internal void Draw(double time)
         {
-            painter.Clear();
             DrawRing(time);
             shards?.Draw(painter, time);
             particles?.Advance(time);
@@ -126,8 +135,6 @@ namespace PixelFx
             DrawLight(Y, 84, colors[5], 0.6, 0.5, time);
             DrawLight(Y, 30, White, 0.7, 0.1, time);
             DrawLight(-4, 44, colors[4], 0.3, 0.45, time);
-            painter.FadeLightEdges();
-            painter.Composite(pixels, true, false);
         }
 
         private void DrawStar(double scale, double thickness, int rim, int body, int inner, int core) =>

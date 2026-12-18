@@ -42,6 +42,7 @@ namespace PixelFx
         internal readonly HitFlashPart FlashPart;
         private readonly Vector3 anchor;
         private readonly PixelFxActorBinding binding, castBinding;
+        private readonly PixelFxActorBinding dashTarget;
         private readonly float angle;
         internal readonly ProjectileTimeline Projectile;
 
@@ -63,6 +64,8 @@ namespace PixelFx
                 Settings.palette = defaults.palette;
             if (defaults.sparkPalette != null && Settings.sparkPalette?.Length != defaults.sparkPalette.Length)
                 Settings.sparkPalette = defaults.sparkPalette;
+            if (defaults.impactPalette != null && Settings.impactPalette?.Length != defaults.impactPalette.Length)
+                Settings.impactPalette = defaults.impactPalette;
             if (defaults.cloudPalette != null && Settings.cloudPalette?.Length != defaults.cloudPalette.Length)
                 Settings.cloudPalette = defaults.cloudPalette;
             if (defaults.rainPalette != null && Settings.rainPalette?.Length != defaults.rainPalette.Length)
@@ -84,7 +87,7 @@ namespace PixelFx
                 Settings.lines = Mathf.Clamp(Settings.lines, 1, ImpactFrameEffect.MaxLines);
             else if (id == PixelFxLibrary.SpinSlash)
                 Settings.radius = Limit(Settings.radius, SpinSlashEffect.MinRadius, SpinSlashEffect.MaxRadius, SpinSlashEffect.DefaultRadius);
-            else if (id == PixelFxLibrary.SwordSlash)
+            else if (id == PixelFxLibrary.SwordSlash || id == PixelFxLibrary.DashStrike)
                 Settings.radius = Limit(Settings.radius, SwordSlashEffect.MinRadius, SwordSlashEffect.MaxRadius, SwordSlashEffect.DefaultRadius);
             else if (id == PixelFxLibrary.BulletImpact)
                 Settings.height = Limit(Settings.height, BulletImpactEffect.MinHeight, BulletImpactEffect.MaxHeight, BulletImpactEffect.DefaultHeight);
@@ -119,6 +122,11 @@ namespace PixelFx
             context ??= new PixelFxContext();
             Quality = context.Quality ?? PixelFxPlayer.DefaultQuality;
             binding = context.Binding;
+            if (id == PixelFxLibrary.DashStrike)
+            {
+                if (binding.SortingRenderer == null && binding.Anchor == null) binding = context.CastBinding;
+                if (context.Hits?.Count > 0) dashTarget = context.Hits[0].Binding;
+            }
             PreviewActor = previewActor;
             FlashPart = hitFlashPart;
             if (binding.Actor != null && Quality != PixelFxQuality.Off
@@ -160,7 +168,7 @@ namespace PixelFx
             out Vector3 position, out float angle, out float strength)
         {
             localTime = seconds * Settings.playbackSpeed;
-            position = binding.Follow ? binding.PositionOr(anchor, Definition.DefaultActorAnchor) : anchor;
+            position = Id != PixelFxLibrary.DashStrike && binding.Follow ? binding.PositionOr(anchor, Definition.DefaultActorAnchor) : anchor;
             angle = this.angle;
             strength = 1;
             stage = PixelFxStage.Single;
@@ -172,6 +180,8 @@ namespace PixelFx
         {
             switch (stage)
             {
+                case PixelFxStage.Single when Id == PixelFxLibrary.DashStrike:
+                    return DashStrikeEffect.Foreground(binding, dashTarget);
                 case PixelFxStage.Single: return binding;
                 case PixelFxStage.Flight when Id == PixelFxLibrary.ArrowShot:
                 case PixelFxStage.Cast: return castBinding;

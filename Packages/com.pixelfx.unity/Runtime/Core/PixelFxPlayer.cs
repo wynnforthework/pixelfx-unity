@@ -137,6 +137,8 @@ namespace PixelFx
                 var renderer = obj.AddComponent<SpriteRenderer>();
                 var surface = new PixelFxSurface(timeline, true);
                 renderer.sprite = surface.Sprite;
+                // Mirror a leftward dash around the feet without turning the ground upside down.
+                if (timeline.Id == PixelFxLibrary.DashStrike) renderer.flipY = timeline.HitSide < 0;
                 return (renderer, surface);
             }
 

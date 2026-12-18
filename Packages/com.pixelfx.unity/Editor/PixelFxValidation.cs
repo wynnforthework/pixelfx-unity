@@ -21,6 +21,7 @@ namespace PixelFx.Editor
             ValidateVariants();
             ValidateStages();
             ValidateArrowShot();
+            ValidateDashStrike();
             ValidatePlayback();
             ValidateVariantPlacement();
             ValidateActorLayers();
@@ -79,6 +80,44 @@ namespace PixelFx.Editor
                 }
             }
             finally { AssetDatabase.DeleteAsset(TestAsset); }
+        }
+
+        private static void ValidateDashStrike()
+        {
+            var attacker = new GameObject("Dash attacker", typeof(SortingGroup), typeof(SpriteRenderer));
+            var target = new GameObject("Dash target", typeof(SortingGroup), typeof(SpriteRenderer));
+            var host = new GameObject("Dash playback", typeof(PixelFxPlayer));
+            try
+            {
+                attacker.GetComponent<SortingGroup>().sortingOrder = 5;
+                target.GetComponent<SortingGroup>().sortingOrder = 12;
+                var start = attacker.transform.position = new Vector3(1, 2);
+                var context = new PixelFxContext
+                {
+                    Quality = PixelFxQuality.Full,
+                    Direction = Vector2.left,
+                    Binding = new PixelFxActorBinding(attacker.GetComponent<SpriteRenderer>(), PixelFxLayer.Upper, attacker.transform),
+                    Hits = new[] { new PixelFxHit(Target, 1, new PixelFxActorBinding(target.GetComponent<SpriteRenderer>(), PixelFxLayer.Upper)) },
+                };
+                var player = host.GetComponent<PixelFxPlayer>();
+                var handle = player.Play(PixelFxLibrary.DashStrike, context: context);
+                attacker.transform.position += Vector3.left * (116f / 32);
+                player.Tick(8f / 30);
+                var sprite = Object.FindObjectsOfType<SpriteRenderer>().Single(r => r.name == "PixelFX " + PixelFxLibrary.DashStrike);
+                Check(sprite.transform.position == start && sprite.sortingOrder == 13, "Dash stays at the start and above the target");
+                Check(sprite.flipY && sprite.transform.right.x < -0.99f, "Left dash mirrors around the foot pivot");
+                attacker.GetComponent<SortingGroup>().sortingOrder = 16;
+                player.Tick(1f / 30);
+                Check(sprite.sortingOrder == 17 && sprite.transform.position == start, "Dash above both sorting groups");
+                handle.Stop();
+                Check(sprite == null, "Dash cleanup");
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+                Object.DestroyImmediate(attacker);
+                Object.DestroyImmediate(target);
+            }
         }
 
         private static void ValidateArrowShot()

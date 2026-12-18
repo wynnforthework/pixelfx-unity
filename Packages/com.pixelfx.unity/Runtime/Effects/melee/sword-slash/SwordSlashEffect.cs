@@ -11,7 +11,7 @@ namespace PixelFx
         internal const int Width = 136, Height = 104, OriginX = 44, OriginY = 92;
         internal const float Duration = 0.75f, MinRadius = 24, MaxRadius = 52, DefaultRadius = 42;
         private const double First = -2.55, Span = 3.5, Sweep = 0.06;
-        private readonly PixelPainter painter = new PixelPainter(Width, Height, OriginX, OriginY);
+        private readonly PixelPainter painter;
         private readonly MeleeSlash blade, echo;
         private readonly uint[] colors, echoColors;
         private readonly bool full;
@@ -19,14 +19,24 @@ namespace PixelFx
 
         internal static PixelFxFrameRenderer CreateRenderer(PixelFxTimeline timeline)
         {
-            var effect = new SwordSlashEffect(timeline,
-                Array.ConvertAll(timeline.Settings.sparkPalette, c => Hex(PixelFxLibrary.Pack(c))));
-            return (pixels, _, sample, _) => effect.Render(pixels, sample);
+            var painter = new PixelPainter(Width, Height, OriginX, OriginY);
+            var effect = new SwordSlashEffect(timeline, painter);
+            return (pixels, _, sample, _) =>
+            {
+                painter.Clear();
+                effect.Draw(sample);
+                painter.FadeLightEdges();
+                painter.Composite(pixels, true, false, roundRgb: true);
+            };
         }
 
-        private SwordSlashEffect(PixelFxTimeline timeline, uint[] sparks)
+        internal SwordSlashEffect(PixelFxTimeline timeline, PixelPainter painter)
+            : this(timeline, painter, Array.ConvertAll(timeline.Settings.sparkPalette, c => Hex(PixelFxLibrary.Pack(c)))) { }
+
+        private SwordSlashEffect(PixelFxTimeline timeline, PixelPainter painter, uint[] sparks)
             : base(timeline.Settings.seed, default, 0, (sparks[0], sparks[1], sparks[2], sparks[3]))
         {
+            this.painter = painter;
             full = timeline.Quality == PixelFxQuality.Full;
             painter.LightStrength = timeline.Settings.glow;
             colors = Array.ConvertAll(timeline.Settings.palette, c => Hex(PixelFxLibrary.Pack(c)));
@@ -60,10 +70,9 @@ namespace PixelFx
             }
         }
 
-        private void Render(byte[] pixels, double sample)
+        internal void Draw(double sample)
         {
             Advance(sample);
-            painter.Clear();
             DrawArc(echo, echoColors);
             DrawArc(blade, colors);
             double age = time - Sweep * 0.6;
@@ -79,8 +88,6 @@ namespace PixelFx
                 painter.Glow(head.X, head.Y, 40, colors[3], 0.5 * (1 - time / 0.3));
             }
             if (full) DrawParticles(painter);
-            painter.FadeLightEdges();
-            painter.Composite(pixels, true, false, roundRgb: true);
         }
 
         private void DrawArc(MeleeSlash arc, uint[] ramp)

@@ -46,6 +46,12 @@ namespace PixelFx
             if (Id == PixelFxLibrary.ClawSwipe) result.sparkPalette = ClawSwipeEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.DaggerFlurry) result.sparkPalette = DaggerFlurryEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.SwordSlash) result.radius = SwordSlashEffect.DefaultRadius;
+            if (Id == PixelFxLibrary.DashStrike)
+            {
+                result.radius = SwordSlashEffect.DefaultRadius;
+                result.sparkPalette = DoubleSlashEffect.DefaultSparkPalette();
+                result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.CriticalHit).Defaults().palette;
+            }
             if (Id == PixelFxLibrary.Thrust) result.reach = ThrustEffect.DefaultReach;
             if (Id == PixelFxLibrary.DoubleSlash || Id == PixelFxLibrary.SpearSweep ||
                 Id == PixelFxLibrary.SpinSlash || Id == PixelFxLibrary.SwordSlash ||
@@ -100,6 +106,7 @@ namespace PixelFx
         public const string Uppercut = "melee/uppercut";
         public const string WhipCrack = "melee/whip-crack";
         public const string ArrowShot = "moves/arrow-shot";
+        public const string DashStrike = "moves/dash-strike";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -589,6 +596,13 @@ namespace PixelFx
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
                 (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),
                 ArrowShotEffect.CreateRenderer, 0x7a1f2c, 0xb8323c, 0xe8e2d6, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+            },
+            new PixelFxDefinition(DashStrike, "Dash Strike", "Moves", 1, 8f / 30, DashStrikeEffect.Duration,
+                (DashStrikeEffect.Width, DashStrikeEffect.Height, DashStrikeEffect.OriginX, DashStrikeEffect.OriginY),
+                DashStrikeEffect.CreateRenderer,
+                0x212f6b, 0x2c58aa, 0x3a8bd8, 0x62c8f4, 0xb8c9e8, 0xe8f1ff, 0xffffff)
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
             },

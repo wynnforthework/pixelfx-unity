@@ -16,6 +16,7 @@ namespace PixelFx.Samples
         private Texture2D actorTexture;
         private float layeredTime;
         private bool animateFireballActors;
+        private bool animateDash;
 
         private void Start()
         {
@@ -49,6 +50,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Critical Hit")) Play(PixelFxLibrary.CriticalHit);
             if (GUILayout.Button("Impact Frame")) Play(PixelFxLibrary.ImpactFrame);
             if (GUILayout.Button("Arrow Shot")) PlayArrowShot();
+            if (GUILayout.Button("Dash Strike")) PlayDashStrike();
             if (GUILayout.Button("Fireball Throw")) Play(PixelFxLibrary.FireballThrow);
             if (GUILayout.Button("Shuriken")) Play(PixelFxLibrary.Shuriken);
             if (GUILayout.Button("Firework Burst")) PlayActorBuff(PixelFxLibrary.FireworkBurst, follow: false);
@@ -141,6 +143,33 @@ namespace PixelFx.Samples
             current?.Stop();
             HideActors();
             current = player.Play(effect, context: Context());
+        }
+
+        private void PlayDashStrike()
+        {
+            current?.Stop();
+            HideActors();
+            EnsureActors();
+            caster.enabled = target.enabled = true;
+            caster.transform.position = transform.position + Vector3.up;
+            target.transform.position = caster.transform.position + Vector3.right * (176f / 32);
+            current = player.Play(PixelFxLibrary.DashStrike, context: new PixelFxContext
+            {
+                Binding = new PixelFxActorBinding(caster, PixelFxLayer.Upper, follow: false),
+                Hits = new[] { new PixelFxHit(target.transform.position, 1, new PixelFxActorBinding(target, PixelFxLayer.Upper)) },
+            });
+            layeredTime = 0;
+            animateDash = true;
+            current.Completed += _ => HideActors();
+        }
+
+        // The sample drives its own actor. The effect never changes the game's transforms.
+        private void MoveDashActor()
+        {
+            float t = layeredTime;
+            float x = t < 0.16f ? Mathf.Lerp(8, 116, t / 0.16f) : Mathf.Lerp(116, 0, (t - 1.32f) / 0.42f);
+            float hop = Mathf.Sin(Mathf.PI * Mathf.Clamp01((t - 1.32f) / 0.42f)) * 18;
+            caster.transform.position = transform.position + Vector3.up + new Vector3(x, hop) / 32;
         }
 
         private void PlayArrowShot()
@@ -312,8 +341,9 @@ namespace PixelFx.Samples
 
         private void Update()
         {
-            if (!animateFireballActors || caster == null || !caster.enabled || !target.enabled) return;
+            if ((!animateFireballActors && !animateDash) || caster == null || !caster.enabled || !target.enabled) return;
             layeredTime += Time.deltaTime;
+            if (animateDash) { MoveDashActor(); return; }
             MoveActors();
         }
 
@@ -355,6 +385,7 @@ namespace PixelFx.Samples
         private void HideActors()
         {
             animateFireballActors = false;
+            animateDash = false;
             if (caster != null) caster.enabled = target.enabled = false;
             foreach (var actor in chainTargets)
                 if (actor != null) actor.enabled = false;

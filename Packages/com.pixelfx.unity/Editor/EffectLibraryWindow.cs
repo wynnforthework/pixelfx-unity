@@ -462,7 +462,8 @@ namespace PixelFx.Editor
                     Rebuild();
                     FramePreview();
                 }
-                if (previewActor != null && (selectedId == PixelFxLibrary.FireballThrow || selectedId == PixelFxLibrary.ArrowShot))
+                if (previewActor != null && (selectedId == PixelFxLibrary.FireballThrow ||
+                    selectedId == PixelFxLibrary.ArrowShot || selectedId == PixelFxLibrary.DashStrike))
                 {
                     int role = EditorGUILayout.Popup(actorIsTarget ? 1 : 0, ActorRoles, EditorStyles.toolbarPopup, GUILayout.Width(62));
                     if ((role == 1) != actorIsTarget)
@@ -571,6 +572,8 @@ namespace PixelFx.Editor
             if (draft.palette == null || draft.palette.Length != defaults.palette.Length) draft.palette = defaults.palette;
             if (defaults.sparkPalette != null && draft.sparkPalette?.Length != defaults.sparkPalette.Length)
                 draft.sparkPalette = defaults.sparkPalette;
+            if (defaults.impactPalette != null && draft.impactPalette?.Length != defaults.impactPalette.Length)
+                draft.impactPalette = defaults.impactPalette;
             if (defaults.cloudPalette != null && draft.cloudPalette?.Length != defaults.cloudPalette.Length)
                 draft.cloudPalette = defaults.cloudPalette;
             if (defaults.rainPalette != null && draft.rainPalette?.Length != defaults.rainPalette.Length)
@@ -600,6 +603,7 @@ namespace PixelFx.Editor
             quality = (PixelFxQuality)EditorGUILayout.EnumPopup("Preview Quality", quality);
             DrawPalette("Palette", draft.palette);
             if (defaults.sparkPalette != null) DrawPalette("Spark Palette", draft.sparkPalette);
+            if (defaults.impactPalette != null) DrawPalette("Impact Palette", draft.impactPalette);
             if (defaults.cloudPalette != null) DrawPalette("Cloud Palette", draft.cloudPalette);
             if (defaults.rainPalette != null) DrawPalette("Rain Palette", draft.rainPalette);
             if (defaults.copperPalette != null) DrawPalette("Copper Palette", draft.copperPalette);
@@ -628,6 +632,7 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.Thrust:
                     draft.reach = EditorGUILayout.Slider("Reach (px)", draft.reach, ThrustEffect.MinReach, ThrustEffect.MaxReach);
                     break;
+                case PixelFxLibrary.DashStrike:
                 case PixelFxLibrary.SwordSlash:
                     draft.radius = EditorGUILayout.Slider("Radius (px)", draft.radius, SwordSlashEffect.MinRadius, SwordSlashEffect.MaxRadius);
                     break;

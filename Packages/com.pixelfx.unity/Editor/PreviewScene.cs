@@ -128,6 +128,11 @@ namespace PixelFx.Editor
             if (actor != null)
             {
                 var destination = staged && actorIsTarget ? Vector3.right * landing.x : Vector3.zero;
+                if (id == PixelFxLibrary.DashStrike)
+                {
+                    int actorX = actorIsTarget ? DashStrikeEffect.TargetX : DashStrikeEffect.CutX;
+                    destination = Vector3.right * (actorX / 32f * (settings?.scale ?? 1));
+                }
                 var delta = destination - actor.transform.position;
                 actor.transform.position = destination;
                 actorBounds.center += delta;
@@ -136,7 +141,7 @@ namespace PixelFx.Editor
                     var middle = new PixelFxActorBinding(actorRenderer, PixelFxLayer.Middle, root, follow: false);
                     var upper = new PixelFxActorBinding(actorRenderer, PixelFxLayer.Upper, root, follow: false);
                     if (!staged)
-                        context.Binding = hitFlash ? upper : middle;
+                        context.Binding = hitFlash || id == PixelFxLibrary.DashStrike ? upper : middle;
                     else if (actorIsTarget)
                     {
                         targetAnchor.position = landing;

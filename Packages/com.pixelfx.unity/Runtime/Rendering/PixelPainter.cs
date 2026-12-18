@@ -20,6 +20,21 @@ namespace PixelFx
             light = new uint[color.Length];
         }
 
+        // A child cue draws into the parent's color and light buffers. Local coordinates
+        // change, while clipping and ordered dithering stay in the parent pixel grid.
+        private PixelPainter(PixelPainter parent, int x, int y)
+        {
+            width = parent.width;
+            height = parent.height;
+            originX = parent.originX + x;
+            originY = parent.originY + y;
+            color = parent.color;
+            light = parent.light;
+            LightStrength = parent.LightStrength;
+        }
+
+        internal PixelPainter Offset(int x, int y = 0) => new PixelPainter(this, x, y);
+
         internal double LightStrength { get; set; } = 1;
         internal void Clear()
         {
