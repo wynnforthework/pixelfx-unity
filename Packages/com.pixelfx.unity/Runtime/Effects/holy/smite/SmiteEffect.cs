@@ -28,7 +28,9 @@ namespace PixelFx
         private SmiteEffect(PixelFxTimeline timeline)
         {
             var settings = timeline.Settings;
-            painter = new PixelPainter(Width, Height, OriginX, OriginY) { LightStrength = settings.glow };
+            var (width, height, originX, originY) = timeline.Definition.Canvas;
+            painter = new PixelPainter(width, height, originX + timeline.Definition.TargetFootX, originY)
+                { LightStrength = settings.glow };
             colors = Array.ConvertAll(settings.palette, c => Hex(PixelFxLibrary.Pack(c)));
             full = timeline.Quality == PixelFxQuality.Full;
             random = new PixelFxRandom(settings.seed);
@@ -71,10 +73,13 @@ namespace PixelFx
             return (pixels, stage, t, strength) => render(pixels, stage, t, strength, PixelFxRenderPass.Combined);
         }
 
-        internal static PixelFxLayerRenderer CreateLayerRenderer(PixelFxTimeline timeline)
+        internal static PixelFxLayerRenderer CreateLayerRenderer(PixelFxTimeline timeline) =>
+            CreateLayerRenderer(timeline, roundRgb: false);
+
+        internal static PixelFxLayerRenderer CreateLayerRenderer(PixelFxTimeline timeline, bool roundRgb)
         {
             var effect = new SmiteEffect(timeline);
-            return (pixels, _, t, _, pass) => effect.Render(pixels, t, pass);
+            return (pixels, _, t, _, pass) => effect.Render(pixels, t, pass, roundRgb);
         }
 
         private static double Clamp(double t) => Max(0, Min(1, t));
@@ -86,7 +91,7 @@ namespace PixelFx
             return Top - 6 + (6 - Top) * u * u * u;
         }
 
-        private void Render(byte[] pixels, double sample, PixelFxRenderPass pass)
+        private void Render(byte[] pixels, double sample, PixelFxRenderPass pass, bool roundRgb)
         {
             Advance(sample);
             painter.Clear();
@@ -119,7 +124,7 @@ namespace PixelFx
                 DrawFlash(-8, 40, White, 0.9, 0.12);
             }
             painter.FadeLightEdges();
-            painter.Composite(pixels, true, false);
+            painter.Composite(pixels, true, false, roundRgb);
         }
 
         private void DrawMark()

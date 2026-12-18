@@ -18,6 +18,8 @@ namespace PixelFx.Samples
         private bool animateFireballActors;
         private bool animateDash;
         private bool animatePound;
+        private bool animateSmite;
+        private Color targetColor;
 
         private void Start()
         {
@@ -88,6 +90,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Healing Ring")) PlayActorBuff(PixelFxLibrary.HealingRing);
             if (GUILayout.Button("Holy Pillar")) PlayActorBuff(PixelFxLibrary.HolyPillar);
             if (GUILayout.Button("Smite")) PlayActorBuff(PixelFxLibrary.Smite);
+            if (GUILayout.Button("Holy Smite")) PlayHolySmite();
             if (GUILayout.Button("Sunburst")) Play(PixelFxLibrary.Sunburst);
             if (GUILayout.Button("Feather Burst")) PlayActorBuff(PixelFxLibrary.FeatherBurst);
             if (GUILayout.Button("Resurrection")) PlayActorBuff(PixelFxLibrary.Resurrection);
@@ -146,6 +149,35 @@ namespace PixelFx.Samples
             current?.Stop();
             HideActors();
             current = player.Play(effect, context: Context());
+        }
+
+        private void PlayHolySmite()
+        {
+            current?.Stop();
+            HideActors();
+            EnsureActors();
+            caster.enabled = target.enabled = true;
+            animateSmite = true;
+            layeredTime = 0;
+            targetColor = target.color;
+            target.transform.position = transform.position + Vector3.right * (118f / 32);
+            MoveSmiteActors();
+            current = player.Play(PixelFxLibrary.HolySmite, context: new PixelFxContext
+            {
+                Binding = new PixelFxActorBinding(target, PixelFxLayer.Middle, follow: false),
+            });
+            current.Completed += _ => HideActors();
+        }
+
+        // The cast cue and temporary holy tint belong to the sample, independent of the bolt simulation.
+        private void MoveSmiteActors()
+        {
+            const float strike = 0.47f;
+            float bend = layeredTime < strike ? 0 : 1 - Mathf.InverseLerp(strike, 1.7f, layeredTime);
+            caster.transform.position = transform.position + new Vector3(5, -5) * (bend / 32);
+            target.color = layeredTime >= strike && layeredTime < 2.3f
+                ? (layeredTime < 0.52f ? Color.white : (Color)new Color32(255, 244, 192, 255))
+                : targetColor;
         }
 
         private void PlayGroundPound()
@@ -389,10 +421,12 @@ namespace PixelFx.Samples
 
         private void Update()
         {
-            if ((!animateFireballActors && !animateDash && !animatePound) || caster == null || !caster.enabled || !target.enabled) return;
+            if ((!animateFireballActors && !animateDash && !animatePound && !animateSmite)
+                || caster == null || !caster.enabled || !target.enabled) return;
             layeredTime += Time.deltaTime;
             if (animateDash) { MoveDashActor(); return; }
             if (animatePound) { MovePoundActors(); return; }
+            if (animateSmite) { MoveSmiteActors(); return; }
             MoveActors();
         }
 
@@ -436,6 +470,8 @@ namespace PixelFx.Samples
             animateFireballActors = false;
             animateDash = false;
             animatePound = false;
+            if (animateSmite && target != null) target.color = targetColor;
+            animateSmite = false;
             if (caster != null) caster.enabled = target.enabled = false;
             foreach (var actor in chainTargets)
                 if (actor != null) actor.enabled = false;

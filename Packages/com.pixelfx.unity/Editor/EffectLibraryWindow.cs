@@ -463,8 +463,8 @@ namespace PixelFx.Editor
                     FramePreview();
                 }
                 if (previewActor != null && (selectedId == PixelFxLibrary.FireballThrow ||
-                    selectedId == PixelFxLibrary.ArrowShot || selectedId == PixelFxLibrary.DashStrike || selectedId == PixelFxLibrary.EarthStomp ||
-                    selectedId == PixelFxLibrary.GroundPound))
+                    selectedId == PixelFxLibrary.ArrowShot || selectedId == PixelFxLibrary.DashStrike ||
+                    selectedId == PixelFxLibrary.GroundPound || PixelFxLibrary.Get(selectedId).TargetFootX != 0))
                 {
                     int role = EditorGUILayout.Popup(actorIsTarget ? 1 : 0, ActorRoles, EditorStyles.toolbarPopup, GUILayout.Width(62));
                     if ((role == 1) != actorIsTarget)

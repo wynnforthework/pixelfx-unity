@@ -16,6 +16,8 @@ namespace PixelFx
         internal Func<PixelFxTimeline, PixelFxLayerRenderer> CreateLayerRenderer { get; set; }
         internal PixelFxStage? LayeredStage { get; set; }
         internal PixelFxLayer? DefaultActorAnchor { get; set; }
+        // Single-stage moves drawn at a target's feet, in pixels from the caster's pivot.
+        internal int TargetFootX { get; set; }
         internal bool UsesProjectedActorMask { get; set; }
         internal bool UsesBackActorMask { get; set; }
         internal bool KeepUpright { get; set; }
@@ -118,6 +120,7 @@ namespace PixelFx
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
         public const string GroundPound = "moves/ground-pound";
+        public const string HolySmite = "moves/holy-smite";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -625,6 +628,7 @@ namespace PixelFx
                 KeepUpright = true,
                 LayeredStage = PixelFxStage.Single,
                 CreateLayerRenderer = EarthStompEffect.CreateLayerRenderer,
+                TargetFootX = EarthStompEffect.TargetX,
             },
             new PixelFxDefinition(GroundPound, "Ground Pound", "Moves", 1, 24f / 30, GroundPoundEffect.Duration,
                 (GroundPoundEffect.Width, GroundPoundEffect.Height, GroundPoundEffect.OriginX, GroundPoundEffect.OriginY),
@@ -635,6 +639,17 @@ namespace PixelFx
                 KeepUpright = true,
                 LayeredStage = PixelFxStage.Single,
                 CreateLayerRenderer = GroundPoundEffect.CreateLayerRenderer,
+            },
+            new PixelFxDefinition(HolySmite, "Holy Smite", "Moves", 1, 20f / 30, HolySmiteEffect.Duration,
+                (HolySmiteEffect.Width, HolySmiteEffect.Height, HolySmiteEffect.OriginX, HolySmiteEffect.OriginY),
+                HolySmiteEffect.CreateRenderer,
+                0x3b1d2a, 0x7a3a2c, 0xc4652e, 0xf0a040, 0xffd25e, 0xfff0a0, 0xfffbe0, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+                LayeredStage = PixelFxStage.Single,
+                CreateLayerRenderer = HolySmiteEffect.CreateLayerRenderer,
+                TargetFootX = HolySmiteEffect.TargetX,
             },
             new PixelFxDefinition(FireballThrow, "Fireball Throw", "Moves", 1, 1.57f, SmallExplosionEffect.Duration,
                 (FireballThrowEffect.Width, FireballThrowEffect.Height, FireballThrowEffect.OriginX, FireballThrowEffect.OriginY),

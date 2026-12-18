@@ -24,6 +24,7 @@ namespace PixelFx.Editor
             ValidateDashStrike();
             ValidateEarthStomp();
             ValidateGroundPound();
+            ValidateHolySmite();
             ValidatePlayback();
             ValidateVariantPlacement();
             ValidateActorLayers();
@@ -82,6 +83,25 @@ namespace PixelFx.Editor
                 }
             }
             finally { AssetDatabase.DeleteAsset(TestAsset); }
+        }
+
+        private static void ValidateHolySmite()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.HolySmite, null,
+                new PixelFxContext { Quality = PixelFxQuality.Full });
+            var render = timeline.Definition.CreateLayerRenderer(timeline);
+            var pixels = new byte[HolySmiteEffect.Width * HolySmiteEffect.Height * 4];
+            // Sample the 120 Hz cue directly. A 30 FPS surface skips the child's first three ticks.
+            render(pixels, PixelFxStage.Single, 1.0 / 120, 1, PixelFxRenderPass.Front);
+            int mark = (HolySmiteEffect.Height - 1 - (HolySmiteEffect.OriginY - 2)) * HolySmiteEffect.Width
+                + HolySmiteEffect.OriginX + HolySmiteEffect.TargetX;
+            Check(pixels[mark * 4 + 3] == 255, "Holy Smite first glint at the target's feet");
+            render(pixels, PixelFxStage.Single, 65.0 / 120, 1, PixelFxRenderPass.Back);
+            Check(pixels.All(b => b == 0), "Holy Smite ground stays clear until contact");
+            render(pixels, PixelFxStage.Single, 66.0 / 120, 1, PixelFxRenderPass.Back);
+            Check(pixels.Any(b => b != 0), "Holy Smite ground wave starts at contact");
+            render(pixels, PixelFxStage.Single, 0, 1, PixelFxRenderPass.Combined);
+            Check(pixels.All(b => b == 0), "Holy Smite rewind clears the time-zero cue");
         }
 
         private static void ValidateGroundPound()

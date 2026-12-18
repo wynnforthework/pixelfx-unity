@@ -145,9 +145,9 @@ namespace PixelFx
             Vector2 direction = context.Direction.sqrMagnitude > 0 ? context.Direction.normalized : Vector2.right;
             HitSide = direction.x < 0 ? -1 : 1;
             angle = KeepUpright ? 0 : Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-            if (id == PixelFxLibrary.EarthStomp)
+            if (definition.TargetFootX != 0)
             {
-                targetOffset = Vector3.right * (HitSide * EarthStompEffect.TargetX * Settings.scale / 32);
+                targetOffset = Vector3.right * (HitSide * definition.TargetFootX * Settings.scale / 32);
                 // A bound target supplies the foot point. Without it, Position is the caster's foot.
                 if (context.Hits?.Count > 0 && (context.Hits[0].Binding.SortingRenderer != null || context.Hits[0].Binding.Anchor != null))
                     binding = context.Hits[0].Binding;
