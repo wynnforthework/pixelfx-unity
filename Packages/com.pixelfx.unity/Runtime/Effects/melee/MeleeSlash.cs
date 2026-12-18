@@ -67,7 +67,10 @@ namespace PixelFx
         // rises towards the centre of a conical swing.
         private (double X, double Y) Edge(double u) => Project(u, radius - width * 0.3, 0);
 
-        private double Head(double elapsed) =>
+        // Split the blade, glow and dotted trail on the same tilted swing plane.
+        internal bool IsBack(double u) => Sin(first + direction * u) < 0;
+
+        internal double Head(double elapsed) =>
             elapsed >= Sweep ? Span : Span * (1 - Pow(2, -10 * (elapsed / Sweep)));
 
         internal (double X, double Y) MovingTip(double elapsed) => Edge(Head(elapsed));
@@ -95,7 +98,7 @@ namespace PixelFx
             return (r, u < 0 ? u + 2 * PI : u);
         }
 
-        internal void Draw(PixelPainter painter, uint[] colors, double time, double heat = 0)
+        internal void Draw(PixelPainter painter, uint[] colors, double time, double heat = 0, bool? back = null)
         {
             double elapsed = time - Start, life = Sweep + hold + trail;
             if (elapsed < 0 || elapsed >= life + 0.2) return;
@@ -105,11 +108,12 @@ namespace PixelFx
             if (to - from > 0.01)
             {
                 painter.Shade(X - halfX, Y - halfY, X + halfX, Y + halfY,
-                    (slash: this, from, to, age, w, colors, heat), static (x, y, s) =>
+                    (slash: this, from, to, age, w, colors, heat, back), static (x, y, s) =>
                     {
                         var (r, u) = s.slash.Unproject(x, y);
                         double depth = s.slash.radius - r;
                         if (u < s.from || u > s.to || depth < 0 || depth > s.w) return default;
+                        if (s.back.HasValue && s.slash.IsBack(u) != s.back.Value) return default;
                         double v = (u - s.from) / (s.to - s.from);
                         double thickness = s.w * (s.slash.lens
                             ? Pow(Sin(PI * v), 0.75)
@@ -125,7 +129,7 @@ namespace PixelFx
                 for (double u = from; u <= to; u += 0.3)
                 {
                     double glow = (0.22 + heat * 0.3) * (1 - age) * ((u - from) / (to - from));
-                    if (glow <= 0.004) continue;
+                    if (glow <= 0.004 || (back.HasValue && IsBack(u) != back.Value)) continue;
                     var p = Project(u, r, lift * (radius - r));
                     painter.Glow(p.X, p.Y, 5 + w, colors[colors.Length - 3], glow);
                 }
@@ -135,6 +139,7 @@ namespace PixelFx
             if (tail <= 0.02 || fade <= 0) return;
             for (double u = 0; u <= from; u += 0.6 / Max(4, radius - 0.5))
             {
+                if (back.HasValue && IsBack(u) != back.Value) continue;
                 var p = Project(u, radius - 0.5, lift * 0.5);
                 painter.Dot(p.X, p.Y, colors[2], fade * (0.4 + 0.6 * u / Span));
             }

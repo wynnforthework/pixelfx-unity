@@ -45,7 +45,8 @@ namespace PixelFx
             if (Id == PixelFxLibrary.ShieldBlock) result.sparkPalette = ShieldBlockEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.ClawSwipe) result.sparkPalette = ClawSwipeEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.DaggerFlurry) result.sparkPalette = DaggerFlurryEffect.DefaultSparkPalette();
-            if (Id == PixelFxLibrary.DoubleSlash) result.sparkPalette = DoubleSlashEffect.DefaultSparkPalette();
+            if (Id == PixelFxLibrary.DoubleSlash || Id == PixelFxLibrary.SpearSweep)
+                result.sparkPalette = DoubleSlashEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.ChargeUp) result.castDuration = ChargeUpEffect.DefaultCharge;
             if (Id == PixelFxLibrary.BallLightning || Id == PixelFxLibrary.ChainLightning ||
                 Id == PixelFxLibrary.ChargeUp || Id == PixelFxLibrary.Electrified || Id == PixelFxLibrary.LightningStrike ||
@@ -62,7 +63,7 @@ namespace PixelFx
                 result.cloudPalette = StormCloudEffect.DefaultCloudPalette();
                 result.rainPalette = StormCloudEffect.DefaultRainPalette();
             }
-            if (Id == PixelFxLibrary.HeavyLanding || Id == PixelFxLibrary.HammerSmash)
+            if (Id == PixelFxLibrary.HeavyLanding || Id == PixelFxLibrary.HammerSmash || Id == PixelFxLibrary.SpearSweep)
                 result.stone = new Color32(0x4a, 0x3f, 0x69, 255);
             if (Id == PixelFxLibrary.BulletImpact) result.height = BulletImpactEffect.DefaultHeight;
             if (Id == PixelFxLibrary.IceCrystal) result.height = IceCrystalEffect.DefaultHeight;
@@ -82,6 +83,7 @@ namespace PixelFx
         public const string DoubleSlash = "melee/double-slash";
         public const string HammerSmash = "melee/hammer-smash";
         public const string ScytheReap = "melee/scythe-reap";
+        public const string SpearSweep = "melee/spear-sweep";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -517,6 +519,15 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = ScytheReapEffect.CreateLayerRenderer,
+            },
+            new PixelFxDefinition(SpearSweep, "Spear Sweep", "Melee", 10, 5f / 30, SpearSweepEffect.Duration,
+                (SpearSweepEffect.Width, SpearSweepEffect.Height, SpearSweepEffect.OriginX, SpearSweepEffect.OriginY),
+                SpearSweepEffect.CreateRenderer,
+                0x0f2a2a, 0x18504a, 0x22806e, 0x3fb894, 0x8fe6c0, 0xdcfff0, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = SpearSweepEffect.CreateLayerRenderer,
             },
             new PixelFxDefinition(Fireball, "Fireball", "Fire", 5, 12f / 30, FireballEffect.Duration,
                 (FireballEffect.Width, FireballEffect.Height, FireballEffect.OriginX, FireballEffect.OriginY),

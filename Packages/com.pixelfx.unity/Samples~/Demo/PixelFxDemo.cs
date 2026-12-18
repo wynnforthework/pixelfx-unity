@@ -33,6 +33,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Double Slash")) PlayGroundEffect(PixelFxLibrary.DoubleSlash, groundY: -1f);
             if (GUILayout.Button("Hammer Smash")) PlayGroundEffect(PixelFxLibrary.HammerSmash, groundY: -1f);
             if (GUILayout.Button("Scythe Reap")) PlayGroundEffect(PixelFxLibrary.ScytheReap, groundY: -1f);
+            if (GUILayout.Button("Spear Sweep")) PlayGroundEffect(PixelFxLibrary.SpearSweep, groundY: -1f);
             if (GUILayout.Button("Hit Spark")) Play(PixelFxLibrary.HitSpark);
             if (GUILayout.Button("Zap Hit")) PlayZapHit();
             if (GUILayout.Button("Parry")) Play(PixelFxLibrary.Parry);
