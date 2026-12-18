@@ -38,6 +38,7 @@ namespace PixelFx
         internal readonly bool PreviewActor;
         internal readonly int HitSide;
         internal readonly PixelFxActorMask ActorMask;
+        internal bool HasReplacement { get; set; }
         internal Matrix4x4 ActorToSurface { get; set; }
         internal readonly HitFlashPart FlashPart;
         private readonly Vector3 anchor;

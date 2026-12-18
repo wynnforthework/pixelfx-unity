@@ -28,6 +28,7 @@ namespace PixelFx.Editor
             ValidatePlasmaShot();
             ValidateRocket();
             ValidateEmpBlast();
+            ValidateGlitch();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -517,6 +518,68 @@ namespace PixelFx.Editor
                 Check(Frame(77, PixelFxRenderPass.Front).Any(b => b != 0) == full &&
                     Frame(88, PixelFxRenderPass.Back).Any(b => b != 0) == full, "EMP Blast fragments and smoke");
                 Check(!Frame(96).Any(b => b != 0) && dome.SequenceEqual(Frame(23)), "EMP Blast endpoint and rewind");
+            }
+        }
+
+        private static void ValidateGlitch()
+        {
+            var context = new PixelFxContext { Quality = PixelFxQuality.Full };
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Glitch, null, context, previewActor: true);
+            using var preview = new PixelFxSurface(timeline, false);
+            byte[] Frame(int frame)
+            {
+                preview.Draw(PixelFxStage.Single, frame / 30f, 1);
+                return preview.Texture.GetRawTextureData();
+            }
+
+            // Stock actor, seed 7. The first two bursts exchange red and cyan.
+            int pixel = ((63 - 16) * 88 + 41) * 4;
+            var first = Frame(0);
+            var split = Frame(10);
+            Check(split[pixel] == 46 && split[pixel + 1] == 242 && Frame(34)[pixel] == 255,
+                "Glitch opposite channel splits");
+            Check(Frame(52)[pixel - 8] == 255 && Frame(63)[pixel - 5] == 0 &&
+                first.SequenceEqual(Frame(72)) && split.SequenceEqual(Frame(10)), "Glitch third burst, loop and rewind");
+
+            var obj = new GameObject("Glitch validation", typeof(PixelFxPlayer));
+            var actor = new GameObject("Glitch source", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            var texture = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+            texture.SetPixel(0, 0, Color.red);
+            texture.Apply();
+            var sprite = Sprite.Create(texture, new Rect(0, 0, 4, 4), Vector2.zero, 32, 0, SpriteMeshType.FullRect);
+            actor.sprite = sprite;
+            context.Binding = new PixelFxActorBinding(actor, PixelFxLayer.Upper);
+            try
+            {
+                var player = obj.GetComponent<PixelFxPlayer>();
+                var a = player.Play(PixelFxLibrary.Glitch, context: context);
+                var b = player.Play(PixelFxLibrary.Glitch, context: context);
+                a.Stop();
+                Check(actor.enabled && actor.forceRenderingOff, "Glitch overlapping replacement");
+                player.Tick(b.Duration);
+                Check(b.IsDone && !actor.forceRenderingOff, "Glitch restores source on completion");
+                context.Quality = PixelFxQuality.Simplified;
+                var c = player.Play(PixelFxLibrary.Glitch, context: context);
+                Check(actor.forceRenderingOff, "Glitch simplified replacement");
+                actor.sprite = null;
+                player.Tick(0);
+                Check(!actor.forceRenderingOff, "Glitch releases missing frame");
+                actor.sprite = sprite;
+                player.Tick(0);
+                Check(actor.forceRenderingOff, "Glitch resumes after sprite change");
+                c.Stop();
+                Check(!actor.forceRenderingOff, "Glitch restores source on stop");
+                context.Quality = PixelFxQuality.Off;
+                var off = player.Play(PixelFxLibrary.Glitch, context: context);
+                Check(!actor.forceRenderingOff && off.Duration == 2.4f, "Glitch Off leaves the actor visible");
+                off.Stop();
+            }
+            finally
+            {
+                Object.DestroyImmediate(obj);
+                Object.DestroyImmediate(actor.gameObject);
+                Object.DestroyImmediate(sprite);
+                Object.DestroyImmediate(texture);
             }
         }
 

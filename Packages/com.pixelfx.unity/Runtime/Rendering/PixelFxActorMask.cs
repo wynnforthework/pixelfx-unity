@@ -175,6 +175,26 @@ namespace PixelFx
                 return CellAt(sx, -sy, grid);
             }
 
+            // Include transparent padding in the sprite rect. Glitch indexes tears by
+            // sprite row and uses the complete rect to place its scan bar and fragments.
+            internal RectInt Bounds()
+            {
+                float left = float.PositiveInfinity, top = float.PositiveInfinity;
+                float right = float.NegativeInfinity, bottom = float.NegativeInfinity;
+                for (int i = 0; i < 4; i++)
+                {
+                    double x = grid.X + ((i & 1) == 0 ? 0 : mask.width * grid.Step);
+                    double y = grid.Y + ((i & 2) == 0 ? 0 : mask.height * grid.Step);
+                    var point = actorToSurface.MultiplyPoint3x4(new Vector3((float)x, (float)-y, 0));
+                    left = Mathf.Min(left, point.x * 32);
+                    right = Mathf.Max(right, point.x * 32);
+                    top = Mathf.Min(top, -point.y * 32);
+                    bottom = Mathf.Max(bottom, -point.y * 32);
+                }
+                int x0 = Mathf.CeilToInt(left - 0.5f), y0 = Mathf.CeilToInt(top - 0.5f);
+                return new RectInt(x0, y0, Mathf.CeilToInt(right - 0.5f) - x0, Mathf.CeilToInt(bottom - 0.5f) - y0);
+            }
+
             internal bool IsOuterEdge(double x, double y)
             {
                 var (column, row) = Cell(x, y);

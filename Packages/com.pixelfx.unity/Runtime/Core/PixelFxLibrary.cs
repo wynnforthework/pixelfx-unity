@@ -241,6 +241,7 @@ namespace PixelFx
         public const string EmpBlast = "scifi/emp-blast";
         public const string EnergyCore = "scifi/energy-core";
         public const string ForceField = "scifi/force-field";
+        public const string Glitch = "scifi/glitch";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -847,6 +848,15 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = ForceFieldEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Glitch, "Glitch", "Sci-Fi", 7, 10f / 30, GlitchEffect.Period,
+                (GlitchEffect.Width, GlitchEffect.Height, GlitchEffect.OriginX, GlitchEffect.OriginY),
+                GlitchEffect.CreateRenderer,
+                0x14101f, 0x3b1f5c, 0xff2e63, 0xff7aa8, 0x2ef2ff, 0xb4fbff, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                UsesProjectedActorMask = true,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

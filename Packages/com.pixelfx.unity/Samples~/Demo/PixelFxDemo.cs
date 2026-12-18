@@ -17,6 +17,7 @@ namespace PixelFx.Samples
         private Sprite actorSprite;
         private Texture2D actorTexture;
         private float layeredTime;
+        private bool animateGlitch;
         private bool animateField;
         private bool animateFireballActors;
         private bool animateDash;
@@ -107,6 +108,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Barrel Explosion")) PlayGroundEffect(PixelFxLibrary.BarrelExplosion, groundY: -1.5f);
             if (GUILayout.Button("Implosion")) Play(PixelFxLibrary.Implosion);
             if (GUILayout.Button("Cartoon POW")) Play(PixelFxLibrary.CartoonPow);
+            if (GUILayout.Button("Glitch")) PlayGlitch();
             if (GUILayout.Button("Hit Flash")) PlayHitFlash();
             if (GUILayout.Button("Divine Shield")) PlayActorBuff(PixelFxLibrary.DivineShield);
             if (GUILayout.Button("Blessing")) PlayActorBuff(PixelFxLibrary.Blessing);
@@ -652,6 +654,39 @@ namespace PixelFx.Samples
             current.Completed += _ => HideActors();
         }
 
+        private void PlayGlitch()
+        {
+            current?.Stop();
+            HideActors();
+            EnsureActors();
+            caster.enabled = true;
+            animateGlitch = true;
+            layeredTime = 0;
+            MoveGlitchActor();
+            var settings = PixelFxLibrary.Get(PixelFxLibrary.Glitch).Defaults();
+            settings.scale = 32f / 18; // One effect pixel per native dummy texel.
+            current = player.Play(PixelFxLibrary.Glitch, settings, new PixelFxContext
+            {
+                Binding = new PixelFxActorBinding(caster, PixelFxLayer.Upper)
+            });
+            current.Completed += _ => HideActors();
+        }
+
+        private void MoveGlitchActor()
+        {
+            // Approximate the upstream snap poses on the Demo's single rigid sprite.
+            float t = layeredTime;
+            bool a = (t >= 0.3f && t < 0.37f) || (t >= 0.44f && t < 0.53f)
+                || (t >= 1.7f && t < 1.8f) || (t >= 1.9f && t < 2);
+            bool b = (t >= 0.37f && t < 0.44f) || (t >= 1.1f && t < 1.23f)
+                || (t >= 1.8f && t < 1.9f) || (t >= 2 && t < 2.07f);
+            int lean = a ? 1 : b ? -1 : 0;
+            float crouch = (a ? 1 : t >= 1.8f && t < 1.9f ? 3 : 0) / 36f;
+            caster.transform.localRotation = Quaternion.Euler(0, 0, -lean * 5);
+            caster.transform.localScale = new Vector3(1, 1 - crouch, 1);
+            caster.transform.position = transform.position + new Vector3(3.3f + lean / 18f, -crouch, 0);
+        }
+
         private void PlayHitFlash()
         {
             current?.Stop();
@@ -699,6 +734,12 @@ namespace PixelFx.Samples
             {
                 projectileTime += Time.deltaTime;
                 projectileAnchor.position = transform.position + Vector3.right * (6 * Mathf.Clamp01(projectileTime / current.Duration));
+                return;
+            }
+            if (animateGlitch)
+            {
+                layeredTime += Time.deltaTime;
+                MoveGlitchActor();
                 return;
             }
             if (animateField)
@@ -760,11 +801,12 @@ namespace PixelFx.Samples
 
         private void HideActors()
         {
-            if (animateField && caster != null)
+            if ((animateField || animateGlitch) && caster != null)
             {
                 caster.transform.localScale = Vector3.one;
                 caster.transform.localRotation = Quaternion.identity;
             }
+            animateGlitch = false;
             animateField = false;
             animateFireballActors = false;
             animateDash = false;
