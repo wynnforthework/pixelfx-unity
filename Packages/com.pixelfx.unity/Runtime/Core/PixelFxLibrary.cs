@@ -72,6 +72,8 @@ namespace PixelFx
             }
             if (Id == PixelFxLibrary.RocketLauncher)
                 result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.SmallExplosion).Defaults().palette;
+            if (Id == PixelFxLibrary.BulletTracer)
+                result.cloudPalette = BulletTracerEffect.SmokePalette();
             if (Id == PixelFxLibrary.PistolShots)
                 result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.HitSpark).Defaults().palette;
             if (Id == PixelFxLibrary.MeteorCall)
@@ -155,6 +157,7 @@ namespace PixelFx
         public const string Uppercut = "melee/uppercut";
         public const string WhipCrack = "melee/whip-crack";
         public const string Arrow = "projectiles/arrow";
+        public const string BulletTracer = "projectiles/bullet-tracer";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -655,6 +658,10 @@ namespace PixelFx
             new PixelFxDefinition(Arrow, "Arrow", "Projectiles", 3, 1f / 30, (float)ArrowEffect.Period,
                 (ArrowEffect.Width, ArrowEffect.Height, ArrowEffect.OriginX, ArrowEffect.OriginY),
                 ArrowEffect.CreateRenderer, 0x7a1f2c, 0xb8323c, 0xe8e2d6, 0xffffff),
+            new PixelFxDefinition(BulletTracer, "Bullet Tracer", "Projectiles", 4, 6f / 30, (float)BulletTracerEffect.Period,
+                (BulletTracerEffect.Width, BulletTracerEffect.Height, BulletTracerEffect.OriginX, BulletTracerEffect.OriginY),
+                BulletTracerEffect.CreateRenderer,
+                0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff),
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
                 (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),
                 ArrowShotEffect.CreateRenderer, 0x7a1f2c, 0xb8323c, 0xe8e2d6, 0xffffff)

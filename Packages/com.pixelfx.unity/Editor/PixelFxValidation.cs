@@ -21,6 +21,7 @@ namespace PixelFx.Editor
             ValidateVariants();
             ValidateStages();
             ValidateArrow();
+            ValidateBulletTracer();
             ValidateArrowShot();
             ValidateIceLanceThrow();
             ValidateDashStrike();
@@ -271,6 +272,42 @@ namespace PixelFx.Editor
                         if (pixels[i] != 0 && (i / 4) % 112 < 56) wind = true;
                 }
                 Check(wind == (quality == PixelFxQuality.Full), "Only Full draws a wake behind the feathers");
+            }
+        }
+
+        private static void ValidateBulletTracer()
+        {
+            foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified, PixelFxQuality.Off })
+            {
+                var context = new PixelFxContext { Quality = quality, Position = Target, Direction = Vector2.down };
+                var tracer = new PixelFxTimeline(PixelFxLibrary.BulletTracer, null, context);
+                Check(Mathf.Approximately(tracer.Duration, 0.6f) && tracer.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Bullet Tracer duration and surface count");
+                if (quality == PixelFxQuality.Off) continue;
+                Check(tracer.Sample(0, 0, out var stage, out _, out var point, out var angle, out _)
+                    && stage == PixelFxStage.Single && point == Target && Mathf.Approximately(angle, -90),
+                    "Bullet Tracer anchor and direction");
+                using var surface = new PixelFxSurface(tracer, false);
+                byte[] Frame(int frame)
+                {
+                    surface.Draw(stage, frame / 30f, 1);
+                    return surface.Texture.GetRawTextureData();
+                }
+                var start = Frame(0);
+                var last = Frame(17);
+                Check(!start.SequenceEqual(last) && start.SequenceEqual(Frame(18)) && last.SequenceEqual(Frame(17)),
+                    "Bullet Tracer loop and reverse seek");
+                var settings = tracer.Settings.Copy();
+                settings.tracerSpeed = 0;
+                var still = new PixelFxTimeline(tracer.Id, settings, context);
+                using var other = new PixelFxSurface(still, false);
+                other.Draw(stage, 0, 1);
+                Check(start.SequenceEqual(other.Texture.GetRawTextureData()) == (quality == PixelFxQuality.Simplified),
+                    "Bullet Tracer spark drift only affects Full");
+                settings.tracerLength = 48;
+                using var shortened = new PixelFxSurface(new PixelFxTimeline(tracer.Id, settings, context), false);
+                shortened.Draw(stage, 0, 1);
+                Check(!start.SequenceEqual(shortened.Texture.GetRawTextureData()), "Bullet Tracer adjustable trail");
             }
         }
 

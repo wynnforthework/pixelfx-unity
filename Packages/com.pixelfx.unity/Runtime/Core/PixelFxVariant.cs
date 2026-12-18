@@ -28,6 +28,8 @@ namespace PixelFx
         [Range(0, 4)] public float castDuration = 0.95f;
         [Range(0.25f, 40)] public float flightSpeed = 10.625f;
         [Range(0.3f, 2)] public float blastSize = 1;
+        [Range(BulletTracerEffect.MinLength, BulletTracerEffect.MaxLength)] public float tracerLength = BulletTracerEffect.DefaultLength;
+        [Range(BulletTracerEffect.MinSpeed, BulletTracerEffect.MaxSpeed)] public float tracerSpeed = BulletTracerEffect.DefaultSpeed;
         [Range(0, 16)] public float spin = 3.5f;
         [Range(0, 180)] public int trailRate = 68;
         public string text;

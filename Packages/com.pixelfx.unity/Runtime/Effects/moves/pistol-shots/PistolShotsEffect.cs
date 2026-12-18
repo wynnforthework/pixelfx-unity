@@ -14,8 +14,8 @@ namespace PixelFx
             { (0.14, 17, 32), (0.42, 51, 65), (0.70, 84, 99) };
         private static readonly double[] Clock = BuildClock();
         private readonly PixelPainter canvas = new PixelPainter(Width, Height, OriginX, OriginY);
-        private readonly (PistolMuzzle Muzzle, PistolTracer Tracer, HitSparkEffect Spark)[] rounds =
-            new (PistolMuzzle, PistolTracer, HitSparkEffect)[Shots.Length];
+        private readonly (PistolMuzzle Muzzle, BulletTracerEffect Tracer, HitSparkEffect Spark)[] rounds =
+            new (PistolMuzzle, BulletTracerEffect, HitSparkEffect)[Shots.Length];
         private readonly ProjectileSmokeCloud cloud;
 
         // Accumulate the parent and child clocks just like chain.js. Rounding a
@@ -47,7 +47,7 @@ namespace PixelFx
                 int seed = unchecked(settings.seed + i * 3);
                 impact.seed = unchecked(seed + 2);
                 rounds[i] = (new PistolMuzzle(muzzleCanvas, seed, fire, full),
-                    new PistolTracer(tracerCanvas, unchecked(seed + 1), fire),
+                    new BulletTracerEffect(tracerCanvas, unchecked(seed + 1), fire),
                     new HitSparkEffect(impact, full, impactCanvas, height: 28));
             }
         }

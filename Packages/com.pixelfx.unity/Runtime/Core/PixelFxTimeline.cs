@@ -91,7 +91,14 @@ namespace PixelFx
             Settings.blastSize = Limit(Settings.blastSize, 0.3f, 2, 1);
             Settings.spin = Limit(Settings.spin, 0, 16, 3.5f);
             Settings.trailRate = Mathf.Clamp(Settings.trailRate, 0, 180);
-            if (id == PixelFxLibrary.ImpactFrame)
+            if (id == PixelFxLibrary.BulletTracer)
+            {
+                Settings.tracerLength = Limit(Settings.tracerLength, BulletTracerEffect.MinLength, BulletTracerEffect.MaxLength,
+                    BulletTracerEffect.DefaultLength);
+                Settings.tracerSpeed = Limit(Settings.tracerSpeed, BulletTracerEffect.MinSpeed, BulletTracerEffect.MaxSpeed,
+                    BulletTracerEffect.DefaultSpeed);
+            }
+            else if (id == PixelFxLibrary.ImpactFrame)
                 Settings.lines = Mathf.Clamp(Settings.lines, 1, ImpactFrameEffect.MaxLines);
             else if (id == PixelFxLibrary.SpinSlash)
                 Settings.radius = Limit(Settings.radius, SpinSlashEffect.MinRadius, SpinSlashEffect.MaxRadius, SpinSlashEffect.DefaultRadius);

@@ -624,12 +624,19 @@ namespace PixelFx.Editor
             if (defaults.impactPalette != null) DrawPalette(combo ? "Heavy Cleave Palette" : "Impact Palette", draft.impactPalette);
             if (!combo && defaults.glowPalette != null)
                 DrawPalette(selectedId == PixelFxLibrary.IceLanceThrow ? "Charge Palette" : "Glow Palette", draft.glowPalette);
-            if (defaults.cloudPalette != null) DrawPalette("Cloud Palette", draft.cloudPalette);
+            if (defaults.cloudPalette != null)
+                DrawPalette(selectedId == PixelFxLibrary.BulletTracer ? "Smoke Palette" : "Cloud Palette", draft.cloudPalette);
             if (defaults.rainPalette != null) DrawPalette("Rain Palette", draft.rainPalette);
             if (defaults.copperPalette != null) DrawPalette("Copper Palette", draft.copperPalette);
             if (defaults.steelPalette != null) DrawPalette("Steel Palette", draft.steelPalette);
             switch (selectedId)
             {
+                case PixelFxLibrary.BulletTracer:
+                    draft.tracerLength = EditorGUILayout.Slider("Trail Length (px)", draft.tracerLength,
+                        BulletTracerEffect.MinLength, BulletTracerEffect.MaxLength);
+                    draft.tracerSpeed = EditorGUILayout.Slider(new GUIContent("Spark Speed", "Speed in pixels per second used for spark drift in Full quality."),
+                        draft.tracerSpeed, BulletTracerEffect.MinSpeed, BulletTracerEffect.MaxSpeed);
+                    break;
                 case PixelFxLibrary.ImpactFrame:
                     draft.lines = EditorGUILayout.IntSlider("Burst Lines", draft.lines, 1, ImpactFrameEffect.MaxLines);
                     break;
