@@ -43,6 +43,7 @@ namespace PixelFx
         private readonly Vector3 anchor;
         private readonly PixelFxActorBinding binding, castBinding;
         private readonly PixelFxActorBinding dashTarget;
+        private readonly Vector3 targetOffset;
         private readonly float angle;
         internal readonly ProjectileTimeline Projectile;
 
@@ -66,6 +67,8 @@ namespace PixelFx
                 Settings.sparkPalette = defaults.sparkPalette;
             if (defaults.impactPalette != null && Settings.impactPalette?.Length != defaults.impactPalette.Length)
                 Settings.impactPalette = defaults.impactPalette;
+            if (defaults.glowPalette != null && Settings.glowPalette?.Length != defaults.glowPalette.Length)
+                Settings.glowPalette = defaults.glowPalette;
             if (defaults.cloudPalette != null && Settings.cloudPalette?.Length != defaults.cloudPalette.Length)
                 Settings.cloudPalette = defaults.cloudPalette;
             if (defaults.rainPalette != null && Settings.rainPalette?.Length != defaults.rainPalette.Length)
@@ -114,6 +117,8 @@ namespace PixelFx
                 Settings.height = Limit(Settings.height, BlizzardVortexEffect.MinHeight, BlizzardVortexEffect.MaxHeight, BlizzardVortexEffect.DefaultHeight);
             else if (id == PixelFxLibrary.IceCrystal)
                 Settings.height = Limit(Settings.height, IceCrystalEffect.MinHeight, IceCrystalEffect.MaxHeight, IceCrystalEffect.DefaultHeight);
+            else if (id == PixelFxLibrary.EarthStomp)
+                Settings.height = Limit(Settings.height, EarthStompEffect.MinHeight, EarthStompEffect.MaxHeight, EarthStompEffect.DefaultHeight);
             else if (id == PixelFxLibrary.IceSpikes)
             {
                 Settings.reach = Limit(Settings.reach, IceSpikesEffect.MinReach, IceSpikesEffect.MaxReach, IceSpikesEffect.DefaultReach);
@@ -138,6 +143,15 @@ namespace PixelFx
             Vector2 direction = context.Direction.sqrMagnitude > 0 ? context.Direction.normalized : Vector2.right;
             HitSide = direction.x < 0 ? -1 : 1;
             angle = KeepUpright ? 0 : Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            if (id == PixelFxLibrary.EarthStomp)
+            {
+                targetOffset = Vector3.right * (HitSide * EarthStompEffect.TargetX * Settings.scale / 32);
+                // A bound target supplies the foot point. Without it, Position is the caster's foot.
+                if (context.Hits?.Count > 0 && (context.Hits[0].Binding.SortingRenderer != null || context.Hits[0].Binding.Anchor != null))
+                    binding = context.Hits[0].Binding;
+                anchor = binding.PositionOr(context.LandingPoint ?? (castBinding.PositionOr(context.Position, PixelFxLayer.Lower)
+                    + targetOffset), PixelFxLayer.Lower);
+            }
             if (id == PixelFxLibrary.ArrowShot)
             {
                 if (castBinding.SortingRenderer == null && castBinding.Anchor == null) castBinding = binding;
@@ -169,6 +183,7 @@ namespace PixelFx
         {
             localTime = seconds * Settings.playbackSpeed;
             position = Id != PixelFxLibrary.DashStrike && binding.Follow ? binding.PositionOr(anchor, Definition.DefaultActorAnchor) : anchor;
+            position -= targetOffset;
             angle = this.angle;
             strength = 1;
             stage = PixelFxStage.Single;

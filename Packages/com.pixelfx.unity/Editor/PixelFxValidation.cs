@@ -22,6 +22,7 @@ namespace PixelFx.Editor
             ValidateStages();
             ValidateArrowShot();
             ValidateDashStrike();
+            ValidateEarthStomp();
             ValidatePlayback();
             ValidateVariantPlacement();
             ValidateActorLayers();
@@ -80,6 +81,42 @@ namespace PixelFx.Editor
                 }
             }
             finally { AssetDatabase.DeleteAsset(TestAsset); }
+        }
+
+        private static void ValidateEarthStomp()
+        {
+            var target = new GameObject("Stomp target", typeof(SpriteRenderer));
+            var host = new GameObject("Stomp player", typeof(PixelFxPlayer));
+            try
+            {
+                var actor = target.GetComponent<SpriteRenderer>();
+                actor.sortingOrder = 17;
+                target.transform.position = new Vector3(-3.5f, 2);
+                var context = new PixelFxContext
+                {
+                    Quality = PixelFxQuality.Full,
+                    Direction = Vector2.left,
+                    Binding = new PixelFxActorBinding(actor, PixelFxLayer.Middle, target.transform),
+                };
+                var player = host.GetComponent<PixelFxPlayer>();
+                var handle = player.Play(PixelFxLibrary.EarthStomp, context: context);
+                player.Tick(0.5f);
+                var layers = Object.FindObjectsOfType<SpriteRenderer>()
+                    .Where(r => r.name == "PixelFX " + PixelFxLibrary.EarthStomp).OrderBy(r => r.sortingOrder).ToArray();
+                Check(layers.Length == 2 && layers[0].sortingOrder == 16 && layers[1].sortingOrder == 18,
+                    "Earth Stomp straddles the target");
+                Check(layers.All(r => r.flipX && r.transform.position == Vector3.up * 2), "Earth Stomp mirrored foot placement");
+                target.transform.position += Vector3.up;
+                player.Tick(0.1f);
+                Check(layers.All(r => r.transform.position == Vector3.up * 3), "Earth Stomp follows the target");
+                handle.Stop();
+                Check(layers.All(r => r == null), "Earth Stomp releases both layers");
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+                Object.DestroyImmediate(target);
+            }
         }
 
         private static void ValidateDashStrike()

@@ -120,6 +120,7 @@ namespace PixelFx.Editor
             bool arrow = id == PixelFxLibrary.ArrowShot;
             var landing = Vector3.right * distance;
             if (arrow) landing += ArrowShotTimeline.LaunchOffset * (settings?.scale ?? 1);
+            if (id == PixelFxLibrary.EarthStomp) landing = Vector3.right * (EarthStompEffect.TargetX / 32f * (settings?.scale ?? 1));
             var secondary = landing + new Vector3(2.15f, 0.75f);
             var context = new PixelFxContext { LandingPoint = landing, Quality = quality };
             if (splash) context.Hits = new[] { new PixelFxHit(landing), new PixelFxHit(secondary, 0.5f) };
@@ -128,6 +129,7 @@ namespace PixelFx.Editor
             if (actor != null)
             {
                 var destination = staged && actorIsTarget ? Vector3.right * landing.x : Vector3.zero;
+                if (id == PixelFxLibrary.EarthStomp && actorIsTarget) destination = landing;
                 if (id == PixelFxLibrary.DashStrike)
                 {
                     int actorX = actorIsTarget ? DashStrikeEffect.TargetX : DashStrikeEffect.CutX;
@@ -140,7 +142,13 @@ namespace PixelFx.Editor
                 {
                     var middle = new PixelFxActorBinding(actorRenderer, PixelFxLayer.Middle, root, follow: false);
                     var upper = new PixelFxActorBinding(actorRenderer, PixelFxLayer.Upper, root, follow: false);
-                    if (!staged)
+                    if (id == PixelFxLibrary.EarthStomp)
+                    {
+                        if (actorIsTarget)
+                            context.Binding = new PixelFxActorBinding(actorRenderer, PixelFxLayer.Middle, actor.transform, follow: false);
+                        else context.CastBinding = upper;
+                    }
+                    else if (!staged)
                         context.Binding = hitFlash || id == PixelFxLibrary.DashStrike ? upper : middle;
                     else if (actorIsTarget)
                     {

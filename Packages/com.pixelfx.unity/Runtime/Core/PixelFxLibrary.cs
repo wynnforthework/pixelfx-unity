@@ -46,6 +46,15 @@ namespace PixelFx
             if (Id == PixelFxLibrary.ClawSwipe) result.sparkPalette = ClawSwipeEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.DaggerFlurry) result.sparkPalette = DaggerFlurryEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.SwordSlash) result.radius = SwordSlashEffect.DefaultRadius;
+            if (Id == PixelFxLibrary.EarthStomp)
+            {
+                result.height = EarthStompEffect.DefaultHeight;
+                result.glowPalette = new Color[]
+                {
+                    new Color32(0x4a, 0x1a, 0x0c, 255), new Color32(0xa8, 0x40, 0x1a, 255),
+                    new Color32(0xff, 0x8a, 0x2a, 255), new Color32(0xff, 0xd2, 0x7a, 255), new Color32(0xff, 0xf4, 0xd0, 255),
+                };
+            }
             if (Id == PixelFxLibrary.DashStrike)
             {
                 result.radius = SwordSlashEffect.DefaultRadius;
@@ -107,6 +116,7 @@ namespace PixelFx
         public const string WhipCrack = "melee/whip-crack";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
+        public const string EarthStomp = "moves/earth-stomp";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -605,6 +615,15 @@ namespace PixelFx
                 0x212f6b, 0x2c58aa, 0x3a8bd8, 0x62c8f4, 0xb8c9e8, 0xe8f1ff, 0xffffff)
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
+            },
+            new PixelFxDefinition(EarthStomp, "Earth Stomp", "Moves", 1, 17f / 30, EarthStompEffect.Duration,
+                (EarthStompEffect.Width, EarthStompEffect.Height, EarthStompEffect.OriginX, EarthStompEffect.OriginY),
+                EarthStompEffect.CreateRenderer, 0x120c0c, 0x251917, 0x3b2a24, 0x553d31, 0x715440, 0x8f6e52, 0xb8966e, 0xe6d0a8)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+                LayeredStage = PixelFxStage.Single,
+                CreateLayerRenderer = EarthStompEffect.CreateLayerRenderer,
             },
             new PixelFxDefinition(FireballThrow, "Fireball Throw", "Moves", 1, 1.57f, SmallExplosionEffect.Duration,
                 (FireballThrowEffect.Width, FireballThrowEffect.Height, FireballThrowEffect.OriginX, FireballThrowEffect.OriginY),

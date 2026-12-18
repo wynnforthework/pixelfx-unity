@@ -12,6 +12,7 @@ namespace PixelFx
         public Color[] palette;
         public Color[] sparkPalette;
         public Color[] impactPalette;
+        public Color[] glowPalette;
         public Color[] cloudPalette;
         public Color[] rainPalette;
         public Color[] copperPalette;
@@ -46,6 +47,7 @@ namespace PixelFx
             copy.palette = palette == null ? null : (Color[])palette.Clone();
             copy.sparkPalette = sparkPalette == null ? null : (Color[])sparkPalette.Clone();
             copy.impactPalette = impactPalette == null ? null : (Color[])impactPalette.Clone();
+            copy.glowPalette = glowPalette == null ? null : (Color[])glowPalette.Clone();
             copy.cloudPalette = cloudPalette == null ? null : (Color[])cloudPalette.Clone();
             copy.rainPalette = rainPalette == null ? null : (Color[])rainPalette.Clone();
             copy.copperPalette = copperPalette == null ? null : (Color[])copperPalette.Clone();

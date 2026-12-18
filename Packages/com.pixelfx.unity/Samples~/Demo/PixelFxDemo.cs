@@ -51,6 +51,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Impact Frame")) Play(PixelFxLibrary.ImpactFrame);
             if (GUILayout.Button("Arrow Shot")) PlayArrowShot();
             if (GUILayout.Button("Dash Strike")) PlayDashStrike();
+            if (GUILayout.Button("Earth Stomp")) PlayEarthStomp();
             if (GUILayout.Button("Fireball Throw")) Play(PixelFxLibrary.FireballThrow);
             if (GUILayout.Button("Shuriken")) Play(PixelFxLibrary.Shuriken);
             if (GUILayout.Button("Firework Burst")) PlayActorBuff(PixelFxLibrary.FireworkBurst, follow: false);
@@ -143,6 +144,21 @@ namespace PixelFx.Samples
             current?.Stop();
             HideActors();
             current = player.Play(effect, context: Context());
+        }
+
+        private void PlayEarthStomp()
+        {
+            current?.Stop();
+            HideActors();
+            EnsureActors();
+            caster.enabled = target.enabled = true;
+            caster.transform.position = transform.position + Vector3.up;
+            target.transform.position = caster.transform.position + Vector3.right * (112f / 32);
+            current = player.Play(PixelFxLibrary.EarthStomp, context: new PixelFxContext
+            {
+                Binding = new PixelFxActorBinding(target, PixelFxLayer.Middle, follow: false),
+            });
+            current.Completed += _ => HideActors();
         }
 
         private void PlayDashStrike()

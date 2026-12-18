@@ -463,7 +463,7 @@ namespace PixelFx.Editor
                     FramePreview();
                 }
                 if (previewActor != null && (selectedId == PixelFxLibrary.FireballThrow ||
-                    selectedId == PixelFxLibrary.ArrowShot || selectedId == PixelFxLibrary.DashStrike))
+                    selectedId == PixelFxLibrary.ArrowShot || selectedId == PixelFxLibrary.DashStrike || selectedId == PixelFxLibrary.EarthStomp))
                 {
                     int role = EditorGUILayout.Popup(actorIsTarget ? 1 : 0, ActorRoles, EditorStyles.toolbarPopup, GUILayout.Width(62));
                     if ((role == 1) != actorIsTarget)
@@ -574,6 +574,8 @@ namespace PixelFx.Editor
                 draft.sparkPalette = defaults.sparkPalette;
             if (defaults.impactPalette != null && draft.impactPalette?.Length != defaults.impactPalette.Length)
                 draft.impactPalette = defaults.impactPalette;
+            if (defaults.glowPalette != null && draft.glowPalette?.Length != defaults.glowPalette.Length)
+                draft.glowPalette = defaults.glowPalette;
             if (defaults.cloudPalette != null && draft.cloudPalette?.Length != defaults.cloudPalette.Length)
                 draft.cloudPalette = defaults.cloudPalette;
             if (defaults.rainPalette != null && draft.rainPalette?.Length != defaults.rainPalette.Length)
@@ -604,6 +606,7 @@ namespace PixelFx.Editor
             DrawPalette("Palette", draft.palette);
             if (defaults.sparkPalette != null) DrawPalette("Spark Palette", draft.sparkPalette);
             if (defaults.impactPalette != null) DrawPalette("Impact Palette", draft.impactPalette);
+            if (defaults.glowPalette != null) DrawPalette("Glow Palette", draft.glowPalette);
             if (defaults.cloudPalette != null) DrawPalette("Cloud Palette", draft.cloudPalette);
             if (defaults.rainPalette != null) DrawPalette("Rain Palette", draft.rainPalette);
             if (defaults.copperPalette != null) DrawPalette("Copper Palette", draft.copperPalette);
@@ -656,6 +659,9 @@ namespace PixelFx.Editor
                     break;
                 case PixelFxLibrary.IceCrystal:
                     draft.height = EditorGUILayout.Slider("Hover Height (px)", draft.height, IceCrystalEffect.MinHeight, IceCrystalEffect.MaxHeight);
+                    break;
+                case PixelFxLibrary.EarthStomp:
+                    draft.height = EditorGUILayout.Slider("Spike Height (px)", draft.height, EarthStompEffect.MinHeight, EarthStompEffect.MaxHeight);
                     break;
                 case PixelFxLibrary.IceSpikes:
                     draft.reach = EditorGUILayout.Slider("Reach (px)", draft.reach, IceSpikesEffect.MinReach, IceSpikesEffect.MaxReach);
