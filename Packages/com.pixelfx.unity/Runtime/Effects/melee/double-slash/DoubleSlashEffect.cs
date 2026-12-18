@@ -17,7 +17,7 @@ namespace PixelFx
         private static readonly MeleeSlash Up = MeleeSlash.Through(X, Y, -0.66, -1, 62, 0.84,
             11, SecondCut, 0.06, 0.06, 0.26, lens: true);
         private static readonly double[] SliverAngles = { -2.4, -1.1, 0.2, 1.6 };
-        private readonly PixelPainter painter = new PixelPainter(Width, Height, OriginX, OriginY);
+        private readonly PixelPainter painter;
         private readonly uint[] colors;
         private readonly (double Angle, double Radius, double Speed, double Arc)[] slivers;
         private readonly PixelFxRandom emissionSeed;
@@ -32,17 +32,24 @@ namespace PixelFx
 
         internal static PixelFxFrameRenderer CreateRenderer(PixelFxTimeline timeline)
         {
-            var effect = new DoubleSlashEffect(timeline,
-                Array.ConvertAll(timeline.Settings.sparkPalette, c => Hex(PixelFxLibrary.Pack(c))));
-            return (pixels, _, sample, _) => effect.Render(pixels, sample);
+            var painter = new PixelPainter(Width, Height, OriginX, OriginY) { LightStrength = timeline.Settings.glow };
+            var effect = new DoubleSlashEffect(painter, timeline.Settings.seed, timeline.Settings.palette,
+                timeline.Settings.sparkPalette, timeline.Quality == PixelFxQuality.Full);
+            return (pixels, _, sample, _) =>
+            {
+                painter.Clear();
+                effect.Draw(sample);
+                painter.FadeLightEdges();
+                painter.Composite(pixels, true, false);
+            };
         }
 
-        private DoubleSlashEffect(PixelFxTimeline timeline, uint[] sparks)
-            : base(timeline.Settings.seed, default, 0, (sparks[0], sparks[1], sparks[2], sparks[3]))
+        internal DoubleSlashEffect(PixelPainter painter, int seed, Color[] palette, Color[] sparks, bool full)
+            : base(seed, default, 0, (Ink(sparks[0]), Ink(sparks[1]), Ink(sparks[2]), Ink(sparks[3])))
         {
-            painter.LightStrength = timeline.Settings.glow;
-            colors = Array.ConvertAll(timeline.Settings.palette, c => Hex(PixelFxLibrary.Pack(c)));
-            if (timeline.Quality == PixelFxQuality.Full)
+            this.painter = painter;
+            colors = Array.ConvertAll(palette, Ink);
+            if (full)
             {
                 slivers = new (double, double, double, double)[SliverAngles.Length];
                 for (int i = 0; i < slivers.Length; i++)
@@ -51,6 +58,8 @@ namespace PixelFx
             }
             emissionSeed = random;
         }
+
+        private static uint Ink(Color color) => Hex(PixelFxLibrary.Pack(color));
 
         protected override void ResetEmission()
         {
@@ -112,10 +121,9 @@ namespace PixelFx
                     random.Range(1, 2.2), random.Range(0.05, 0.2));
         }
 
-        private void Render(byte[] pixels, double sample)
+        internal void Draw(double sample)
         {
             Advance(sample);
-            painter.Clear();
             double heat = time >= Crossing && time < Crossing + 0.07 ? 1 : 0;
             Down.Draw(painter, colors, time, heat);
             Up.Draw(painter, colors, time, heat);
@@ -127,8 +135,6 @@ namespace PixelFx
             if (slivers != null) DrawParticles(painter);
             Light(light / 0.4, 56, colors[3], 0.45);
             Light(flash / 0.08, 18, White, 0.6);
-            painter.FadeLightEdges();
-            painter.Composite(pixels, true, false);
         }
 
         private void Glint(MeleeSlash slash)

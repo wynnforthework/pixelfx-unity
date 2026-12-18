@@ -24,6 +24,7 @@ namespace PixelFx.Samples
         private bool animateMeteor;
         private bool animatePistol;
         private bool animateRocket;
+        private bool animateCombo;
         private Color targetColor;
 
         private void Start()
@@ -41,6 +42,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Meteor Call")) PlayMeteorCall();
             if (GUILayout.Button("Pistol Shots")) PlayPistolShots();
             if (GUILayout.Button("Rocket Launcher")) PlayRocketLauncher();
+            if (GUILayout.Button("Sword Combo")) PlaySwordCombo();
             if (GUILayout.Button("Claw Swipe")) PlayGroundEffect(PixelFxLibrary.ClawSwipe, groundY: -1f);
             if (GUILayout.Button("Dagger Flurry")) PlayGroundEffect(PixelFxLibrary.DaggerFlurry, groundY: -1f);
             if (GUILayout.Button("Double Slash")) PlayGroundEffect(PixelFxLibrary.DoubleSlash, groundY: -1f);
@@ -159,6 +161,39 @@ namespace PixelFx.Samples
             current?.Stop();
             HideActors();
             current = player.Play(effect, context: Context());
+        }
+
+        private void PlaySwordCombo()
+        {
+            current?.Stop();
+            HideActors();
+            EnsureActors();
+            caster.enabled = target.enabled = true;
+            targetColor = target.color;
+            animateCombo = true;
+            layeredTime = 0;
+            MoveComboActors();
+            current = player.Play(PixelFxLibrary.SwordCombo, context: new PixelFxContext
+            {
+                Binding = new PixelFxActorBinding(caster, PixelFxLayer.Upper, follow: false),
+                Hits = new[] { new PixelFxHit(target.transform.position, 1, new PixelFxActorBinding(target, PixelFxLayer.Middle)) },
+            });
+            current.Completed += _ => HideActors();
+        }
+
+        // Only the sample moves the actors. The shared canvas stays at the initial foot point.
+        private void MoveComboActors()
+        {
+            float t = layeredTime;
+            var origin = transform.position + Vector3.down;
+            float advance = 10 * (Mathf.InverseLerp(0.30f, 0.50f, t) + Mathf.InverseLerp(0.77f, 1.04f, t));
+            float hit = t < 0.56f ? 0.06f : t < 0.66f ? 0.56f : t < 1.375f ? 0.66f : 1.375f;
+            float age = t - hit;
+            float push = age < 0 ? 0 : Mathf.Lerp(hit == 1.375f ? 3.2f : hit == 0.56f ? 1.4f : 2.8f, 0, age / 0.2f);
+            float lift = hit == 1.375f ? 8 * Mathf.Sin(Mathf.PI * Mathf.Clamp01(age / 0.32f)) : 0;
+            caster.transform.position = origin + Vector3.right * (advance / 32);
+            target.transform.position = origin + new Vector3(118 + push, lift) / 32;
+            target.color = age >= 0 && age < 0.07f ? Color.white : targetColor;
         }
 
         private const float RocketScale = 0.8f;
@@ -597,7 +632,7 @@ namespace PixelFx.Samples
         private void Update()
         {
             if ((!animateFireballActors && !animateDash && !animatePound && !animateSmite && !animateLance && !animateCall && !animateMeteor
-                && !animatePistol && !animateRocket)
+                && !animatePistol && !animateRocket && !animateCombo)
                 || caster == null || !caster.enabled || !target.enabled) return;
             layeredTime += Time.deltaTime;
             if (animateDash) { MoveDashActor(); return; }
@@ -608,6 +643,7 @@ namespace PixelFx.Samples
             if (animateMeteor) { MoveMeteorActors(); return; }
             if (animatePistol) { MovePistolActors(); return; }
             if (animateRocket) { MoveRocketActors(); return; }
+            if (animateCombo) { MoveComboActors(); return; }
             MoveActors();
         }
 
@@ -651,10 +687,11 @@ namespace PixelFx.Samples
             animateFireballActors = false;
             animateDash = false;
             animatePound = false;
-            if ((animateSmite || animateLance || animateCall || animateMeteor || animateRocket) && target != null) target.color = targetColor;
+            if ((animateSmite || animateLance || animateCall || animateMeteor || animateRocket || animateCombo) && target != null) target.color = targetColor;
             animateMeteor = false;
             animatePistol = false;
             animateRocket = false;
+            animateCombo = false;
             animateCall = false;
             animateLance = false;
             animateSmite = false;

@@ -468,7 +468,8 @@ namespace PixelFx.Editor
                 if (previewActor != null && (selectedId == PixelFxLibrary.FireballThrow ||
                     selectedId == PixelFxLibrary.ArrowShot || selectedId == PixelFxLibrary.IceLanceThrow ||
                     selectedId == PixelFxLibrary.DashStrike || selectedId == PixelFxLibrary.PistolShots ||
-                    selectedId == PixelFxLibrary.GroundPound || PixelFxLibrary.Get(selectedId).TargetFootX != 0))
+                    selectedId == PixelFxLibrary.GroundPound || selectedId == PixelFxLibrary.SwordCombo ||
+                    PixelFxLibrary.Get(selectedId).TargetFootX != 0))
                 {
                     int role = EditorGUILayout.Popup(actorIsTarget ? 1 : 0, ActorRoles, EditorStyles.toolbarPopup, GUILayout.Width(62));
                     if ((role == 1) != actorIsTarget)
@@ -608,10 +609,12 @@ namespace PixelFx.Editor
             if (selectedId != PixelFxLibrary.ImpactFrame)
                 draft.glow = EditorGUILayout.Slider("Glow", draft.glow, 0, 2);
             quality = (PixelFxQuality)EditorGUILayout.EnumPopup("Preview Quality", quality);
-            DrawPalette("Palette", draft.palette);
+            bool combo = selectedId == PixelFxLibrary.SwordCombo;
+            DrawPalette(combo ? "Sword Slash Palette" : "Palette", draft.palette);
+            if (combo) DrawPalette("Double Slash Palette", draft.glowPalette);
             if (defaults.sparkPalette != null) DrawPalette("Spark Palette", draft.sparkPalette);
-            if (defaults.impactPalette != null) DrawPalette("Impact Palette", draft.impactPalette);
-            if (defaults.glowPalette != null)
+            if (defaults.impactPalette != null) DrawPalette(combo ? "Heavy Cleave Palette" : "Impact Palette", draft.impactPalette);
+            if (!combo && defaults.glowPalette != null)
                 DrawPalette(selectedId == PixelFxLibrary.IceLanceThrow ? "Charge Palette" : "Glow Palette", draft.glowPalette);
             if (defaults.cloudPalette != null) DrawPalette("Cloud Palette", draft.cloudPalette);
             if (defaults.rainPalette != null) DrawPalette("Rain Palette", draft.rainPalette);
@@ -682,6 +685,11 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.CartoonPow:
                     draft.text = EditorGUILayout.TextField(new GUIContent("Text",
                         "Short words in the PixelFX font. Supports Latin letters, digits and selected punctuation."), draft.text ?? defaults.text);
+                    break;
+                case PixelFxLibrary.SwordCombo:
+                    draft.radius = EditorGUILayout.Slider("First Slash Radius (px)", draft.radius, SwordSlashEffect.MinRadius, SwordSlashEffect.MaxRadius);
+                    draft.bladeWidth = EditorGUILayout.Slider("Cleave Blade Width", draft.bladeWidth, 0.4f, 1.7f);
+                    draft.sparks = EditorGUILayout.Slider("Cleave Spark Density", draft.sparks, 0, 2);
                     break;
                 case PixelFxLibrary.HeavyCleave:
                     draft.bladeWidth = EditorGUILayout.Slider("Blade Width", draft.bladeWidth, 0.4f, 1.7f);

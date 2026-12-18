@@ -140,7 +140,7 @@ namespace PixelFx
                 // Mirror a leftward dash around the feet without turning the ground upside down.
                 if (timeline.Id == PixelFxLibrary.DashStrike) renderer.flipY = timeline.HitSide < 0;
                 if (timeline.Definition.TargetFootX != 0 || timeline.Id == PixelFxLibrary.GroundPound
-                    || timeline.Id == PixelFxLibrary.PistolShots)
+                    || timeline.Id == PixelFxLibrary.PistolShots || timeline.Id == PixelFxLibrary.SwordCombo)
                     renderer.flipX = timeline.HitSide < 0;
                 return (renderer, surface);
             }
@@ -178,8 +178,7 @@ namespace PixelFx
                         rotation = inverseFacing * rotation;
                     }
                     bool actorOverlay = timeline.Id == PixelFxLibrary.HitFlash && timeline.ActorMask != null;
-                    var front = timeline.Id == PixelFxLibrary.RocketLauncher && binding.Layer != PixelFxLayer.Lower
-                        ? timeline.RocketForeground : sortingRenderer;
+                    var front = timeline.FrontRenderer(binding);
                     SetPlacement(renderer, front, !actorOverlay && binding.Layer == PixelFxLayer.Lower, point, rotation);
                     if (actorOverlay)
                         HitFlashEffect.PlaceOverlay(renderer, binding.Actor, timeline.Settings.scale);

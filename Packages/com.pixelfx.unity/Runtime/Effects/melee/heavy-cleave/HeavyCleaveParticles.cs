@@ -246,17 +246,17 @@ namespace PixelFx
                         painter.Dot(p.X + 1, p.Y + 1, Scale(p.Color, 0.7));
                         break;
                     case Kind.Dust:
-                        painter.Disc(p.X, p.Y, p.Size * (0.6 + (1 - k) * 0.9), p.Color, Pow(k, 1.3) * 0.7);
+                        painter.SoftDisc(p.X, p.Y, p.Size * (0.6 + (1 - k) * 0.9), p.Color, Pow(k, 1.3) * 0.7, falloff: 0);
                         break;
                     case Kind.Smoke:
                         double age = 1 - k;
                         double r = p.Size * (0.65 + Min(1, age * 2.5) * 0.45 + age * 0.5);
                         double a = Min(1, age * 12) * Min(1, k * 2.4) * 0.7;
                         uint c = Mix(p.Color, SmokeRamp[Min(4, (int)(age * 5))], age);
-                        painter.Disc(p.X, p.Y, r, c, a * 0.45);
-                        painter.Disc(p.X + r * 0.05, p.Y + r * 0.06, r * 0.74, c, a * 0.62);
+                        painter.SoftDisc(p.X, p.Y, r, c, a * 0.45, falloff: 0);
+                        painter.SoftDisc(p.X + r * 0.05, p.Y + r * 0.06, r * 0.74, c, a * 0.62, falloff: 0);
                         if (age < 0.5)
-                            painter.Disc(p.X - r * 0.22, p.Y - r * 0.3, r * 0.5, Mix(c, White, 0.12), a * 0.4 * (1 - age * 2));
+                            painter.SoftDisc(p.X - r * 0.22, p.Y - r * 0.3, r * 0.5, Mix(c, White, 0.12), a * 0.4 * (1 - age * 2), falloff: 0);
                         break;
                 }
             }

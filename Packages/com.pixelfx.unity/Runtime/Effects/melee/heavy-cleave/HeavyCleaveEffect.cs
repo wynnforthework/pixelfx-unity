@@ -29,9 +29,9 @@ namespace PixelFx
         private double widthScale = 1, sparkScale = 1;
         private bool particlesEnabled = true;
 
-        internal HeavyCleaveEffect()
+        internal HeavyCleaveEffect(PixelPainter canvas = null)
         {
-            painter = new PixelPainter(Width, Height, OriginX, OriginY);
+            painter = canvas ?? new PixelPainter(Width, Height, OriginX, OriginY);
             while (OnSwing(Radius, span).Y < -0.5 && span < 4) span += 0.005;
             impactX = OnSwing(Radius - 2, span).X;
             (glintX, glintY) = OnSwing(Radius - 3, 0);
@@ -99,9 +99,22 @@ namespace PixelFx
         {
             painter.Clear();
             painter.LightStrength = lightStrength;
+            DrawBack();
+            DrawFront();
+            painter.FadeLightEdges();
+            painter.Composite(rgba, bottomUp, false, roundRgb: true);
+        }
+
+        internal void DrawBack()
+        {
             double age = time - ImpactTime;
             if (age >= 0) DrawFloor(age);
             DrawParticles(true);
+        }
+
+        internal void DrawFront()
+        {
+            double age = time - ImpactTime;
             if (time < Raise + 0.03) DrawGlint();
             if (age >= 0)
             {
@@ -128,10 +141,11 @@ namespace PixelFx
             DrawParticles(false);
             if (age >= 0)
             {
-                DrawLight(-6, 26, White, 0.9, 0.1, age + Step);
-                DrawLight(-12, 64, palette[4], 0.5, 0.8, age + Step);
+                // Lights spawn on the first step that crosses ImpactTime and age once on that step.
+                double lightAge = (steps - Ceiling(ImpactTime / Step) + 1) * Step;
+                DrawLight(-6, 26, White, 0.9, 0.1, lightAge);
+                DrawLight(-12, 64, palette[4], 0.5, 0.8, lightAge);
             }
-            painter.Composite(rgba, bottomUp, true);
         }
 
         private static (double X, double Y) OnSwing(double radius, double u)

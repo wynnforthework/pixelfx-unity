@@ -63,6 +63,13 @@ namespace PixelFx
                 result.sparkPalette = DoubleSlashEffect.DefaultSparkPalette();
                 result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.CriticalHit).Defaults().palette;
             }
+            if (Id == PixelFxLibrary.SwordCombo)
+            {
+                result.radius = SwordSlashEffect.DefaultRadius;
+                result.sparkPalette = DoubleSlashEffect.DefaultSparkPalette();
+                result.glowPalette = PixelFxLibrary.Get(PixelFxLibrary.DoubleSlash).Defaults().palette;
+                result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.HeavyCleave).Defaults().palette;
+            }
             if (Id == PixelFxLibrary.RocketLauncher)
                 result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.SmallExplosion).Defaults().palette;
             if (Id == PixelFxLibrary.PistolShots)
@@ -144,6 +151,7 @@ namespace PixelFx
         public const string MeteorCall = "moves/meteor-call";
         public const string PistolShots = "moves/pistol-shots";
         public const string RocketLauncher = "moves/rocket-launcher";
+        public const string SwordCombo = "moves/sword-combo";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -717,6 +725,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 CreateLayerRenderer = RocketLauncherEffect.CreateLayerRenderer,
                 TargetFootX = RocketLauncherEffect.TargetX,
+            },
+            new PixelFxDefinition(SwordCombo, "Sword Combo", "Moves", 1, 42f / 30, SwordComboEffect.Duration,
+                (SwordComboEffect.Width, SwordComboEffect.Height, SwordComboEffect.OriginX, SwordComboEffect.OriginY),
+                SwordComboEffect.CreateRenderer,
+                0x212f6b, 0x2c58aa, 0x3a8bd8, 0x62c8f4, 0xb8c9e8, 0xe8f1ff, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+                LayeredStage = PixelFxStage.Single,
+                CreateLayerRenderer = SwordComboEffect.CreateLayerRenderer,
             },
             new PixelFxDefinition(FireballThrow, "Fireball Throw", "Moves", 1, 1.57f, SmallExplosionEffect.Duration,
                 (FireballThrowEffect.Width, FireballThrowEffect.Height, FireballThrowEffect.OriginX, FireballThrowEffect.OriginY),

@@ -30,6 +30,7 @@ namespace PixelFx.Editor
             ValidateMeteorCall();
             ValidatePistolShots();
             ValidateRocketLauncher();
+            ValidateSwordCombo();
             ValidatePlayback();
             ValidateVariantPlacement();
             ValidateActorLayers();
@@ -378,6 +379,32 @@ namespace PixelFx.Editor
                 Check(Frame(35, PixelFxRenderPass.Front).Any(b => b != 0)
                     && Frame(41, PixelFxRenderPass.Back).Any(b => b != 0), "Rocket Launcher split ground impact");
                 Check(flight.SequenceEqual(Frame(31, PixelFxRenderPass.Front)), "Rocket Launcher rewind across impact");
+            }
+        }
+
+        private static void ValidateSwordCombo()
+        {
+            foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified, PixelFxQuality.Off })
+            {
+                var move = new PixelFxTimeline(PixelFxLibrary.SwordCombo, null, new PixelFxContext { Quality = quality });
+                Check(Mathf.Approximately(move.Duration, 2.975f) && move.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Sword Combo duration and surface count");
+                if (quality == PixelFxQuality.Off) continue;
+                using var surface = new PixelFxSurface(move, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+                var cross = Frame(21, PixelFxRenderPass.Front);
+                Check(Frame(3, PixelFxRenderPass.Front).Any(b => b != 0) && cross.Any(b => b != 0)
+                    && !Frame(41, PixelFxRenderPass.Back).Any(b => b != 0), "Sword Combo foreground cuts before impact");
+                var slam = Frame(42, PixelFxRenderPass.Combined);
+                Check(Frame(42, PixelFxRenderPass.Back).Any(b => b != 0)
+                    && Frame(42, PixelFxRenderPass.Front).Any(b => b != 0), "Sword Combo split slam");
+                Frame(55, PixelFxRenderPass.Combined);
+                Check(cross.SequenceEqual(Frame(21, PixelFxRenderPass.Front))
+                    && slam.SequenceEqual(Frame(42, PixelFxRenderPass.Combined)), "Sword Combo rewind across cues");
             }
         }
 

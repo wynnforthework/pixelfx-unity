@@ -93,7 +93,7 @@ namespace PixelFx
                 Settings.lines = Mathf.Clamp(Settings.lines, 1, ImpactFrameEffect.MaxLines);
             else if (id == PixelFxLibrary.SpinSlash)
                 Settings.radius = Limit(Settings.radius, SpinSlashEffect.MinRadius, SpinSlashEffect.MaxRadius, SpinSlashEffect.DefaultRadius);
-            else if (id == PixelFxLibrary.SwordSlash || id == PixelFxLibrary.DashStrike)
+            else if (id == PixelFxLibrary.SwordSlash || id == PixelFxLibrary.DashStrike || id == PixelFxLibrary.SwordCombo)
                 Settings.radius = Limit(Settings.radius, SwordSlashEffect.MinRadius, SwordSlashEffect.MaxRadius, SwordSlashEffect.DefaultRadius);
             else if (id == PixelFxLibrary.BulletImpact)
                 Settings.height = Limit(Settings.height, BulletImpactEffect.MinHeight, BulletImpactEffect.MaxHeight, BulletImpactEffect.DefaultHeight);
@@ -132,7 +132,7 @@ namespace PixelFx
             binding = context.Binding;
             if (id == PixelFxLibrary.GroundPound && binding.SortingRenderer == null && binding.Anchor == null)
                 binding = context.CastBinding;
-            if (ForegroundMove)
+            if (ForegroundMove || id == PixelFxLibrary.SwordCombo)
             {
                 if (binding.SortingRenderer == null && binding.Anchor == null) binding = context.CastBinding;
                 if (context.Hits?.Count > 0) foregroundTarget = context.Hits[0].Binding;
@@ -215,14 +215,21 @@ namespace PixelFx
                 stage = PixelFxStage.Impact;
                 return localTime >= MeteorCallEffect.DropTime;
             }
-            if (!ForegroundMove && Id != PixelFxLibrary.RocketLauncher && binding.Follow)
+            if (binding.Follow && !ForegroundMove && Id != PixelFxLibrary.RocketLauncher && Id != PixelFxLibrary.SwordCombo)
                 position = binding.PositionOr(anchor, Definition.DefaultActorAnchor) - targetOffset;
             return Projectile == null || Projectile.Sample(index, out stage, ref localTime, ref position, out angle, out strength);
         }
 
-        // The shared front texture contains the muzzle, rocket and near blast.
-        // Its rear partner contains only the far blast and always sorts against the target.
-        internal Renderer RocketForeground => PixelFxActorBinding.Foreground(castBinding, binding).SortingRenderer;
+        // One front texture spans both actors. The back texture sorts just behind the bound target.
+        internal Renderer FrontRenderer(PixelFxActorBinding layer)
+        {
+            if (layer.Layer != PixelFxLayer.Lower)
+            {
+                if (Id == PixelFxLibrary.RocketLauncher) return PixelFxActorBinding.Foreground(castBinding, binding).SortingRenderer;
+                if (Id == PixelFxLibrary.SwordCombo) return PixelFxActorBinding.Foreground(binding, foregroundTarget).SortingRenderer;
+            }
+            return layer.SortingRenderer;
+        }
 
         internal PixelFxActorBinding BindingFor(PixelFxStage stage, int index)
         {
@@ -230,6 +237,8 @@ namespace PixelFx
             {
                 case PixelFxStage.Single when Id == PixelFxLibrary.RocketLauncher && binding.SortingRenderer == null:
                     return PixelFxActorBinding.Foreground(castBinding, default);
+                case PixelFxStage.Single when Id == PixelFxLibrary.SwordCombo:
+                    return foregroundTarget.SortingRenderer != null ? foregroundTarget : binding;
                 case PixelFxStage.Single when ForegroundMove:
                     return PixelFxActorBinding.Foreground(binding, foregroundTarget);
                 case PixelFxStage.Single: return binding;
