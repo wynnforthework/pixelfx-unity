@@ -25,6 +25,7 @@ namespace PixelFx.Editor
             ValidateCannonShot();
             ValidateEnergyDisc();
             ValidateLaserBolt();
+            ValidatePlasmaShot();
             ValidateMagicMissile();
             ValidatePistolShot();
             ValidateShotgunBlast();
@@ -479,6 +480,44 @@ namespace PixelFx.Editor
                 using var variant = new PixelFxSurface(new PixelFxTimeline(missile.Id, settings, context), false);
                 variant.Draw(stage, 25f / 30, 1);
                 Check(variant.Texture.GetPixel(88, 47).a == 1, "Magic Missile variant moves the burst");
+            }
+        }
+
+        private static void ValidatePlasmaShot()
+        {
+            foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified, PixelFxQuality.Off })
+            {
+                var context = new PixelFxContext { Quality = quality, Position = Target, Direction = Vector2.up };
+                var shot = new PixelFxTimeline(PixelFxLibrary.PlasmaShot, null, context);
+                Check(shot.Duration == 0.8f && shot.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Plasma Shot cycle and surface count");
+                if (quality == PixelFxQuality.Off) continue;
+                Check(shot.Sample(0, 0, out var stage, out _, out var point, out var angle, out _)
+                    && stage == PixelFxStage.Single && point == Target && Mathf.Approximately(angle, 90),
+                    "Plasma Shot head and direction");
+                using var surface = new PixelFxSurface(shot, false);
+                byte[] Frame(int frame)
+                {
+                    surface.Draw(stage, frame / 30f, 1);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                var first = Frame(0);
+                Check(surface.Texture.GetPixel(108, 29).a == 1, "Plasma Shot solid core");
+                var last = Frame(23);
+                Check(!first.SequenceEqual(last) && first.SequenceEqual(Frame(24)) && last.SequenceEqual(Frame(23)),
+                    "Plasma Shot wraps the corona and restores the tail on rewind");
+                var settings = shot.Settings.Copy();
+                settings.plasmaSpeed = 0;
+                using var still = new PixelFxSurface(new PixelFxTimeline(shot.Id, settings, context), false);
+                still.Draw(stage, 0, 1);
+                Check(first.SequenceEqual(still.Texture.GetRawTextureData()) == (quality == PixelFxQuality.Simplified),
+                    "Plasma Shot speed affects only Full spark drift");
+                settings.plasmaSize = PlasmaShotEffect.MaxSize;
+                using var large = new PixelFxSurface(new PixelFxTimeline(shot.Id, settings, context), false);
+                large.Draw(stage, 0, 1);
+                Check(!still.Texture.GetRawTextureData().SequenceEqual(large.Texture.GetRawTextureData()),
+                    "Plasma Shot core size affects both visible qualities");
             }
         }
 

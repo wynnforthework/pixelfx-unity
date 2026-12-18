@@ -114,6 +114,13 @@ namespace PixelFx
                 Settings.reach = Limit(Settings.reach, MagicMissileEffect.MinReach, MagicMissileEffect.MaxReach,
                     MagicMissileEffect.DefaultReach);
             }
+            else if (id == PixelFxLibrary.PlasmaShot)
+            {
+                Settings.plasmaSize = Limit(Settings.plasmaSize, PlasmaShotEffect.MinSize, PlasmaShotEffect.MaxSize,
+                    PlasmaShotEffect.DefaultSize);
+                Settings.plasmaSpeed = Limit(Settings.plasmaSpeed, PlasmaShotEffect.MinSpeed, PlasmaShotEffect.MaxSpeed,
+                    PlasmaShotEffect.DefaultSpeed);
+            }
             else if (id == PixelFxLibrary.LaserBolt)
                 Settings.laserLength = Limit(Settings.laserLength, LaserBoltEffect.MinLength, LaserBoltEffect.MaxLength,
                     LaserBoltEffect.DefaultLength);

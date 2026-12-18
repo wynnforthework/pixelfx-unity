@@ -228,6 +228,7 @@ namespace PixelFx
         public const string PistolShot = "projectiles/muzzle-pistol";
         public const string ShotgunBlast = "projectiles/muzzle-shotgun";
         public const string SmgBurst = "projectiles/muzzle-smg";
+        public const string PlasmaShot = "projectiles/plasma-shot";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -798,6 +799,10 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 KeepUpright = true,
             },
+            new PixelFxDefinition(PlasmaShot, "Plasma Shot", "Projectiles", 3, 6f / 30, PlasmaShotEffect.Period,
+                (PlasmaShotEffect.Width, PlasmaShotEffect.Height, PlasmaShotEffect.OriginX, PlasmaShotEffect.OriginY),
+                PlasmaShotEffect.CreateRenderer,
+                0x061a1c, 0x0b3b34, 0x0f6a4a, 0x18a05a, 0x3fd46a, 0x8cf57e, 0xd6ffc4, 0xffffff),
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
                 (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),
                 ArrowShotEffect.CreateRenderer, 0x7a1f2c, 0xb8323c, 0xe8e2d6, 0xffffff)

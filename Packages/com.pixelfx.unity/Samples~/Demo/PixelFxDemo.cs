@@ -52,6 +52,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Signal Flare")) PlayGroundEffect(PixelFxLibrary.SignalFlare, groundY: -2.8f, scale: 0.8f);
             if (GUILayout.Button("Homing Missile")) PlayGroundEffect(PixelFxLibrary.HomingMissile, groundY: -1.5f);
             if (GUILayout.Button("Laser Bolt")) PlayProjectile(PixelFxLibrary.LaserBolt);
+            if (GUILayout.Button("Plasma Shot")) PlayProjectile(PixelFxLibrary.PlasmaShot);
             if (GUILayout.Button("Pistol Shot")) PlayGroundEffect(PixelFxLibrary.PistolShot, groundY: -1f);
             if (GUILayout.Button("Shotgun Blast")) PlayGroundEffect(PixelFxLibrary.ShotgunBlast, groundY: -1f);
             if (GUILayout.Button("SMG Burst")) PlayGroundEffect(PixelFxLibrary.SmgBurst, groundY: -1f);

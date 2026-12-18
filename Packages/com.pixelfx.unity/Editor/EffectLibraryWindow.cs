@@ -656,6 +656,13 @@ namespace PixelFx.Editor
                     draft.reach = EditorGUILayout.Slider("Reach (px)", draft.reach,
                         MagicMissileEffect.MinReach, MagicMissileEffect.MaxReach);
                     break;
+                case PixelFxLibrary.PlasmaShot:
+                    draft.plasmaSize = EditorGUILayout.Slider("Core Size (px)", draft.plasmaSize,
+                        PlasmaShotEffect.MinSize, PlasmaShotEffect.MaxSize);
+                    draft.plasmaSpeed = EditorGUILayout.Slider(
+                        new GUIContent("Spark Speed", "Backward spark drift in pixels per second at Full quality."),
+                        draft.plasmaSpeed, PlasmaShotEffect.MinSpeed, PlasmaShotEffect.MaxSpeed);
+                    break;
                 case PixelFxLibrary.LaserBolt:
                     draft.laserLength = EditorGUILayout.Slider("Beam Length (px)", draft.laserLength,
                         LaserBoltEffect.MinLength, LaserBoltEffect.MaxLength);

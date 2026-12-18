@@ -30,6 +30,8 @@ namespace PixelFx
         [Range(0.3f, 2)] public float blastSize = 1;
         [Range(BulletTracerEffect.MinLength, BulletTracerEffect.MaxLength)] public float tracerLength = BulletTracerEffect.DefaultLength;
         [Range(BulletTracerEffect.MinSpeed, BulletTracerEffect.MaxSpeed)] public float tracerSpeed = BulletTracerEffect.DefaultSpeed;
+        [Range(PlasmaShotEffect.MinSize, PlasmaShotEffect.MaxSize)] public float plasmaSize = PlasmaShotEffect.DefaultSize;
+        [Range(PlasmaShotEffect.MinSpeed, PlasmaShotEffect.MaxSpeed)] public float plasmaSpeed = PlasmaShotEffect.DefaultSpeed;
         [Range(LaserBoltEffect.MinLength, LaserBoltEffect.MaxLength)] public float laserLength = LaserBoltEffect.DefaultLength;
         [Range(EnergyDiscEffect.MinRadius, EnergyDiscEffect.MaxRadius)] public float discRadius = EnergyDiscEffect.DefaultRadius;
         [Range(EnergyDiscEffect.MinTeeth, EnergyDiscEffect.MaxTeeth)] public int discTeeth = EnergyDiscEffect.DefaultTeeth;
