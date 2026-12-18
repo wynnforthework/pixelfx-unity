@@ -24,6 +24,7 @@ namespace PixelFx.Editor
             ValidateBulletTracer();
             ValidateCannonShot();
             ValidateEnergyDisc();
+            ValidateLaserBolt();
             ValidateSignalFlare();
             ValidateHomingMissile();
             ValidateArrowShot();
@@ -312,6 +313,42 @@ namespace PixelFx.Editor
                 using var shortened = new PixelFxSurface(new PixelFxTimeline(tracer.Id, settings, context), false);
                 shortened.Draw(stage, 0, 1);
                 Check(!start.SequenceEqual(shortened.Texture.GetRawTextureData()), "Bullet Tracer adjustable trail");
+            }
+        }
+
+        private static void ValidateLaserBolt()
+        {
+            foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified, PixelFxQuality.Off })
+            {
+                var context = new PixelFxContext { Quality = quality, Position = Target, Direction = Vector2.up };
+                var bolt = new PixelFxTimeline(PixelFxLibrary.LaserBolt, null, context);
+                Check(bolt.Duration == 0.5f && bolt.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Laser Bolt cycle and surface count");
+                if (quality == PixelFxQuality.Off) continue;
+                Check(bolt.Sample(0, 0, out var stage, out _, out var point, out var angle, out _)
+                    && stage == PixelFxStage.Single && point == Target && Mathf.Approximately(angle, 90),
+                    "Laser Bolt head and facing");
+                using var surface = new PixelFxSurface(bolt, false);
+                byte[] Frame(int frame)
+                {
+                    surface.Draw(stage, frame / 30f, 1);
+                    return surface.Texture.GetRawTextureData();
+                }
+                var start = Frame(0);
+                var last = Frame(14);
+                Check(!start.SequenceEqual(last) && start.SequenceEqual(Frame(15)) && last.SequenceEqual(Frame(14)),
+                    "Laser Bolt loop and reverse seek");
+                var settings = bolt.Settings.Copy();
+                settings.seed = 17;
+                using var reseeded = new PixelFxSurface(new PixelFxTimeline(bolt.Id, settings, context), false);
+                reseeded.Draw(stage, 0, 1);
+                Check(start.SequenceEqual(reseeded.Texture.GetRawTextureData()) == (quality == PixelFxQuality.Simplified),
+                    "Laser Bolt seeded dashes only appear in Full");
+                settings.laserLength = 80;
+                using var longer = new PixelFxSurface(new PixelFxTimeline(bolt.Id, settings, context), false);
+                longer.Draw(stage, 0, 1);
+                Check(longer.Texture.GetPixel(32, 15).a == 1 && longer.Texture.GetPixel(109, 15).a == 1,
+                    "Laser Bolt length extends the beam behind its fixed head");
             }
         }
 

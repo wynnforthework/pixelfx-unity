@@ -98,6 +98,9 @@ namespace PixelFx
                 Settings.tracerSpeed = Limit(Settings.tracerSpeed, BulletTracerEffect.MinSpeed, BulletTracerEffect.MaxSpeed,
                     BulletTracerEffect.DefaultSpeed);
             }
+            else if (id == PixelFxLibrary.LaserBolt)
+                Settings.laserLength = Limit(Settings.laserLength, LaserBoltEffect.MinLength, LaserBoltEffect.MaxLength,
+                    LaserBoltEffect.DefaultLength);
             else if (id == PixelFxLibrary.EnergyDisc)
             {
                 Settings.discRadius = Limit(Settings.discRadius, EnergyDiscEffect.MinRadius, EnergyDiscEffect.MaxRadius,

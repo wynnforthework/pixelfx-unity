@@ -632,6 +632,10 @@ namespace PixelFx.Editor
                 DrawPalette(selectedId == PixelFxLibrary.CannonShot ? "Iron Palette" : "Steel Palette", draft.steelPalette);
             switch (selectedId)
             {
+                case PixelFxLibrary.LaserBolt:
+                    draft.laserLength = EditorGUILayout.Slider("Beam Length (px)", draft.laserLength,
+                        LaserBoltEffect.MinLength, LaserBoltEffect.MaxLength);
+                    break;
                 case PixelFxLibrary.EnergyDisc:
                     draft.discRadius = EditorGUILayout.Slider("Disc Radius (px)", draft.discRadius,
                         EnergyDiscEffect.MinRadius, EnergyDiscEffect.MaxRadius);

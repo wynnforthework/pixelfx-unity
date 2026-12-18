@@ -206,6 +206,7 @@ namespace PixelFx
         public const string EnergyDisc = "projectiles/energy-disc";
         public const string SignalFlare = "projectiles/flare";
         public const string HomingMissile = "projectiles/homing-missile";
+        public const string LaserBolt = "projectiles/laser-bolt";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -740,6 +741,10 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 KeepUpright = true,
             },
+            new PixelFxDefinition(LaserBolt, "Laser Bolt", "Projectiles", 2, 4f / 30, LaserBoltEffect.Period,
+                (LaserBoltEffect.Width, LaserBoltEffect.Height, LaserBoltEffect.OriginX, LaserBoltEffect.OriginY),
+                LaserBoltEffect.CreateRenderer,
+                0x2a0610, 0x5c0d1c, 0x9a1428, 0xd8243a, 0xff4d5e, 0xff8a94, 0xffd0d4, 0xffffff),
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
                 (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),
                 ArrowShotEffect.CreateRenderer, 0x7a1f2c, 0xb8323c, 0xe8e2d6, 0xffffff)
