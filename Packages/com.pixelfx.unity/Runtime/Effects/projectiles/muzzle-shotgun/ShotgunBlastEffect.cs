@@ -3,21 +3,24 @@ using static PixelFx.PixelPainter;
 
 namespace PixelFx
 {
-    // Patch PixelFX projectiles/muzzle-shotgun.js and projectiles/_lib.js.
+    // Patch PixelFX 5294518 projectiles/muzzle-shotgun.js and projectiles/_lib.js.
     // Muzzle flash, smoke and casing adapted from Sprite Fusion VFX (Hugo Duprez, MIT).
-    internal sealed class LauncherMuzzle
+    internal sealed class ShotgunBlastEffect
     {
-        private const double MuzzleY = -21, Step = ImpactParticles.Step;
-        private static readonly uint[] Smoke =
+        internal const int Width = 160, Height = 88, OriginX = 44, OriginY = 82;
+        internal const float Duration = 3.2f, DefaultHeight = 26, MinHeight = 18, MaxHeight = 32;
+        private const double Step = ImpactParticles.Step, EjectTime = 0.42, ShellEnd = 3.15;
+        private static readonly uint[] DefaultSmoke =
         {
             Hex(0x221e2a), Hex(0x36313f), Hex(0x4e4858), Hex(0x6a6474),
             Hex(0x888192), Hex(0xa8a1b1), Hex(0xc8c1cf)
         };
-        private static readonly uint[] Shell =
+        private static readonly uint[] DefaultShell =
             { Hex(0x4a0f14), Hex(0x9a1e22), Hex(0xd8423a), Hex(0x8c5c1c), Hex(0xe9b54a) };
 
         private readonly PixelPainter painter;
-        private readonly uint[] fire, warmSmoke;
+        private readonly uint[] fire, smoke, shell, warmSmoke;
+        private readonly double muzzleY;
         private readonly Flash[] flashes;
         private readonly (double Cosine, double Sine, double Speed, double Start)[] pellets;
         private readonly ImpactParticles sparks;
@@ -38,16 +41,47 @@ namespace PixelFx
             internal double Alpha, Brightness, Drag, Rise, Grow, Curl, Warm;
         }
 
-        internal LauncherMuzzle(PixelPainter painter, int seed, uint[] fire, bool full)
+        internal static UnityEngine.Color[] SmokePalette() => Palette(DefaultSmoke);
+        internal static UnityEngine.Color[] ShellPalette() => Palette(DefaultShell);
+
+        private static UnityEngine.Color[] Palette(uint[] colors) => System.Array.ConvertAll(colors,
+            c => (UnityEngine.Color)new UnityEngine.Color32((byte)c, (byte)(c >> 8), (byte)(c >> 16), 255));
+
+        internal static PixelFxFrameRenderer CreateRenderer(PixelFxTimeline timeline)
         {
+            var settings = timeline.Settings;
+            var painter = new PixelPainter(Width, Height, OriginX, OriginY) { LightStrength = settings.glow };
+            bool full = timeline.Quality == PixelFxQuality.Full;
+            var cloud = full ? new ProjectileSmokeCloud(32) : null;
+            var shot = new ShotgunBlastEffect(painter, settings.seed, Pack(settings.palette), full, settings.height,
+                full ? Pack(settings.cloudPalette) : null, full ? Pack(settings.copperPalette) : null);
+            return (pixels, _, time, _) =>
+            {
+                painter.Clear();
+                shot.Draw((int)Round(time * 120), cloud);
+                painter.FadeLightEdges();
+                painter.Composite(pixels, true, false, roundRgb: true);
+            };
+
+            static uint[] Pack(UnityEngine.Color[] colors) =>
+                System.Array.ConvertAll(colors, c => Hex(PixelFxLibrary.Pack(c)));
+        }
+
+        // Rocket Launcher draws the same flash at its own height on the move's offset canvas.
+        internal ShotgunBlastEffect(PixelPainter painter, int seed, uint[] fire, bool full, double height,
+            uint[] smokeColors = null, uint[] shellColors = null)
+        {
+            muzzleY = -height;
             this.painter = painter;
             this.fire = fire;
             var rng = new PixelFxRandom(seed);
             var jitter = new double[32];
             for (int i = 0; i < jitter.Length; i++) jitter[i] = rng.Range(0, 1);
-            flashes = new[] { new Flash(jitter, 1), new Flash(jitter, 2), new Flash(jitter, 3) };
+            flashes = new[] { new Flash(jitter, 1, muzzleY), new Flash(jitter, 2, muzzleY), new Flash(jitter, 3, muzzleY) };
             if (!full) return;
 
+            smoke = smokeColors ?? DefaultSmoke;
+            shell = shellColors ?? DefaultShell;
             pellets = new (double, double, double, double)[10];
             for (int i = 0; i < pellets.Length; i++)
             {
@@ -58,7 +92,7 @@ namespace PixelFx
             for (int i = 0; i < spray.Length; i++)
             {
                 double angle = rng.Range(-0.55, 0.55), speed = rng.Range(180, 460);
-                spray[i] = ImpactParticles.Spawn(ref rng, ImpactParticles.ParticleKind.Spark, 4, MuzzleY,
+                spray[i] = ImpactParticles.Spawn(ref rng, ImpactParticles.ParticleKind.Spark, 4, muzzleY,
                     Cos(angle) * speed, Sin(angle) * speed - 20, rng.Range(0.08, 0.3), White, 1, 0);
             }
             sparks = new ImpactParticles(spray, fire[7], fire[6], fire[4], fire[3]);
@@ -68,12 +102,12 @@ namespace PixelFx
                 double angle = rng.Range(-0.5, 0.3), speed = rng.Range(70, 200), life = rng.Range(0.4, 0.9);
                 initialEmbers[i] = new Ember
                 {
-                    X = 4, Y = MuzzleY, Vx = Cos(angle) * speed, Vy = Sin(angle) * speed,
+                    X = 4, Y = muzzleY, Vx = Cos(angle) * speed, Vy = Sin(angle) * speed,
                     Life = life, MaxLife = life, Seed = rng.Range(0, 100)
                 };
             }
             embers = (Ember[])initialEmbers.Clone();
-            warmSmoke = new[] { Smoke[0], Mix(fire[1], Smoke[1], 0.5), Mix(fire[2], Smoke[2], 0.4),
+            warmSmoke = new[] { smoke[0], Mix(fire[1], smoke[1], 0.5), Mix(fire[2], smoke[2], 0.4),
                 fire[3], fire[4], fire[5], fire[7] };
             initialPuffs = CreateSmoke(ref rng);
             puffs = (Puff[])initialPuffs.Clone();
@@ -83,7 +117,7 @@ namespace PixelFx
             shellAngle = rng.Range(0, 6.28);
         }
 
-        private static Puff[] CreateSmoke(ref PixelFxRandom rng)
+        private Puff[] CreateSmoke(ref PixelFxRandom rng)
         {
             var list = new Puff[32];
             for (int i = 0; i < 26; i++)
@@ -91,7 +125,7 @@ namespace PixelFx
                 double angle = rng.Range(-0.45, 0.35), speed = rng.Range(60, 230) * (i < 8 ? 1.15 : 0.8);
                 list[i] = new Puff
                 {
-                    X = 4 + rng.Range(0, 4), Y = MuzzleY + rng.Range(-1.5, 1.5),
+                    X = 4 + rng.Range(0, 4), Y = muzzleY + rng.Range(-1.5, 1.5),
                     Vx = Cos(angle) * speed, Vy = Sin(angle) * speed,
                     StartRadius = rng.Range(2.5, 3.5), EndRadius = rng.Range(7, 12.5),
                     Life = rng.Range(2.1, 2.9), Alpha = rng.Range(0.55, 0.72), Brightness = rng.Range(0.9, 1),
@@ -103,7 +137,7 @@ namespace PixelFx
             {
                 list[26 + i] = new Puff
                 {
-                    X = 2, Y = MuzzleY, Vx = rng.Range(15, 50), Vy = -rng.Range(10, 25),
+                    X = 2, Y = muzzleY, Vx = rng.Range(15, 50), Vy = -rng.Range(10, 25),
                     StartRadius = 1.5, EndRadius = rng.Range(4, 6), Life = rng.Range(1.8, 2.4),
                     Alpha = 0.5, Brightness = 1, Drag = 2, Rise = 10, Grow = 2, Curl = -rng.Range(1.5, 3),
                     Warm = 0.6, Delay = 0.08 + i * 0.05, Seed = rng.Range(0, 100)
@@ -122,7 +156,7 @@ namespace PixelFx
             if (sparks != null)
             {
                 DrawSmoke(cloud, pop);
-                if (age > 0.42 && age < 3.15) DrawCasing();
+                if (age > EjectTime && age < ShellEnd) DrawCasing();
             }
             if (ageTicks <= 12)
                 flashes[ageTicks < 4 ? 0 : ageTicks < 8 ? 1 : 2].Draw(painter, fire);
@@ -140,15 +174,15 @@ namespace PixelFx
                     painter.Glow(p.X, p.Y, 4, color, 0.35 * k);
                 }
             }
-            painter.Glow(8, MuzzleY, 46, fire[4], 0.95 * pop);
-            painter.Glow(4, MuzzleY, 12, White, 0.6 * pop);
+            painter.Glow(8, muzzleY, 46, fire[4], 0.95 * pop);
+            painter.Glow(4, muzzleY, 12, White, 0.6 * pop);
             painter.Glow(10, 0, 30, fire[4], 0.28 * pop);
         }
 
         private void DrawPellets()
         {
             // Preserve the original shotgun cue's own clip edge inside the larger move canvas.
-            const int right = 160 - 44 - 2;
+            const int right = Width - OriginX - 2;
             foreach (var pellet in pellets)
             {
                 double head = 6 + pellet.Start + pellet.Speed * time, tail = Max(4, head - 26);
@@ -157,11 +191,11 @@ namespace PixelFx
                     double x = pellet.Cosine * d;
                     if (x > right) break;
                     double u = (d - tail) / Max(1, head - tail);
-                    painter.Dot(x, MuzzleY + pellet.Sine * d, u > 0.85 ? White : fire[u > 0.5 ? 6 : 4],
+                    painter.Dot(x, muzzleY + pellet.Sine * d, u > 0.85 ? White : fire[u > 0.5 ? 6 : 4],
                         u > 0.3 ? 1 : u / 0.3);
                 }
                 if (pellet.Cosine * head < right)
-                    painter.Glow(pellet.Cosine * head, MuzzleY + pellet.Sine * head, 4, fire[6], 0.5);
+                    painter.Glow(pellet.Cosine * head, muzzleY + pellet.Sine * head, 4, fire[6], 0.5);
             }
         }
 
@@ -222,14 +256,14 @@ namespace PixelFx
                     p.Alpha * Min(1, p.Age * 30) * Pow(1 - k, 1.3), p.Brightness * (1 - k * 0.5),
                     p.Warm * Exp(-p.Age * 5) * (0.25 + pop * 1.2));
             }
-            cloud.Draw(painter, Smoke, warmSmoke, 1.4, 0.86, 1.4);
+            cloud.Draw(painter, smoke, warmSmoke, 1.4, 0.86, 1.4);
         }
 
         private void DrawCasing()
         {
             const double gravity = 850, floor = -1;
-            double x = -9, y = MuzzleY, vx = shellVx, vy = shellVy, angle = shellAngle, spin = shellSpin;
-            double age = time - 0.42, start = 0, sinceBounce = -1;
+            double x = -9, y = muzzleY, vx = shellVx, vy = shellVy, angle = shellAngle, spin = shellSpin;
+            double age = time - EjectTime, start = 0, sinceBounce = -1;
             for (int i = 0; i < 6; i++)
             {
                 double flight = (-vy + Sqrt(Max(0, vy * vy + 2 * gravity * (floor - y)))) / gravity;
@@ -258,23 +292,24 @@ namespace PixelFx
                 spin *= 0.6;
             }
 
-            double ca = Cos(angle), sa = Sin(angle), fade = Clamp((3.15 - time) / 0.3, 0, 1);
+            double ca = Cos(angle), sa = Sin(angle), fade = Clamp((ShellEnd - time) / 0.3, 0, 1);
             for (double d = -1.5; d <= 1.5; d += 0.5)
-                painter.Dot(x + ca * d, y + sa * d - 0.5, Shell[d > 0.8 ? (d > 1.2 ? 4 : 3) : d > -0.6 ? 2 : 1], fade);
+                painter.Dot(x + ca * d, y + sa * d - 0.5, shell[d > 0.8 ? (d > 1.2 ? 4 : 3) : d > -0.6 ? 2 : 1], fade);
             for (double d = -1; d <= 1; d += 0.5)
-                painter.Dot(x + ca * d - sa, y + sa * d + ca - 0.5, Shell[d > 0.6 ? 3 : 0], fade);
+                painter.Dot(x + ca * d - sa, y + sa * d + ca - 0.5, shell[d > 0.6 ? 3 : 0], fade);
             if (sinceBounce >= 0 && sinceBounce < 0.07)
-                painter.Glow(x, y, 5, Shell[4], 0.5 * (1 - sinceBounce / 0.07));
+                painter.Glow(x, y, 5, shell[4], 0.5 * (1 - sinceBounce / 0.07));
         }
 
         private sealed class Flash
         {
             private readonly (double Offset, double Cosine, double Sine, double Length, double Width, double Core)[] lobes;
             private readonly int frame;
-            private readonly double extent;
+            private readonly double extent, muzzleY;
 
-            internal Flash(double[] jitter, int frame)
+            internal Flash(double[] jitter, int frame, double muzzleY)
             {
+                this.muzzleY = muzzleY;
                 this.frame = frame;
                 double k = frame == 1 ? 1 : frame == 2 ? 0.82 : 0.55, w = frame == 1 ? 1 : 1.25;
                 lobes = new (double, double, double, double, double, double)[frame == 1 ? 12 : 10];
@@ -298,13 +333,13 @@ namespace PixelFx
 
             internal void Draw(PixelPainter painter, uint[] fire)
             {
-                painter.Shade(-extent, MuzzleY - extent, extent, MuzzleY + extent, (Flash: this, Fire: fire),
+                painter.Shade(-extent, muzzleY - extent, extent, muzzleY + extent, (Flash: this, Fire: fire),
                     static (x, y, q) => (q.Flash.Sample(x, y, q.Fire), 1.0));
             }
 
             private uint Sample(double x, double y, uint[] fire)
             {
-                double along = x, across = y - MuzzleY;
+                double along = x, across = y - muzzleY;
                 double depth = 1.6 - Sqrt((along - 0.5) * (along - 0.5) + across * across);
                 bool hot = depth > 0.6, warm = false;
                 for (int i = 0; i < lobes.Length; i++)

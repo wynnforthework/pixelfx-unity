@@ -27,6 +27,7 @@ namespace PixelFx.Editor
             ValidateLaserBolt();
             ValidateMagicMissile();
             ValidatePistolShot();
+            ValidateShotgunBlast();
             ValidateSignalFlare();
             ValidateHomingMissile();
             ValidateArrowShot();
@@ -315,6 +316,53 @@ namespace PixelFx.Editor
                 using var shortened = new PixelFxSurface(new PixelFxTimeline(tracer.Id, settings, context), false);
                 shortened.Draw(stage, 0, 1);
                 Check(!start.SequenceEqual(shortened.Texture.GetRawTextureData()), "Bullet Tracer adjustable trail");
+            }
+        }
+
+        private static void ValidateShotgunBlast()
+        {
+            foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified, PixelFxQuality.Off })
+            {
+                var context = new PixelFxContext { Quality = quality, Position = Target, Direction = Vector2.left };
+                var shot = new PixelFxTimeline(PixelFxLibrary.ShotgunBlast, null, context);
+                Check(shot.Duration == 3.2f && shot.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Shotgun Blast duration and surface count");
+                if (quality == PixelFxQuality.Off) continue;
+                Check(shot.Sample(0, 0, out var stage, out _, out var point, out var angle, out _)
+                    && stage == PixelFxStage.Single && point == Target && angle == 0 && shot.HitSide == -1,
+                    "Shotgun Blast mirrors at the ground anchor");
+                using var surface = new PixelFxSurface(shot, false);
+                byte[] Frame(PixelFxSurface view, int frame)
+                {
+                    view.Draw(stage, frame / 30f, 1);
+                    return view.Texture.GetRawTextureData();
+                }
+
+                var first = Frame(surface, 0);
+                Check(surface.Texture.GetPixel(44, 31).a == 1, "Shotgun Blast muzzle height");
+                var second = Frame(surface, 1);
+                var third = Frame(surface, 2);
+                Check(!first.SequenceEqual(second) && !second.SequenceEqual(third), "Shotgun Blast cooling fan");
+                bool full = quality == PixelFxQuality.Full;
+                Check((surface.Texture.GetPixel(127, 34).a == 1) == full, "Shotgun Blast pellet spray");
+                Frame(surface, 3);
+                Check(surface.Texture.GetPixel(44, 31).a == 1, "Shotgun Blast last flash at tick 12");
+                Frame(surface, 4);
+                Check(surface.Texture.GetPixel(44, 31).a < 1 && (surface.Texture.GetPixel(157, 20).a == 1) == full,
+                    "Shotgun Blast pellets outlast the flash");
+
+                var settings = shot.Settings.Copy();
+                for (int i = 0; i < settings.copperPalette.Length; i++) settings.copperPalette[i] = Color.magenta;
+                using var variant = new PixelFxSurface(new PixelFxTimeline(shot.Id, settings, context), false);
+                Check(Frame(surface, 12).SequenceEqual(Frame(variant, 12)), "Shotgun Blast waits for the pump");
+                var ejected = Frame(surface, 13);
+                Check(ejected.SequenceEqual(Frame(variant, 13)) == (quality == PixelFxQuality.Simplified),
+                    "Shotgun Blast ejects the shell after 0.42 seconds in Full");
+                var rebound = Frame(surface, 28);
+                Check((surface.Texture.GetPixel(14, 12).a > 0) == full, "Shotgun Blast shell rebounds above the ground");
+                Check(!Frame(surface, 96).Any(b => b != 0), "Shotgun Blast clears at completion");
+                Check(rebound.SequenceEqual(Frame(surface, 28)) && ejected.SequenceEqual(Frame(surface, 13))
+                    && first.SequenceEqual(Frame(surface, 0)), "Shotgun Blast restores the shell and flash on rewind");
             }
         }
 

@@ -17,7 +17,7 @@ namespace PixelFx
         private readonly PixelPainter canvas;
         private readonly PixelFxSettings settings;
         private readonly bool full;
-        private LauncherMuzzle muzzle;
+        private ShotgunBlastEffect muzzle;
         private LauncherRocket rocket;
         private ProjectileSmokeCloud cloud;
         private SmallExplosionEffect blast;
@@ -81,7 +81,7 @@ namespace PixelFx
             {
                 var fire = Array.ConvertAll(settings.palette, color => Hex(PixelFxLibrary.Pack(color)));
                 if (full) cloud = new ProjectileSmokeCloud();
-                muzzle = new LauncherMuzzle(canvas.Offset(34), settings.seed, fire, full);
+                muzzle = new ShotgunBlastEffect(canvas.Offset(34), settings.seed, fire, full, height: 21);
                 rocket = new LauncherRocket(canvas.Offset(0, -21), unchecked(settings.seed + 1), fire, full);
             }
             muzzle.Draw(tick - FireTick, cloud);

@@ -53,6 +53,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Homing Missile")) PlayGroundEffect(PixelFxLibrary.HomingMissile, groundY: -1.5f);
             if (GUILayout.Button("Laser Bolt")) PlayProjectile(PixelFxLibrary.LaserBolt);
             if (GUILayout.Button("Pistol Shot")) PlayGroundEffect(PixelFxLibrary.PistolShot, groundY: -1f);
+            if (GUILayout.Button("Shotgun Blast")) PlayGroundEffect(PixelFxLibrary.ShotgunBlast, groundY: -1f);
             if (GUILayout.Button("Magic Missile")) PlayGroundEffect(PixelFxLibrary.MagicMissile, groundY: -1f);
             if (GUILayout.Button("Claw Swipe")) PlayGroundEffect(PixelFxLibrary.ClawSwipe, groundY: -1f);
             if (GUILayout.Button("Dagger Flurry")) PlayGroundEffect(PixelFxLibrary.DaggerFlurry, groundY: -1f);
@@ -586,7 +587,7 @@ namespace PixelFx.Samples
                     effect == PixelFxLibrary.ClawSwipe || effect == PixelFxLibrary.DaggerFlurry ||
                     effect == PixelFxLibrary.DoubleSlash || effect == PixelFxLibrary.SwordSlash ||
                     effect == PixelFxLibrary.SignalFlare || effect == PixelFxLibrary.MagicMissile ||
-                    effect == PixelFxLibrary.PistolShot ||
+                    effect == PixelFxLibrary.PistolShot || effect == PixelFxLibrary.ShotgunBlast ||
                     effect == PixelFxLibrary.Thrust || effect == PixelFxLibrary.Uppercut || effect == PixelFxLibrary.WhipCrack
                         ? PixelFxLayer.Upper : PixelFxLayer.Middle, follow: false)
             });

@@ -89,6 +89,12 @@ namespace PixelFx
                     new Color32(0xcb, 0xc4, 0xd2, 255),
                 };
             }
+            if (Id == PixelFxLibrary.ShotgunBlast)
+            {
+                result.height = ShotgunBlastEffect.DefaultHeight;
+                result.cloudPalette = ShotgunBlastEffect.SmokePalette();
+                result.copperPalette = ShotgunBlastEffect.ShellPalette();
+            }
             if (Id == PixelFxLibrary.PistolShot)
             {
                 result.height = PistolShotEffect.DefaultHeight;
@@ -220,6 +226,7 @@ namespace PixelFx
         public const string LaserBolt = "projectiles/laser-bolt";
         public const string MagicMissile = "projectiles/magic-missile";
         public const string PistolShot = "projectiles/muzzle-pistol";
+        public const string ShotgunBlast = "projectiles/muzzle-shotgun";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -769,6 +776,14 @@ namespace PixelFx
             new PixelFxDefinition(PistolShot, "Pistol Shot", "Projectiles", 3, 0, PistolShotEffect.Duration,
                 (PistolShotEffect.Width, PistolShotEffect.Height, PistolShotEffect.OriginX, PistolShotEffect.OriginY),
                 PistolShotEffect.CreateRenderer,
+                0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(ShotgunBlast, "Shotgun Blast", "Projectiles", 5, 0, ShotgunBlastEffect.Duration,
+                (ShotgunBlastEffect.Width, ShotgunBlastEffect.Height, ShotgunBlastEffect.OriginX, ShotgunBlastEffect.OriginY),
+                ShotgunBlastEffect.CreateRenderer,
                 0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff)
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
