@@ -28,6 +28,7 @@ namespace PixelFx.Editor
             ValidateHolySmite();
             ValidateLightningCall();
             ValidateMeteorCall();
+            ValidatePistolShots();
             ValidatePlayback();
             ValidateVariantPlacement();
             ValidateActorLayers();
@@ -333,6 +334,28 @@ namespace PixelFx.Editor
             {
                 Object.DestroyImmediate(caster);
                 Object.DestroyImmediate(target);
+            }
+        }
+
+        private static void ValidatePistolShots()
+        {
+            // Probe the three impact cores and the moving rounds independently of muzzle smoke.
+            foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified })
+            {
+                var move = new PixelFxTimeline(PixelFxLibrary.PistolShots, null, new PixelFxContext { Quality = quality });
+                using var surface = new PixelFxSurface(move, false);
+                bool Lit(int frame, int x, int y)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1);
+                    var data = surface.Texture.GetRawTextureData();
+                    int pixel = (surface.Height - 1 - (surface.OriginY + y)) * surface.Width + surface.OriginX + x;
+                    return data[4 * pixel + 3] == 255;
+                }
+                Check(!Lit(4, 32, -32), "Pistol Shots waits for first shot");
+                Check(Lit(6, 103, -31) && Lit(15, 126, -31) && Lit(24, 149, -31), "Pistol Shots tracer positions");
+                foreach (int frame in new[] { 8, 17, 25 })
+                    Check(Lit(frame, 170, -28), "Pistol Shots hit " + frame);
+                Check(!Lit(77, 170, -28), "Pistol Shots clears before completion");
             }
         }
 

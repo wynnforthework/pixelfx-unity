@@ -103,8 +103,15 @@ namespace PixelFx
 
         internal void Render(byte[] pixels, double time)
         {
-            Advance(time);
             painter.Clear();
+            Draw(time);
+            painter.FadeLightEdges();
+            painter.Composite(pixels, true, false);
+        }
+
+        internal void Draw(double time)
+        {
+            Advance(time);
             foreach (var p in particles)
             {
                 if (p.Life <= 0 || p.Delay > 0) continue;
@@ -148,8 +155,6 @@ namespace PixelFx
             DrawLight(0, Y, 38, colors[4], 0.35, 0.18, time);
             DrawLight(Cos(Aim) * 10, Y + Sin(Aim) * 10, 22, colors[5], 0.45, 0.10, time);
             DrawLight(0, -2, 26, colors[3], 0.22, 0.22, time);
-            painter.FadeLightEdges();
-            painter.Composite(pixels, true, false);
         }
 
         private void DrawRay(double angle, double length, double width, double start, bool cooling = false)

@@ -38,6 +38,23 @@ namespace PixelFx
             return position;
         }
 
+        // Shared foreground moves stay above both actors even when their sort order changes.
+        internal static PixelFxActorBinding Foreground(PixelFxActorBinding attacker, PixelFxActorBinding target)
+        {
+            var a = attacker.SortingRenderer;
+            var b = target.SortingRenderer;
+            if (a == null && b == null) return default;
+            var front = a == null || (b != null && SortKey(b).CompareTo(SortKey(a)) > 0) ? b : a;
+            return new PixelFxActorBinding(front, PixelFxLayer.Upper);
+        }
+
+        private static (int Layer, int Order) SortKey(Renderer renderer)
+        {
+            var group = PixelFxActorBinding.SortingGroupFor(renderer.transform);
+            int layer = group == null ? renderer.sortingLayerID : group.sortingLayerID;
+            return (SortingLayer.GetLayerValueFromID(layer), group == null ? renderer.sortingOrder : group.sortingOrder);
+        }
+
         internal static SortingGroup SortingGroupFor(Transform transform)
         {
             SortingGroup outermost = null;

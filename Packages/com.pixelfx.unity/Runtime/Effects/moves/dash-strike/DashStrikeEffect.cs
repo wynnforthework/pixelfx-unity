@@ -1,5 +1,4 @@
 using System;
-using UnityEngine;
 
 namespace PixelFx
 {
@@ -45,24 +44,6 @@ namespace PixelFx
                 critical.Draw((step - HitStep) / 120.0);
             canvas.FadeLightEdges();
             canvas.Composite(pixels, true, false, roundRgb: true);
-        }
-
-        // Keep the two foreground cues in source order, above both actors. The sorting
-        // reference can change without moving the snapshot of the start of the dash.
-        internal static PixelFxActorBinding Foreground(PixelFxActorBinding attacker, PixelFxActorBinding target)
-        {
-            var a = attacker.SortingRenderer;
-            var b = target.SortingRenderer;
-            if (a == null && b == null) return default;
-            var front = a == null || (b != null && SortKey(b).CompareTo(SortKey(a)) > 0) ? b : a;
-            return new PixelFxActorBinding(front, PixelFxLayer.Upper);
-        }
-
-        private static (int Layer, int Order) SortKey(Renderer renderer)
-        {
-            var group = PixelFxActorBinding.SortingGroupFor(renderer.transform);
-            int layer = group == null ? renderer.sortingLayerID : group.sortingLayerID;
-            return (SortingLayer.GetLayerValueFromID(layer), group == null ? renderer.sortingOrder : group.sortingOrder);
         }
     }
 }

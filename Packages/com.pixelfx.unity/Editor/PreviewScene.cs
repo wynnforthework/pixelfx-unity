@@ -135,6 +135,8 @@ namespace PixelFx.Editor
                 if (targetFootX != 0 && actorIsTarget) destination = landing;
                 if (id == PixelFxLibrary.GroundPound && actorIsTarget)
                     destination = Vector3.right * (GroundPoundEffect.TargetX / 32f * (settings?.scale ?? 1));
+                if (id == PixelFxLibrary.PistolShots && actorIsTarget)
+                    destination = Vector3.right * (PistolShotsEffect.TargetX / 32f * (settings?.scale ?? 1));
                 if (id == PixelFxLibrary.DashStrike)
                 {
                     int actorX = actorIsTarget ? DashStrikeEffect.TargetX : DashStrikeEffect.CutX;
@@ -154,7 +156,8 @@ namespace PixelFx.Editor
                         else context.CastBinding = id == PixelFxLibrary.MeteorCall ? middle : upper;
                     }
                     else if (!staged)
-                        context.Binding = hitFlash || id == PixelFxLibrary.DashStrike ? upper : middle;
+                        context.Binding = hitFlash || id == PixelFxLibrary.DashStrike || id == PixelFxLibrary.PistolShots
+                            ? upper : middle;
                     else if (actorIsTarget)
                     {
                         targetAnchor.position = landing;

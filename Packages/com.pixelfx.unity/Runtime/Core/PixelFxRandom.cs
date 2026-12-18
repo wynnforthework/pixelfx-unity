@@ -32,6 +32,8 @@ namespace PixelFx
             if (state == 0) state = 1;
         }
 
+        internal static PixelFxRandom Hashed(int seed) => new PixelFxRandom(unchecked((int)Hash(0x9e3779b9, seed)));
+
         private static uint Hash(uint h, int value)
         {
             unchecked

@@ -22,6 +22,7 @@ namespace PixelFx.Samples
         private bool animateLance;
         private bool animateCall;
         private bool animateMeteor;
+        private bool animatePistol;
         private Color targetColor;
 
         private void Start()
@@ -37,6 +38,7 @@ namespace PixelFx.Samples
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Heavy Cleave")) Play(PixelFxLibrary.HeavyCleave);
             if (GUILayout.Button("Meteor Call")) PlayMeteorCall();
+            if (GUILayout.Button("Pistol Shots")) PlayPistolShots();
             if (GUILayout.Button("Claw Swipe")) PlayGroundEffect(PixelFxLibrary.ClawSwipe, groundY: -1f);
             if (GUILayout.Button("Dagger Flurry")) PlayGroundEffect(PixelFxLibrary.DaggerFlurry, groundY: -1f);
             if (GUILayout.Button("Double Slash")) PlayGroundEffect(PixelFxLibrary.DoubleSlash, groundY: -1f);
@@ -155,6 +157,36 @@ namespace PixelFx.Samples
             current?.Stop();
             HideActors();
             current = player.Play(effect, context: Context());
+        }
+
+        private void PlayPistolShots()
+        {
+            current?.Stop();
+            HideActors();
+            EnsureActors();
+            caster.enabled = target.enabled = true;
+            animatePistol = true;
+            layeredTime = 0;
+            MovePistolActors();
+            current = player.Play(PixelFxLibrary.PistolShots, context: new PixelFxContext
+            {
+                Binding = new PixelFxActorBinding(caster, PixelFxLayer.Upper, follow: false),
+                Hits = new[] { new PixelFxHit(target.transform.position, 1, new PixelFxActorBinding(target, PixelFxLayer.Upper)) },
+            });
+            current.Completed += _ => HideActors();
+        }
+
+        // Sample-only recoil and hit reactions. The move stays at the shooter's initial feet.
+        private void MovePistolActors()
+        {
+            float t = layeredTime;
+            float fire = t < 0.42f ? 0.14f : t < 0.7f ? 0.42f : 0.7f;
+            float hit = t < 0.54f ? 0.26f : t < 0.82f ? 0.54f : 0.82f;
+            float kick = t < fire ? 0 : 1 - Mathf.InverseLerp(fire, fire + 0.14f, t);
+            float push = t < hit ? 0 : 1 - Mathf.InverseLerp(hit, hit + 0.18f, t);
+            var origin = transform.position + Vector3.down * 0.5f;
+            caster.transform.position = origin + new Vector3(-4, 2) * (kick / 32);
+            target.transform.position = origin + Vector3.right * ((180 + push * (hit == 0.54f ? -3 : 4)) / 32);
         }
 
         private const float MeteorScale = 0.75f;
@@ -529,7 +561,8 @@ namespace PixelFx.Samples
 
         private void Update()
         {
-            if ((!animateFireballActors && !animateDash && !animatePound && !animateSmite && !animateLance && !animateCall && !animateMeteor)
+            if ((!animateFireballActors && !animateDash && !animatePound && !animateSmite && !animateLance && !animateCall && !animateMeteor
+                && !animatePistol)
                 || caster == null || !caster.enabled || !target.enabled) return;
             layeredTime += Time.deltaTime;
             if (animateDash) { MoveDashActor(); return; }
@@ -538,6 +571,7 @@ namespace PixelFx.Samples
             if (animateLance) { MoveLanceActors(); return; }
             if (animateCall) { MoveCallActors(); return; }
             if (animateMeteor) { MoveMeteorActors(); return; }
+            if (animatePistol) { MovePistolActors(); return; }
             MoveActors();
         }
 
@@ -583,6 +617,7 @@ namespace PixelFx.Samples
             animatePound = false;
             if ((animateSmite || animateLance || animateCall || animateMeteor) && target != null) target.color = targetColor;
             animateMeteor = false;
+            animatePistol = false;
             animateCall = false;
             animateLance = false;
             animateSmite = false;

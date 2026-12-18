@@ -63,6 +63,8 @@ namespace PixelFx
                 result.sparkPalette = DoubleSlashEffect.DefaultSparkPalette();
                 result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.CriticalHit).Defaults().palette;
             }
+            if (Id == PixelFxLibrary.PistolShots)
+                result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.HitSpark).Defaults().palette;
             if (Id == PixelFxLibrary.MeteorCall)
                 result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.Meteor).Defaults().palette;
             if (Id == PixelFxLibrary.Thrust) result.reach = ThrustEffect.DefaultReach;
@@ -138,6 +140,7 @@ namespace PixelFx
         public const string IceLanceThrow = "moves/ice-lance-throw";
         public const string LightningCall = "moves/lightning-call";
         public const string MeteorCall = "moves/meteor-call";
+        public const string PistolShots = "moves/pistol-shots";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -692,6 +695,14 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 CreateLayerRenderer = MeteorCallEffect.CreateLayerRenderer,
                 TargetFootX = MeteorCallEffect.TargetX,
+            },
+            new PixelFxDefinition(PistolShots, "Pistol Shots", "Moves", 1, 14f / 30, PistolShotsEffect.Duration,
+                (PistolShotsEffect.Width, PistolShotsEffect.Height, PistolShotsEffect.OriginX, PistolShotsEffect.OriginY),
+                PistolShotsEffect.CreateRenderer,
+                0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
             },
             new PixelFxDefinition(FireballThrow, "Fireball Throw", "Moves", 1, 1.57f, SmallExplosionEffect.Duration,
                 (FireballThrowEffect.Width, FireballThrowEffect.Height, FireballThrowEffect.OriginX, FireballThrowEffect.OriginY),

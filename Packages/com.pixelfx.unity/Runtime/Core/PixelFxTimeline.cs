@@ -42,7 +42,8 @@ namespace PixelFx
         internal readonly HitFlashPart FlashPart;
         private readonly Vector3 anchor;
         private readonly PixelFxActorBinding binding, castBinding;
-        private readonly PixelFxActorBinding dashTarget;
+        private readonly PixelFxActorBinding foregroundTarget;
+        private bool ForegroundMove => Id == PixelFxLibrary.DashStrike || Id == PixelFxLibrary.PistolShots;
         private readonly Vector3 targetOffset;
         private readonly Vector3? separateCastOrigin;
         private readonly float angle;
@@ -131,10 +132,10 @@ namespace PixelFx
             binding = context.Binding;
             if (id == PixelFxLibrary.GroundPound && binding.SortingRenderer == null && binding.Anchor == null)
                 binding = context.CastBinding;
-            if (id == PixelFxLibrary.DashStrike)
+            if (ForegroundMove)
             {
                 if (binding.SortingRenderer == null && binding.Anchor == null) binding = context.CastBinding;
-                if (context.Hits?.Count > 0) dashTarget = context.Hits[0].Binding;
+                if (context.Hits?.Count > 0) foregroundTarget = context.Hits[0].Binding;
             }
             PreviewActor = previewActor;
             FlashPart = hitFlashPart;
@@ -214,7 +215,7 @@ namespace PixelFx
                 stage = PixelFxStage.Impact;
                 return localTime >= MeteorCallEffect.DropTime;
             }
-            if (Id != PixelFxLibrary.DashStrike && binding.Follow)
+            if (!ForegroundMove && binding.Follow)
                 position = binding.PositionOr(anchor, Definition.DefaultActorAnchor) - targetOffset;
             return Projectile == null || Projectile.Sample(index, out stage, ref localTime, ref position, out angle, out strength);
         }
@@ -223,8 +224,8 @@ namespace PixelFx
         {
             switch (stage)
             {
-                case PixelFxStage.Single when Id == PixelFxLibrary.DashStrike:
-                    return DashStrikeEffect.Foreground(binding, dashTarget);
+                case PixelFxStage.Single when ForegroundMove:
+                    return PixelFxActorBinding.Foreground(binding, foregroundTarget);
                 case PixelFxStage.Single: return binding;
                 case PixelFxStage.Flight when Id == PixelFxLibrary.ArrowShot || Id == PixelFxLibrary.IceLanceThrow:
                 case PixelFxStage.Cast: return castBinding;
