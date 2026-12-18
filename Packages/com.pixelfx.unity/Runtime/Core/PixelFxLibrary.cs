@@ -117,6 +117,7 @@ namespace PixelFx
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
+        public const string GroundPound = "moves/ground-pound";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -624,6 +625,16 @@ namespace PixelFx
                 KeepUpright = true,
                 LayeredStage = PixelFxStage.Single,
                 CreateLayerRenderer = EarthStompEffect.CreateLayerRenderer,
+            },
+            new PixelFxDefinition(GroundPound, "Ground Pound", "Moves", 1, 24f / 30, GroundPoundEffect.Duration,
+                (GroundPoundEffect.Width, GroundPoundEffect.Height, GroundPoundEffect.OriginX, GroundPoundEffect.OriginY),
+                GroundPoundEffect.CreateRenderer,
+                0x2a1712, 0x5e2c1c, 0xa4502a, 0xe8893a, 0xffc764, 0xfff0b4, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+                LayeredStage = PixelFxStage.Single,
+                CreateLayerRenderer = GroundPoundEffect.CreateLayerRenderer,
             },
             new PixelFxDefinition(FireballThrow, "Fireball Throw", "Moves", 1, 1.57f, SmallExplosionEffect.Duration,
                 (FireballThrowEffect.Width, FireballThrowEffect.Height, FireballThrowEffect.OriginX, FireballThrowEffect.OriginY),

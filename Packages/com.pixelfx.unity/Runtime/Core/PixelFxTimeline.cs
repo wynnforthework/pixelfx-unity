@@ -127,6 +127,8 @@ namespace PixelFx
             context ??= new PixelFxContext();
             Quality = context.Quality ?? PixelFxPlayer.DefaultQuality;
             binding = context.Binding;
+            if (id == PixelFxLibrary.GroundPound && binding.SortingRenderer == null && binding.Anchor == null)
+                binding = context.CastBinding;
             if (id == PixelFxLibrary.DashStrike)
             {
                 if (binding.SortingRenderer == null && binding.Anchor == null) binding = context.CastBinding;

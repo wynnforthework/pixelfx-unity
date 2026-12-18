@@ -23,6 +23,7 @@ namespace PixelFx.Editor
             ValidateArrowShot();
             ValidateDashStrike();
             ValidateEarthStomp();
+            ValidateGroundPound();
             ValidatePlayback();
             ValidateVariantPlacement();
             ValidateActorLayers();
@@ -81,6 +82,23 @@ namespace PixelFx.Editor
                 }
             }
             finally { AssetDatabase.DeleteAsset(TestAsset); }
+        }
+
+        private static void ValidateGroundPound()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.GroundPound, null,
+                new PixelFxContext { Quality = PixelFxQuality.Full });
+            using var surface = new PixelFxSurface(timeline, false);
+            // At 30 FPS the last airborne frame is 18. Rewinding over the cue must clear
+            // both the previous contact image and the simulated debris on replay.
+            surface.Draw(PixelFxStage.Single, 19f / 30, 1);
+            var contact = surface.Texture.GetRawTextureData();
+            Check(contact.Any(b => b != 0), "Ground Pound landing flash");
+            surface.Draw(PixelFxStage.Single, 1.06f, 1);
+            surface.Draw(PixelFxStage.Single, 18f / 30, 1);
+            Check(surface.Texture.GetRawTextureData().All(b => b == 0), "Ground Pound airborne frame");
+            surface.Draw(PixelFxStage.Single, 19f / 30, 1);
+            Check(contact.SequenceEqual(surface.Texture.GetRawTextureData()), "Ground Pound landing replay");
         }
 
         private static void ValidateEarthStomp()

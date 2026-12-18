@@ -130,6 +130,8 @@ namespace PixelFx.Editor
             {
                 var destination = staged && actorIsTarget ? Vector3.right * landing.x : Vector3.zero;
                 if (id == PixelFxLibrary.EarthStomp && actorIsTarget) destination = landing;
+                if (id == PixelFxLibrary.GroundPound && actorIsTarget)
+                    destination = Vector3.right * (GroundPoundEffect.TargetX / 32f * (settings?.scale ?? 1));
                 if (id == PixelFxLibrary.DashStrike)
                 {
                     int actorX = actorIsTarget ? DashStrikeEffect.TargetX : DashStrikeEffect.CutX;

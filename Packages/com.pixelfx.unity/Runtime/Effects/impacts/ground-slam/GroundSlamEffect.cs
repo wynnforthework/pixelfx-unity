@@ -10,7 +10,7 @@ namespace PixelFx
         internal const int Width = 288, Height = 208, OriginX = 144, OriginY = 164;
         internal const float Duration = 3.2f;
         internal const double Wave = 0.6;
-        private readonly PixelPainter painter = new PixelPainter(Width, Height, OriginX, OriginY);
+        private readonly PixelPainter painter;
         private readonly uint[] colors;
         private readonly ImpactCracks cracks;
         private readonly GroundSlamDebris debris;
@@ -18,9 +18,10 @@ namespace PixelFx
         private readonly bool full;
         private readonly ImpactStone stone = new ImpactStone(Hex(0x4a3f69));
 
-        private GroundSlamEffect(PixelFxSettings settings, bool full)
+        private GroundSlamEffect(PixelFxSettings settings, bool full, PixelPainter painter)
         {
             this.full = full;
+            this.painter = painter;
             painter.LightStrength = settings.glow;
             colors = Array.ConvertAll(settings.palette, color => Hex(PixelFxLibrary.Pack(color)));
             var rng = new PixelFxRandom(settings.seed);
@@ -46,13 +47,18 @@ namespace PixelFx
             return (pixels, stage, time, strength) => renderer(pixels, stage, time, strength, PixelFxRenderPass.Combined);
         }
 
-        internal static PixelFxLayerRenderer CreateLayerRenderer(PixelFxTimeline timeline)
+        internal static PixelFxLayerRenderer CreateLayerRenderer(PixelFxTimeline timeline) =>
+            CreateLayerRenderer(timeline, roundRgb: false);
+
+        internal static PixelFxLayerRenderer CreateLayerRenderer(PixelFxTimeline timeline, bool roundRgb)
         {
-            var effect = new GroundSlamEffect(timeline.Settings, timeline.Quality == PixelFxQuality.Full);
-            return (pixels, _, time, _, pass) => effect.Render(pixels, time, pass);
+            var (width, height, x, y) = timeline.Definition.Canvas;
+            var effect = new GroundSlamEffect(timeline.Settings, timeline.Quality == PixelFxQuality.Full,
+                new PixelPainter(width, height, x, y));
+            return (pixels, _, time, _, pass) => effect.Render(pixels, time, pass, roundRgb);
         }
 
-        private void Render(byte[] pixels, double time, PixelFxRenderPass pass)
+        private void Render(byte[] pixels, double time, PixelFxRenderPass pass, bool roundRgb)
         {
             debris?.Advance(time);
             // The upstream simulation uses its accumulated fixed-step clock for contact and dust.
@@ -76,7 +82,7 @@ namespace PixelFx
                 DrawFlash(time, heat);
             }
             painter.FadeLightEdges();
-            painter.Composite(pixels, true, false);
+            painter.Composite(pixels, true, false, roundRgb);
         }
 
         private void DrawCrater(double heat, double fade)

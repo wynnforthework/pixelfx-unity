@@ -17,6 +17,7 @@ namespace PixelFx.Samples
         private float layeredTime;
         private bool animateFireballActors;
         private bool animateDash;
+        private bool animatePound;
 
         private void Start()
         {
@@ -66,6 +67,7 @@ namespace PixelFx.Samples
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Layered Fireball")) PlayLayeredFireball();
             if (GUILayout.Button("Ground Slam")) PlayGroundEffect(PixelFxLibrary.GroundSlam);
+            if (GUILayout.Button("Ground Pound")) PlayGroundPound();
             if (GUILayout.Button("Shield Block")) PlayGroundEffect(PixelFxLibrary.ShieldBlock, groundY: -1f, scale: 1.65f);
             if (GUILayout.Button("Heavy Landing")) PlayGroundEffect(PixelFxLibrary.HeavyLanding, groundY: -1f);
             // Leave space for the rising cloud below the toolbar.
@@ -144,6 +146,36 @@ namespace PixelFx.Samples
             current?.Stop();
             HideActors();
             current = player.Play(effect, context: Context());
+        }
+
+        private void PlayGroundPound()
+        {
+            current?.Stop();
+            HideActors();
+            EnsureActors();
+            caster.enabled = target.enabled = true;
+            layeredTime = 0;
+            animatePound = true;
+            MovePoundActors();
+            current = player.Play(PixelFxLibrary.GroundPound, context: new PixelFxContext
+            {
+                Binding = new PixelFxActorBinding(caster, PixelFxLayer.Middle, follow: false),
+            });
+            current.Completed += _ => HideActors();
+        }
+
+        // Only the sample moves the actors. Snapshot the feet before takeoff.
+        private void MovePoundActors()
+        {
+            float t = layeredTime;
+            float rise = Mathf.Clamp01((t - 0.03f) / 0.23f);
+            float fall = Mathf.Clamp01((t - 0.42f) / 0.2f);
+            float jump = 62 * (rise * (2 - rise) - fall * fall);
+            float first = Mathf.Clamp01((t - 0.76f) / 0.3f);
+            float second = Mathf.Clamp01((t - 1.06f) / 0.22f);
+            float lift = 4 * (14 * first * (1 - first) + 6 * second * (1 - second));
+            caster.transform.position = transform.position + Vector3.up * (jump / 32);
+            target.transform.position = transform.position + new Vector3(80 + 8 * first - 4 * second, lift) / 32;
         }
 
         private void PlayEarthStomp()
@@ -357,9 +389,10 @@ namespace PixelFx.Samples
 
         private void Update()
         {
-            if ((!animateFireballActors && !animateDash) || caster == null || !caster.enabled || !target.enabled) return;
+            if ((!animateFireballActors && !animateDash && !animatePound) || caster == null || !caster.enabled || !target.enabled) return;
             layeredTime += Time.deltaTime;
             if (animateDash) { MoveDashActor(); return; }
+            if (animatePound) { MovePoundActors(); return; }
             MoveActors();
         }
 
@@ -402,6 +435,7 @@ namespace PixelFx.Samples
         {
             animateFireballActors = false;
             animateDash = false;
+            animatePound = false;
             if (caster != null) caster.enabled = target.enabled = false;
             foreach (var actor in chainTargets)
                 if (actor != null) actor.enabled = false;

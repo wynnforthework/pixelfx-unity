@@ -139,7 +139,8 @@ namespace PixelFx
                 renderer.sprite = surface.Sprite;
                 // Mirror a leftward dash around the feet without turning the ground upside down.
                 if (timeline.Id == PixelFxLibrary.DashStrike) renderer.flipY = timeline.HitSide < 0;
-                if (timeline.Id == PixelFxLibrary.EarthStomp) renderer.flipX = timeline.HitSide < 0;
+                if (timeline.Id == PixelFxLibrary.EarthStomp || timeline.Id == PixelFxLibrary.GroundPound)
+                    renderer.flipX = timeline.HitSide < 0;
                 return (renderer, surface);
             }
 
