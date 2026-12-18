@@ -35,6 +35,7 @@ namespace PixelFx
         [Range(1, SnowflakeBurstEffect.MaxCount)] public int flakeCount = SnowflakeBurstEffect.DefaultCount;
         [Range(1, PlasmaBallEffect.MaxTendrils)] public int tendrils = PlasmaBallEffect.DefaultTendrils;
         [Range(IceLanceEffect.MinLength, IceLanceEffect.MaxLength)] public float lanceLength = IceLanceEffect.DefaultLength;
+        [Range(WhipCrackEffect.MinLength, WhipCrackEffect.MaxLength)] public float whipLength = WhipCrackEffect.DefaultLength;
         [Range(FrostBreathEffect.MinSpread, FrostBreathEffect.MaxSpread)] public float frostSpread = FrostBreathEffect.DefaultSpread;
         [Range(FrostBreathEffect.MinPower, FrostBreathEffect.MaxPower)] public float frostPower = FrostBreathEffect.DefaultPower;
 

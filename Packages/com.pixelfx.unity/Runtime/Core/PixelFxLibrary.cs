@@ -49,7 +49,7 @@ namespace PixelFx
             if (Id == PixelFxLibrary.Thrust) result.reach = ThrustEffect.DefaultReach;
             if (Id == PixelFxLibrary.DoubleSlash || Id == PixelFxLibrary.SpearSweep ||
                 Id == PixelFxLibrary.SpinSlash || Id == PixelFxLibrary.SwordSlash ||
-                Id == PixelFxLibrary.Thrust || Id == PixelFxLibrary.Uppercut)
+                Id == PixelFxLibrary.Thrust || Id == PixelFxLibrary.Uppercut || Id == PixelFxLibrary.WhipCrack)
                 result.sparkPalette = DoubleSlashEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.ChargeUp) result.castDuration = ChargeUpEffect.DefaultCharge;
             if (Id == PixelFxLibrary.BallLightning || Id == PixelFxLibrary.ChainLightning ||
@@ -92,6 +92,7 @@ namespace PixelFx
         public const string SwordSlash = "melee/sword-slash";
         public const string Thrust = "melee/thrust";
         public const string Uppercut = "melee/uppercut";
+        public const string WhipCrack = "melee/whip-crack";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -564,6 +565,13 @@ namespace PixelFx
                 (UppercutEffect.Width, UppercutEffect.Height, UppercutEffect.OriginX, UppercutEffect.OriginY),
                 UppercutEffect.CreateRenderer,
                 0x3a1408, 0x7a2a10, 0xc4501a, 0xf08a2a, 0xffc94a, 0xfff2a8, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+            },
+            new PixelFxDefinition(WhipCrack, "Whip Crack", "Melee", 3, 7f / 30, WhipCrackEffect.Duration,
+                (WhipCrackEffect.Width, WhipCrackEffect.Height, WhipCrackEffect.OriginX, WhipCrackEffect.OriginY),
+                WhipCrackEffect.CreateRenderer,
+                0x2a1a10, 0x5c3a1e, 0x9c6a34, 0xd8a45a, 0xffd890, 0xfff4d6, 0xffffff)
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
             },

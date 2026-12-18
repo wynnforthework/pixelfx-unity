@@ -616,6 +616,9 @@ namespace PixelFx.Editor
                     draft.frostSpread = EditorGUILayout.Slider("Spread (rad)", draft.frostSpread, FrostBreathEffect.MinSpread, FrostBreathEffect.MaxSpread);
                     draft.frostPower = EditorGUILayout.Slider("Puff Speed", draft.frostPower, FrostBreathEffect.MinPower, FrostBreathEffect.MaxPower);
                     break;
+                case PixelFxLibrary.WhipCrack:
+                    draft.whipLength = EditorGUILayout.Slider("Whip Length (px)", draft.whipLength, WhipCrackEffect.MinLength, WhipCrackEffect.MaxLength);
+                    break;
                 case PixelFxLibrary.Uppercut:
                     draft.outline = EditorGUILayout.ColorField(new GUIContent("Outline Color"), draft.outline, true, false, false);
                     break;
