@@ -54,7 +54,7 @@ namespace PixelFx
 
         private static double Length(double x, double y) => Sqrt(x * x + y * y);
 
-        private (double X, double Y) Project(double u, double r, double rise)
+        internal (double X, double Y) Project(double u, double r, double rise)
         {
             double angle = first + direction * u;
             double x = Cos(angle) * r, y = Sin(angle) * r * squash - rise;
@@ -74,7 +74,7 @@ namespace PixelFx
 
         // Invert the tilted projection at a pixel centre. The inner edge of the
         // finishing cut rises by lift * (radius - r), so r solves a quadratic.
-        private (double Radius, double U) Unproject(double x, double y)
+        internal (double Radius, double U) Unproject(double x, double y)
         {
             double dx = x - X, dy = y - Y;
             double lx = dx * cosine + dy * sine, ly = -dx * sine + dy * cosine;

@@ -269,7 +269,7 @@ namespace PixelFx
         }
 
         // Unity uploads bottom-up RGBA32. The standalone renderer can also emit top-down RGBA.
-        internal void Composite(byte[] pixels, bool bottomUp, bool fadeEdges)
+        internal void Composite(byte[] pixels, bool bottomUp, bool fadeEdges, bool roundRgb = false)
         {
             for (int y = 0; y < height; y++)
             {
@@ -290,6 +290,14 @@ namespace PixelFx
                         g = (g * premultiply + lg) * normalize;
                         b = (b * premultiply + lb) * normalize;
                         a = nextAlpha;
+                        // JavaScript's Uint8ClampedArray rounds to nearest, ties to even.
+                        // Keep truncation for existing effects that use the original output.
+                        if (roundRgb && a < 255)
+                        {
+                            r = Round(r);
+                            g = Round(g);
+                            b = Round(b);
+                        }
                     }
                     if (fadeEdges)
                     {

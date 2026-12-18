@@ -81,6 +81,7 @@ namespace PixelFx
         public const string DaggerFlurry = "melee/dagger-flurry";
         public const string DoubleSlash = "melee/double-slash";
         public const string HammerSmash = "melee/hammer-smash";
+        public const string ScytheReap = "melee/scythe-reap";
         public const string FireballThrow = "moves/fireball-throw";
         public const string Fireball = "fire/fireball";
         public const string FireRing = "fire/fire-ring";
@@ -507,6 +508,15 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = HammerSmashEffect.CreateLayerRenderer,
+            },
+            new PixelFxDefinition(ScytheReap, "Scythe Reap", "Melee", 13, 14f / 30, ScytheReapEffect.Duration,
+                (ScytheReapEffect.Width, ScytheReapEffect.Height, ScytheReapEffect.OriginX, ScytheReapEffect.OriginY),
+                ScytheReapEffect.CreateRenderer,
+                0x07040c, 0x140a22, 0x24113a, 0x3b1d58, 0x5a3a82, 0x7fd6c0, 0xd8fff2, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = ScytheReapEffect.CreateLayerRenderer,
             },
             new PixelFxDefinition(Fireball, "Fireball", "Fire", 5, 12f / 30, FireballEffect.Duration,
                 (FireballEffect.Width, FireballEffect.Height, FireballEffect.OriginX, FireballEffect.OriginY),
