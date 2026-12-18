@@ -27,6 +27,7 @@ namespace PixelFx.Editor
             ValidateLaserBolt();
             ValidatePlasmaShot();
             ValidateRocket();
+            ValidateEmpBlast();
             ValidateMagicMissile();
             ValidatePistolShot();
             ValidateShotgunBlast();
@@ -481,6 +482,39 @@ namespace PixelFx.Editor
                 using var variant = new PixelFxSurface(new PixelFxTimeline(missile.Id, settings, context), false);
                 variant.Draw(stage, 25f / 30, 1);
                 Check(variant.Texture.GetPixel(88, 47).a == 1, "Magic Missile variant moves the burst");
+            }
+        }
+
+        private static void ValidateEmpBlast()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.EmpBlast, null, context);
+                Check(timeline.Duration == 3.2f && timeline.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "EMP Blast duration and surfaces");
+                if (quality == PixelFxQuality.Off) continue;
+
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+                // PNG coordinates from the top left, seed 33.
+                byte Alpha(byte[] data, int x, int y) => data[4 * ((115 - y) * 152 + x) + 3];
+                Check(!Frame(12, PixelFxRenderPass.Back).Any(b => b != 0) && Alpha(Frame(12), 76, 77) == 255,
+                    "EMP Blast charge in front");
+                Check(Alpha(Frame(13, PixelFxRenderPass.Back), 57, 84) == 255, "EMP Blast rear rim on discharge");
+                var dome = Frame(23);
+                Check(Alpha(dome, 0, 82) == 255 && Alpha(Frame(23, PixelFxRenderPass.Front), 76, 77) == 15,
+                    "EMP Blast ring and translucent glass");
+                Check(Alpha(Frame(40), 76, 50) > 0 && Alpha(Frame(41), 76, 50) == 0 &&
+                    Alpha(Frame(48), 76, 50) > 0, "EMP Blast strobe and breakup flash");
+                bool full = quality == PixelFxQuality.Full;
+                Check(Frame(77, PixelFxRenderPass.Front).Any(b => b != 0) == full &&
+                    Frame(88, PixelFxRenderPass.Back).Any(b => b != 0) == full, "EMP Blast fragments and smoke");
+                Check(!Frame(96).Any(b => b != 0) && dome.SequenceEqual(Frame(23)), "EMP Blast endpoint and rewind");
             }
         }
 

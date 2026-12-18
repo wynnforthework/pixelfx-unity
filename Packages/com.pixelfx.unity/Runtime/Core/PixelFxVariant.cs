@@ -32,6 +32,8 @@ namespace PixelFx
         [Range(BulletTracerEffect.MinLength, BulletTracerEffect.MaxLength)] public float tracerLength = BulletTracerEffect.DefaultLength;
         [Range(BulletTracerEffect.MinSpeed, BulletTracerEffect.MaxSpeed)] public float tracerSpeed = BulletTracerEffect.DefaultSpeed;
         [Range(RocketEffect.MinSpeed, RocketEffect.MaxSpeed)] public float rocketSpeed = RocketEffect.DefaultSpeed;
+        [Range(EmpBlastEffect.MinRadius, EmpBlastEffect.MaxRadius)] public float empRadius = EmpBlastEffect.MaxRadius;
+        [ColorUsage(false)] public Color fringe = new Color32(0xff, 0x5a, 0xd8, 255);
         [Range(PlasmaShotEffect.MinSize, PlasmaShotEffect.MaxSize)] public float plasmaSize = PlasmaShotEffect.DefaultSize;
         [Range(PlasmaShotEffect.MinSpeed, PlasmaShotEffect.MaxSpeed)] public float plasmaSpeed = PlasmaShotEffect.DefaultSpeed;
         [Range(LaserBoltEffect.MinLength, LaserBoltEffect.MaxLength)] public float laserLength = LaserBoltEffect.DefaultLength;

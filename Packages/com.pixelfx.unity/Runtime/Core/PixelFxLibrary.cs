@@ -236,6 +236,7 @@ namespace PixelFx
         public const string SmgBurst = "projectiles/muzzle-smg";
         public const string PlasmaShot = "projectiles/plasma-shot";
         public const string Rocket = "projectiles/rocket";
+        public const string EmpBlast = "scifi/emp-blast";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -814,6 +815,16 @@ namespace PixelFx
                 (RocketEffect.Width, RocketEffect.Height, RocketEffect.OriginX, RocketEffect.OriginY),
                 RocketEffect.CreateRenderer,
                 0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff),
+            new PixelFxDefinition(EmpBlast, "EMP Blast", "Sci-Fi", 33, 23f / 30, EmpBlastEffect.Duration,
+                (EmpBlastEffect.Width, EmpBlastEffect.Height, EmpBlastEffect.OriginX, EmpBlastEffect.OriginY),
+                EmpBlastEffect.CreateRenderer,
+                0x0d0820, 0x1c1658, 0x2d2aa0, 0x3f55e8, 0x5a8eff, 0x9cc4ff, 0xdceaff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = EmpBlastEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
                 (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),
                 ArrowShotEffect.CreateRenderer, 0x7a1f2c, 0xb8323c, 0xe8e2d6, 0xffffff)

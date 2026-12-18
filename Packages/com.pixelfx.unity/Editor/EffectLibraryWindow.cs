@@ -659,6 +659,10 @@ namespace PixelFx.Editor
                     draft.reach = EditorGUILayout.Slider("Reach (px)", draft.reach,
                         MagicMissileEffect.MinReach, MagicMissileEffect.MaxReach);
                     break;
+                case PixelFxLibrary.EmpBlast:
+                    draft.empRadius = EditorGUILayout.Slider("Radius (px)", draft.empRadius, EmpBlastEffect.MinRadius, EmpBlastEffect.MaxRadius);
+                    draft.fringe = EditorGUILayout.ColorField(new GUIContent("Fringe Color"), draft.fringe, true, false, false);
+                    break;
                 case PixelFxLibrary.Rocket:
                     draft.rocketSpeed = EditorGUILayout.Slider(
                         new GUIContent("Wake Speed", "Backward drift of smoke and sparks in pixels per second at Full quality."),
