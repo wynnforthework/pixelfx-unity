@@ -8,11 +8,15 @@ namespace PixelFx
     // Quantize opacity only after their puffs have merged.
     internal sealed class ProjectileSmokeCloud
     {
-        private readonly (double X, double Y, double Radius, double Alpha, double Brightness, double Warmth)[] puffs =
-            new (double, double, double, double, double, double)[132];
+        private readonly (double X, double Y, double Radius, double Alpha, double Brightness, double Warmth)[] puffs;
         private int count, left, top, right, bottom;
         private float[] densityField = new float[4096], brightnessField = new float[4096], warmthField = new float[4096];
         private float[] scratch = new float[4096], blurred = new float[4096];
+
+        internal ProjectileSmokeCloud(int capacity = 132)
+        {
+            puffs = new (double, double, double, double, double, double)[capacity];
+        }
 
         internal void Clear()
         {

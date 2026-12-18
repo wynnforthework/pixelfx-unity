@@ -641,6 +641,10 @@ namespace PixelFx.Editor
                         "Speed input for the spark wake in Full quality. The game controls the disc's movement."),
                         draft.discSpeed, EnergyDiscEffect.MinSpeed, EnergyDiscEffect.MaxSpeed);
                     break;
+                case PixelFxLibrary.SignalFlare:
+                    draft.height = EditorGUILayout.Slider("Burst Height (px)", draft.height,
+                        SignalFlareEffect.MinHeight, SignalFlareEffect.MaxHeight);
+                    break;
                 case PixelFxLibrary.CannonShot:
                     draft.height = EditorGUILayout.Slider("Muzzle Height (px)", draft.height,
                         CannonShotEffect.MinHeight, CannonShotEffect.MaxHeight);

@@ -24,6 +24,7 @@ namespace PixelFx.Editor
             ValidateBulletTracer();
             ValidateCannonShot();
             ValidateEnergyDisc();
+            ValidateSignalFlare();
             ValidateArrowShot();
             ValidateIceLanceThrow();
             ValidateDashStrike();
@@ -352,6 +353,34 @@ namespace PixelFx.Editor
                 settings.discTeeth = disc.Settings.discTeeth;
                 settings.discRadius = 14;
                 Check(!MatchesStart(), "Energy Disc radius changes the silhouette");
+            }
+        }
+
+        private static void ValidateSignalFlare()
+        {
+            foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified, PixelFxQuality.Off })
+            {
+                var context = new PixelFxContext { Position = Target, Direction = Vector2.down, Quality = quality };
+                var flare = new PixelFxTimeline(PixelFxLibrary.SignalFlare, null, context);
+                Check(flare.Duration == 5 && flare.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Signal Flare duration and surface count");
+                if (quality == PixelFxQuality.Off) continue;
+                Check(flare.Sample(0, 0, out var stage, out _, out var point, out var angle, out _)
+                    && stage == PixelFxStage.Single && point == Target && angle == 0, "Signal Flare stays upright");
+                using var surface = new PixelFxSurface(flare, false);
+                byte[] Frame(int frame)
+                {
+                    surface.Draw(stage, frame / 30f, 1);
+                    return surface.Texture.GetRawTextureData();
+                }
+                var launch = Frame(0);
+                Check(surface.Texture.GetPixel(76, 5).a == 1, "Signal Flare launch at ground level");
+                var burst = Frame(26);
+                Check(surface.Texture.GetPixel(77, 155).a == 1, "Signal Flare burst at default height");
+                Check(Frame(118).Any(b => b != 0), "Signal Flare star just before burnout");
+                Check(Frame(120).Any(b => b != 0) == (quality == PixelFxQuality.Full), "Only Full leaves smoke after burnout");
+                Check(!Frame(150).Any(b => b != 0), "Signal Flare clears by five seconds");
+                Check(burst.SequenceEqual(Frame(26)) && launch.SequenceEqual(Frame(0)), "Signal Flare deterministic rewind");
             }
         }
 

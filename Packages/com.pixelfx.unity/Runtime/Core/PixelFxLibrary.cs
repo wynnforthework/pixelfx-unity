@@ -72,6 +72,17 @@ namespace PixelFx
             }
             if (Id == PixelFxLibrary.RocketLauncher)
                 result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.SmallExplosion).Defaults().palette;
+            if (Id == PixelFxLibrary.SignalFlare)
+            {
+                result.height = SignalFlareEffect.DefaultHeight;
+                result.cloudPalette = new Color[]
+                {
+                    new Color32(0x1e, 0x1a, 0x26, 255), new Color32(0x2e, 0x29, 0x38, 255),
+                    new Color32(0x43, 0x3d, 0x4d, 255), new Color32(0x5b, 0x54, 0x66, 255),
+                    new Color32(0x77, 0x70, 0x7f, 255), new Color32(0x95, 0x8e, 0x9c, 255),
+                    new Color32(0xb3, 0xac, 0xb9, 255),
+                };
+            }
             if (Id == PixelFxLibrary.CannonShot)
             {
                 result.height = CannonShotEffect.DefaultHeight;
@@ -176,6 +187,7 @@ namespace PixelFx
         public const string BulletTracer = "projectiles/bullet-tracer";
         public const string CannonShot = "projectiles/cannonball";
         public const string EnergyDisc = "projectiles/energy-disc";
+        public const string SignalFlare = "projectiles/flare";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -692,6 +704,14 @@ namespace PixelFx
                 (EnergyDiscEffect.Width, EnergyDiscEffect.Height, EnergyDiscEffect.OriginX, EnergyDiscEffect.OriginY),
                 EnergyDiscEffect.CreateRenderer,
                 0x0a0f2e, 0x172a78, 0x2550d0, 0x3f8cff, 0x7cc8ff, 0xc8f0ff, 0xffffff),
+            new PixelFxDefinition(SignalFlare, "Signal Flare", "Projectiles", 2, 26f / 30, SignalFlareEffect.Duration,
+                (SignalFlareEffect.Width, SignalFlareEffect.Height, SignalFlareEffect.OriginX, SignalFlareEffect.OriginY),
+                SignalFlareEffect.CreateRenderer,
+                0x2a0610, 0x5c0d1c, 0x9a1428, 0xd8243a, 0xff4d5e, 0xff8a94, 0xffd0d4, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+            },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
                 (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),
                 ArrowShotEffect.CreateRenderer, 0x7a1f2c, 0xb8323c, 0xe8e2d6, 0xffffff)

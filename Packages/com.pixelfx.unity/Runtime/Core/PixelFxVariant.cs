@@ -39,7 +39,7 @@ namespace PixelFx
         [Range(ThunderclapEffect.MinReach, IceSpikesEffect.MaxReach)] public float reach = FrostNovaEffect.DefaultReach;
         [ColorUsage(false)] public Color stone = new Color32(0x5b, 0x50, 0x79, 255);
         [ColorUsage(false)] public Color outline = new Color32(0x2a, 0x0a, 0x08, 255);
-        [Range(CannonShotEffect.MinHeight, BlizzardVortexEffect.MaxHeight)] public float height = IceSpikesEffect.DefaultHeight;
+        [Range(CannonShotEffect.MinHeight, SignalFlareEffect.MaxHeight)] public float height = IceSpikesEffect.DefaultHeight;
         [Range(1, ImpactFrameEffect.MaxLines)] public int lines = ImpactFrameEffect.DefaultLines;
         [Range(1, SnowflakeBurstEffect.MaxCount)] public int flakeCount = SnowflakeBurstEffect.DefaultCount;
         [Range(1, PlasmaBallEffect.MaxTendrils)] public int tendrils = PlasmaBallEffect.DefaultTendrils;

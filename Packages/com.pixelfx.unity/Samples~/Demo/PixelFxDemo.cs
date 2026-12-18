@@ -49,6 +49,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Bullet Tracer")) PlayProjectile(PixelFxLibrary.BulletTracer);
             if (GUILayout.Button("Cannon Shot")) Play(PixelFxLibrary.CannonShot);
             if (GUILayout.Button("Energy Disc")) PlayProjectile(PixelFxLibrary.EnergyDisc);
+            if (GUILayout.Button("Signal Flare")) PlayGroundEffect(PixelFxLibrary.SignalFlare, groundY: -2.8f, scale: 0.8f);
             if (GUILayout.Button("Claw Swipe")) PlayGroundEffect(PixelFxLibrary.ClawSwipe, groundY: -1f);
             if (GUILayout.Button("Dagger Flurry")) PlayGroundEffect(PixelFxLibrary.DaggerFlurry, groundY: -1f);
             if (GUILayout.Button("Double Slash")) PlayGroundEffect(PixelFxLibrary.DoubleSlash, groundY: -1f);
@@ -580,6 +581,7 @@ namespace PixelFx.Samples
                     effect == PixelFxLibrary.StormCloud || effect == PixelFxLibrary.TeslaCoil ||
                     effect == PixelFxLibrary.ClawSwipe || effect == PixelFxLibrary.DaggerFlurry ||
                     effect == PixelFxLibrary.DoubleSlash || effect == PixelFxLibrary.SwordSlash ||
+                    effect == PixelFxLibrary.SignalFlare ||
                     effect == PixelFxLibrary.Thrust || effect == PixelFxLibrary.Uppercut || effect == PixelFxLibrary.WhipCrack
                         ? PixelFxLayer.Upper : PixelFxLayer.Middle, follow: false)
             });
