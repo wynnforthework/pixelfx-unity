@@ -24,6 +24,17 @@ namespace PixelFx
             colors = Array.ConvertAll(settings.palette, c => Hex(PixelFxLibrary.Pack(c)));
         }
 
+        // Standalone renderFrames advances by 1/30. Computing frame / 30 directly can
+        // change floor(t * 30) and flip the orb's jitter on a boundary. Moves pass their own age.
+        private static readonly double[] FrameTimes = BuildFrameTimes();
+
+        private static double[] BuildFrameTimes()
+        {
+            var times = new double[(int)(Period * 30)];
+            for (int i = 1; i < times.Length; i++) times[i] = times[i - 1] + 1.0 / 30;
+            return times;
+        }
+
         internal static PixelFxFrameRenderer CreateRenderer(PixelFxTimeline timeline)
         {
             var effect = new SpellChargeEffect(timeline.Settings);
@@ -32,7 +43,8 @@ namespace PixelFx
             return (pixels, _, time, _) =>
             {
                 painter.Clear();
-                effect.Draw(painter, time, full);
+                int frame = (int)System.Math.Round(time * 30) % FrameTimes.Length;
+                effect.Draw(painter, FrameTimes[frame], full);
                 painter.FadeLightEdges();
                 painter.Composite(pixels, true, false);
             };
