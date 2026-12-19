@@ -624,7 +624,13 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.Aurora)
+            if (selectedId == PixelFxLibrary.FallingLeaves)
+            {
+                DrawPalette("Autumn", draft.palette, 0, 6);
+                DrawPalette("Reds", draft.palette, 6, 12);
+                DrawPalette("Golds", draft.palette, 12, 18);
+            }
+            else if (selectedId == PixelFxLibrary.Aurora)
             {
                 DrawPalette("Lower Curtain", draft.palette, 0, 7);
                 DrawPalette("Upper Rays", draft.palette, 7, 14);

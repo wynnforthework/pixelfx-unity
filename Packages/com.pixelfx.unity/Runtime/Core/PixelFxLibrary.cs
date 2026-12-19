@@ -385,6 +385,7 @@ namespace PixelFx
         public const string Blizzard = "weather/blizzard";
         public const string CherryBlossoms = "weather/cherry-blossoms";
         public const string Clouds = "weather/clouds";
+        public const string FallingLeaves = "weather/falling-leaves";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1815,6 +1816,16 @@ namespace PixelFx
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = CloudsEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(FallingLeaves, "Falling Leaves", "Weather", 8, 113f / 30, (float)FallingLeavesEffect.Period,
+                (FallingLeavesEffect.Width, FallingLeavesEffect.Height, FallingLeavesEffect.OriginX, FallingLeavesEffect.OriginY),
+                FallingLeavesEffect.CreateRenderer,
+                0x4a1d0c, 0x8a3a14, 0xc8621e, 0xf0982e, 0xffcf72, 0xfff0c4, 0x40101a, 0x7c1c22, 0xb8302a, 0xe85a3c, 0xff9a72, 0xffd8c4, 0x3e300c, 0x7a5c14, 0xb8901e, 0xe8c23a, 0xfff09a, 0xfffbe0)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = FallingLeavesEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

@@ -110,6 +110,7 @@ namespace PixelFx.Editor
             ValidateBlizzard();
             ValidateCherryBlossoms();
             ValidateClouds();
+            ValidateFallingLeaves();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -847,6 +848,31 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateFallingLeaves()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.FallingLeaves, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(113);
+            var rear = Frame(113, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Falling Leaves layers");
+            Check(!sample.SequenceEqual(Frame(299)) && sample.SequenceEqual(Frame(113)),
+                "Falling Leaves animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(300)), "Falling Leaves loop seam");
+            var tint = timeline.Settings.Copy();
+            Check(tint.palette.Length == 18, "Falling Leaves three ramps");
+            for (int i = 6; i < 18; i++) tint.palette[i] = Color.blue;
+            using var recolored = new PixelFxSurface(new PixelFxTimeline(PixelFxLibrary.FallingLeaves, tint,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }), false);
+            recolored.Draw(PixelFxStage.Single, 113 / 30f, 1, PixelFxRenderPass.Front);
+            Check(!sample.SequenceEqual(recolored.Texture.GetRawTextureData()), "Falling Leaves secondary colors");
         }
 
         private static void ValidateClouds()
