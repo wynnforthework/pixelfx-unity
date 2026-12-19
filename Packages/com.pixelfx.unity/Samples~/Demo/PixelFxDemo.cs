@@ -199,6 +199,7 @@ namespace PixelFx.Samples
                 case PixelFxLibrary.ShootingStars: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.Snow: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.Storm: PlayGroundEffect(id, groundY: -2.4f); break;
+                case PixelFxLibrary.ArcaneBeam: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.Blizzard: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.Aurora: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.WaveCrash: PlayGroundEffect(id, groundY: -0.9f); break;
@@ -762,6 +763,7 @@ namespace PixelFx.Samples
             caster.enabled = true;
             target.enabled = false;
             float startX = effect == PixelFxLibrary.IceSpikes || effect == PixelFxLibrary.MagicMissile ||
+                effect == PixelFxLibrary.ArcaneBeam ||
                 effect == PixelFxLibrary.SoulDrain || effect == PixelFxLibrary.Disintegrate ? 0 : 3.3f;
             caster.transform.position = transform.position + new Vector3(startX, groundY + 1, 0);
             var settings = PixelFxLibrary.Get(effect).Defaults();
@@ -780,6 +782,7 @@ namespace PixelFx.Samples
                     effect == PixelFxLibrary.SignalFlare || effect == PixelFxLibrary.MagicMissile ||
                     effect == PixelFxLibrary.PistolShot || effect == PixelFxLibrary.ShotgunBlast ||
                     effect == PixelFxLibrary.SmgBurst ||
+                    effect == PixelFxLibrary.ArcaneBeam ||
                     effect == PixelFxLibrary.Sleep || effect == PixelFxLibrary.Exclamation ||
                     effect == PixelFxLibrary.Thrust || effect == PixelFxLibrary.Uppercut || effect == PixelFxLibrary.WhipCrack
                         ? PixelFxLayer.Upper : PixelFxLayer.Middle, follow: false)

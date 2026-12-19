@@ -393,6 +393,7 @@ namespace PixelFx
         public const string ShootingStars = "weather/shooting-stars";
         public const string Snow = "weather/snow";
         public const string Storm = "weather/storm";
+        public const string ArcaneBeam = "arcane/arcane-beam";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1903,6 +1904,15 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = StormEffect.CreateLayerRenderer,
                 KeepUpright = true,
+            },
+            new PixelFxDefinition(ArcaneBeam, "Arcane Beam", "Arcane", 10, 16f / 30, (float)ArcaneBeamEffect.Period,
+                (ArcaneBeamEffect.Width, ArcaneBeamEffect.Height, ArcaneBeamEffect.OriginX, ArcaneBeamEffect.OriginY),
+                ArcaneBeamEffect.CreateRenderer,
+                0x140a26, 0x2b1252, 0x481c88, 0x6b2cc0, 0x9a48ec, 0xc684ff, 0xecc8ff, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = ArcaneBeamEffect.CreateLayerRenderer,
+                KeepUpright = false,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
                 (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),

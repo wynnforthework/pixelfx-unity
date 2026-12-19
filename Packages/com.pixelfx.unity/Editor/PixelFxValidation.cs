@@ -118,6 +118,7 @@ namespace PixelFx.Editor
             ValidateShootingStars();
             ValidateSnow();
             ValidateStorm();
+            ValidateArcaneBeam();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -855,6 +856,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateArcaneBeam()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.ArcaneBeam, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(16);
+            var rear = Frame(16, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.All(b => b == 0), "Arcane Beam layers");
+            Check(!sample.SequenceEqual(Frame(35)) && sample.SequenceEqual(Frame(16)),
+                "Arcane Beam animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(36)), "Arcane Beam loop seam");
         }
 
         private static void ValidateStorm()
