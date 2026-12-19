@@ -382,6 +382,7 @@ namespace PixelFx
         public const string WaveCrash = "water/wave-crash";
         public const string Whirlpool = "water/whirlpool";
         public const string Aurora = "weather/aurora";
+        public const string Blizzard = "weather/blizzard";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1783,6 +1784,16 @@ namespace PixelFx
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = AuroraEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Blizzard, "Blizzard", "Weather", 9, 60f / 30, (float)BlizzardEffect.Period,
+                (BlizzardEffect.Width, BlizzardEffect.Height, BlizzardEffect.OriginX, BlizzardEffect.OriginY),
+                BlizzardEffect.CreateRenderer,
+                0x0d111f, 0x182035, 0x27324d, 0x3e4d6e, 0x64779c, 0x9cb0d0, 0xd8e4f6, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = BlizzardEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

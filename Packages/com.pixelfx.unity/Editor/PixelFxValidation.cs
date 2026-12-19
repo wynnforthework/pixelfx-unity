@@ -107,6 +107,7 @@ namespace PixelFx.Editor
             ValidateWaveCrash();
             ValidateWhirlpool();
             ValidateAurora();
+            ValidateBlizzard();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -844,6 +845,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateBlizzard()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Blizzard, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(60);
+            var rear = Frame(60, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Blizzard layers");
+            Check(!sample.SequenceEqual(Frame(239)) && sample.SequenceEqual(Frame(60)),
+                "Blizzard animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(240)), "Blizzard loop seam");
         }
 
         private static void ValidateAurora()

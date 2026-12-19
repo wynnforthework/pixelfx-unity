@@ -37,6 +37,19 @@ namespace PixelFx
         protected static double CycleAge(double t, double period, ref PixelFxRandom timing) =>
             ((t - timing.Range(0, period)) % period + period) % period;
 
+        // Each slot crosses the screen a whole number of times per loop. Keep the
+        // crossing index for drops that continue to splash after the next trip starts.
+        protected static (double Progress, int Index, int Count) Trip(double t, double period,
+            int key, int slot, int min, int max)
+        {
+            int count = min + (int)Floor(PixelFxRandom.At(key, slot, 72) * (max - min + 1));
+            double position = t / period * count + PixelFxRandom.At(key, slot, 71);
+            int index = (int)Floor(position);
+            return (position - index, index, count);
+        }
+
+        protected static int Wrap(int i, int count) => (i % count + count) % count;
+
         protected abstract void Draw(double seconds, PixelFxRenderPass pass);
 
         protected void Render(byte[] pixels, PixelFxStage stage, double seconds, double strength, PixelFxRenderPass pass)
