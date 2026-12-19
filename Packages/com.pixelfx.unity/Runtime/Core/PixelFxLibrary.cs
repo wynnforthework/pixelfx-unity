@@ -396,6 +396,7 @@ namespace PixelFx
         public const string ArcaneBeam = "arcane/arcane-beam";
         public const string ArcaneMissiles = "arcane/arcane-missiles";
         public const string ArcaneOrb = "arcane/arcane-orb";
+        public const string BlinkIn = "arcane/blink-in";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1934,6 +1935,19 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = ArcaneOrbEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(BlinkIn, "Blink In", "Arcane", 12, 15f / 30, (float)BlinkInEffect.Period,
+                (BlinkInEffect.Width, BlinkInEffect.Height, BlinkInEffect.OriginX, BlinkInEffect.OriginY),
+                BlinkInEffect.CreateRenderer,
+                0x140a26, 0x2b1252, 0x481c88, 0x6b2cc0, 0x9a48ec, 0xc684ff, 0xecc8ff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = BlinkInEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                UsesBackActorMask = true,
+                ActorReplacement = ActorReplacementMode.WithEffect,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

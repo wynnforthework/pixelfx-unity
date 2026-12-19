@@ -121,6 +121,7 @@ namespace PixelFx.Editor
             ValidateArcaneBeam();
             ValidateArcaneMissiles();
             ValidateArcaneOrb();
+            ValidateBlinkIn();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -858,6 +859,27 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateBlinkIn()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.BlinkIn, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: true);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(15);
+            var rear = Frame(15, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Blink In layers");
+            Check(!sample.SequenceEqual(Frame(41)) && sample.SequenceEqual(Frame(15)),
+                "Blink In animation and rewind");
+            Frame(14);
+            Check(timeline.HasReplacement, "Blink In mask before arrival");
+            Frame(15);
+            Check(!timeline.HasReplacement, "Blink In handoff on arrival");
         }
 
         private static void ValidateArcaneOrb()
