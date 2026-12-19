@@ -87,6 +87,7 @@ namespace PixelFx.Editor
             ValidateComboCounter();
             ValidateConfetti();
             ValidateCountdown();
+            ValidateCritNumber();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -824,6 +825,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateCritNumber()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.CritNumber, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(13);
+            Check(sample.Any(b => b != 0) && Frame(13, PixelFxRenderPass.Back).All(b => b == 0),
+                "Crit Number foreground");
+            Check(!sample.SequenceEqual(Frame(44)) && sample.SequenceEqual(Frame(13)),
+                "Crit Number animation and rewind");
+            Check(Frame(44).All(b => b == 0) && !Frame(0).SequenceEqual(Frame(30)), "Crit Number collapse");
         }
 
         private static void ValidateCountdown()

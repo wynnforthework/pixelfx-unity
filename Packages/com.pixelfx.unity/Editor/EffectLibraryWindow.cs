@@ -878,6 +878,10 @@ namespace PixelFx.Editor
                     draft.countdownFrom = EditorGUILayout.IntSlider("From", draft.countdownFrom, 1, 3);
                     draft.text = EditorGUILayout.TextField("Start Word", draft.text ?? defaults.text);
                     break;
+                case PixelFxLibrary.CritNumber:
+                    draft.text = EditorGUILayout.TextField("Value", draft.text ?? defaults.text);
+                    draft.label = EditorGUILayout.TextField("Tag", draft.label ?? defaults.label);
+                    break;
                 case PixelFxLibrary.ComboCounter:
                     draft.comboCount = EditorGUILayout.IntField("Combo Count", draft.comboCount);
                     draft.label = EditorGUILayout.TextField("Label", draft.label ?? defaults.label);
