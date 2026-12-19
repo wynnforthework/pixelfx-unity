@@ -321,6 +321,7 @@ namespace PixelFx
         public const string SpawnPortal = "spawn/spawn-portal";
         public const string SummonRise = "spawn/summon-rise";
         public const string Bleeding = "status/bleeding";
+        public const string Burning = "status/burning";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1263,6 +1264,20 @@ namespace PixelFx
                 CreateLayerRenderer = BleedingEffect.CreateLayerRenderer,
                 UsesProjectedActorMask = true,
                 UsesBackActorMask = true,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Burning, "Burning", "Status", 3, 4f / 30, (float)BurningEffect.Period,
+                (BurningEffect.Width, BurningEffect.Height, BurningEffect.OriginX, BurningEffect.OriginY),
+                BurningEffect.CreateRenderer,
+                0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff,
+                0x120c0a, 0x2a1a14, 0x4a2c1c, 0x5b5566)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = BurningEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                UsesBackActorMask = true,
+                ActorReplacement = ActorReplacementMode.WithEffect,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

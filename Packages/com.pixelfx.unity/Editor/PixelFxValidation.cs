@@ -60,6 +60,7 @@ namespace PixelFx.Editor
             ValidateSpawnPortal();
             ValidateSummonRise();
             ValidateBleeding();
+            ValidateBurning();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -793,6 +794,46 @@ namespace PixelFx.Editor
             finally
             {
                 Object.DestroyImmediate(obj);
+                Object.DestroyImmediate(actor.gameObject);
+                Object.DestroyImmediate(sprite);
+                Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateBurning()
+        {
+            var player = new GameObject("Burning validation", typeof(PixelFxPlayer)).GetComponent<PixelFxPlayer>();
+            var actor = new GameObject("Burning actor", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            var texture = new Texture2D(16, 32, TextureFormat.RGBA32, false);
+            texture.SetPixels(Enumerable.Repeat(Color.gray, 512).ToArray());
+            texture.Apply();
+            var sprite = Sprite.Create(texture, new Rect(0, 0, 16, 32), new Vector2(0.5f, 0), 32, 0, SpriteMeshType.FullRect);
+            actor.sprite = sprite;
+            var context = new PixelFxContext { Binding = new PixelFxActorBinding(actor, PixelFxLayer.Middle) };
+            try
+            {
+                foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+                {
+                    context.Quality = quality;
+                    bool visible = quality != PixelFxQuality.Off;
+                    var handle = player.Play(PixelFxLibrary.Burning, context: context);
+                    Check(actor.forceRenderingOff == visible && handle.Duration == 1.2f, "Burning white silhouette");
+                    player.Tick(2f / 30);
+                    Check(!actor.forceRenderingOff, "Burning releases the sprite during the orange tint");
+                    player.Tick(0.54f);
+                    Check(actor.forceRenderingOff == visible, "Burning second tick");
+                    handle.Stop();
+                    Check(!actor.forceRenderingOff, "Burning stop restores actor");
+                    actor.sprite = null;
+                    handle = player.Play(PixelFxLibrary.Burning, context: context);
+                    Check(!actor.forceRenderingOff, "Burning no mask");
+                    handle.Stop();
+                    actor.sprite = sprite;
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(player.gameObject);
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
