@@ -436,6 +436,7 @@ namespace PixelFx
         public const string CrystalShard = "pickups/crystal-shard";
         public const string GemSpin = "pickups/gem-spin";
         public const string HeartPickup = "pickups/heart-pickup";
+        public const string KeyGlint = "pickups/key-glint";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2354,6 +2355,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = HeartPickupEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(KeyGlint, "Key Glint", "Pickups", 7, 31f / 30, (float)KeyGlintEffect.Period,
+                (KeyGlintEffect.Width, KeyGlintEffect.Height, KeyGlintEffect.OriginX, KeyGlintEffect.OriginY),
+                KeyGlintEffect.CreateRenderer,
+                0x0e1018, 0x222838, 0x3c4660, 0x5e6d8e, 0x8c9cbc, 0xbccae2, 0xe6eeff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = KeyGlintEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

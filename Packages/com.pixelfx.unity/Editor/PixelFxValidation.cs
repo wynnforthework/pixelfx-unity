@@ -159,6 +159,7 @@ namespace PixelFx.Editor
             ValidateCrystalShard();
             ValidateGemSpin();
             ValidateHeartPickup();
+            ValidateKeyGlint();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -896,6 +897,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateKeyGlint()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.KeyGlint, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(31);
+            var rear = Frame(31, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Key Glint layers");
+            Check(!sample.SequenceEqual(Frame(59)) && sample.SequenceEqual(Frame(31)),
+                "Key Glint animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(60)), "Key Glint loop seam");
+            Check(!Frame(18).SequenceEqual(Frame(30)), "Key Glint shaft sweep and tip flash");
         }
 
         private static void ValidateHeartPickup()
