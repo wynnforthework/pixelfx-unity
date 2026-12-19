@@ -147,6 +147,7 @@ namespace PixelFx.Editor
             ValidateLeafStorm();
             ValidatePoisonCloud();
             ValidateQuake();
+            ValidateRootSnare();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -884,6 +885,27 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateRootSnare()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.RootSnare, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(33);
+            var rear = Frame(33, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Root Snare layers");
+            Check(!sample.SequenceEqual(Frame(80)) && sample.SequenceEqual(Frame(33)),
+                "Root Snare animation and rewind");
+            Check(Frame(0).All(b => b == 0) && Frame(0, PixelFxRenderPass.Back).Any(b => b != 0),
+                "Root Snare opens on floor cracks");
+            Check(!Frame(19).SequenceEqual(Frame(33)) && !Frame(52).SequenceEqual(Frame(53)) &&
+                Frame(80, PixelFxRenderPass.Combined).All(b => b == 0), "Root Snare cinch, flash, release and fade");
         }
 
         private static void ValidateQuake()

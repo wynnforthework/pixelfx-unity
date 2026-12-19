@@ -423,6 +423,7 @@ namespace PixelFx
         public const string LeafStorm = "nature/leaf-storm";
         public const string PoisonCloud = "nature/poison-cloud";
         public const string Quake = "nature/quake";
+        public const string RootSnare = "nature/root-snare";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2222,6 +2223,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = QuakeEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(RootSnare, "Root Snare", "Nature", 7, 33f / 30, (float)RootSnareEffect.Period,
+                (RootSnareEffect.Width, RootSnareEffect.Height, RootSnareEffect.OriginX, RootSnareEffect.OriginY),
+                RootSnareEffect.CreateRenderer,
+                0x140c08, 0x2a1a10, 0x46301e, 0x64462a, 0x86623a, 0xa8824e, 0xccaa70, 0xecd6a0, 0x123818, 0x2f7a2a, 0x6cb83a, 0xc8f070)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = RootSnareEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

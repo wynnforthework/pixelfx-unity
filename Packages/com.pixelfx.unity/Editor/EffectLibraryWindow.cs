@@ -624,7 +624,12 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.Quake)
+            if (selectedId == PixelFxLibrary.RootSnare)
+            {
+                DrawPalette("Roots", draft.palette, 0, 8);
+                DrawPalette("Leaves and light", draft.palette, 8, 12);
+            }
+            else if (selectedId == PixelFxLibrary.Quake)
             {
                 DrawPalette("Stone", draft.palette, 0, 8);
                 DrawPalette("Rift glow", draft.palette, 8, 13);
