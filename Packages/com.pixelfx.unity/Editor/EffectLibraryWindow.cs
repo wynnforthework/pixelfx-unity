@@ -630,6 +630,7 @@ namespace PixelFx.Editor
             if (!combo && defaults.glowPalette != null)
                 DrawPalette(selectedId == PixelFxLibrary.Eclipse ? "Pearl Palette" :
                     selectedId == PixelFxLibrary.SoulDrain ? "Soul Palette" :
+                    selectedId == PixelFxLibrary.Disintegrate ? "Accent Palette" :
                     selectedId == PixelFxLibrary.IceLanceThrow ? "Charge Palette" : "Glow Palette", draft.glowPalette);
             if (defaults.cloudPalette != null)
                 DrawPalette(selectedId == PixelFxLibrary.StormCloud ? "Cloud Palette" : "Smoke Palette", draft.cloudPalette);
@@ -716,6 +717,9 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.CannonShot:
                     draft.height = EditorGUILayout.Slider("Muzzle Height (px)", draft.height,
                         CannonShotEffect.MinHeight, CannonShotEffect.MaxHeight);
+                    break;
+                case PixelFxLibrary.Disintegrate:
+                    draft.windStrength = EditorGUILayout.Slider("Wind Strength", draft.windStrength, 0, DisintegrateEffect.MaxWind);
                     break;
                 case PixelFxLibrary.CoinDrop:
                     draft.coinCount = EditorGUILayout.IntSlider("Coins", draft.coinCount, 1, CoinDropEffect.MaxCount);

@@ -54,6 +54,7 @@ namespace PixelFx
         [Range(1, ImpactFrameEffect.MaxLines)] public int lines = ImpactFrameEffect.DefaultLines;
         [Range(1, SnowflakeBurstEffect.MaxCount)] public int flakeCount = SnowflakeBurstEffect.DefaultCount;
         [Range(1, CoinDropEffect.MaxCount)] public int coinCount = CoinDropEffect.DefaultCount;
+        [Range(0, DisintegrateEffect.MaxWind)] public float windStrength = 1;
         [Range(1, PlasmaBallEffect.MaxTendrils)] public int tendrils = PlasmaBallEffect.DefaultTendrils;
         [Range(IceLanceEffect.MinLength, IceLanceEffect.MaxLength)] public float lanceLength = IceLanceEffect.DefaultLength;
         [Range(WhipCrackEffect.MinLength, WhipCrackEffect.MaxLength)] public float whipLength = WhipCrackEffect.DefaultLength;

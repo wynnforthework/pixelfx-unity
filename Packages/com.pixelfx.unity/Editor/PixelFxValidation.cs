@@ -50,6 +50,7 @@ namespace PixelFx.Editor
             ValidateSoulDrain();
             ValidateVoidOrb();
             ValidateCoinDrop();
+            ValidateDisintegrate();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -779,6 +780,71 @@ namespace PixelFx.Editor
                 player.Tick(0.8f);
                 active.Stop();
                 Check(actor.forceRenderingOff, "Warp Out respects pre-existing suppression");
+            }
+            finally
+            {
+                Object.DestroyImmediate(obj);
+                Object.DestroyImmediate(actor.gameObject);
+                Object.DestroyImmediate(sprite);
+                Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateDisintegrate()
+        {
+            var obj = new GameObject("Disintegrate validation", typeof(PixelFxPlayer));
+            var actor = new GameObject("Subject", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            var texture = new Texture2D(8, 16, TextureFormat.RGBA32, false);
+            texture.SetPixels(Enumerable.Repeat(Color.red, 128).ToArray());
+            texture.Apply();
+            var sprite = Sprite.Create(texture, new Rect(0, 0, 8, 16), new Vector2(0.5f, 0), 32, 0, SpriteMeshType.FullRect);
+            actor.sprite = sprite;
+            var context = new PixelFxContext { Binding = new PixelFxActorBinding(actor, PixelFxLayer.Middle) };
+            try
+            {
+                var player = obj.GetComponent<PixelFxPlayer>();
+                foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+                {
+                    context.Quality = quality;
+                    var timeline = new PixelFxTimeline(PixelFxLibrary.Disintegrate, null, context);
+                    bool off = quality == PixelFxQuality.Off;
+                    var handle = player.Play(PixelFxLibrary.Disintegrate, context: context);
+                    Check(handle.Duration == 3.4f && timeline.SurfaceCount == (off ? 0 : 1), "Disintegrate duration and surfaces");
+                    player.Tick(9f / 30);
+                    Check(!actor.forceRenderingOff, "Disintegrate source visible through frame 9");
+                    player.Tick(1f / 30);
+                    Check(actor.enabled && actor.forceRenderingOff == !off, "Disintegrate handoff at frame 10");
+                    player.Tick(3);
+                    Check(!handle.IsDone && actor.forceRenderingOff == !off, "Disintegrate empty tail");
+                    player.Tick(0.1f);
+                    Check(handle.IsDone && !actor.forceRenderingOff, "Disintegrate restores on completion");
+                    if (off) continue;
+
+                    using var playback = new PixelFxPlayer.Playback(timeline, null, obj.transform, "Default", 0);
+                    playback.Time = 1;
+                    playback.Draw();
+                    Check(actor.forceRenderingOff, "Disintegrate custom sprite");
+                    playback.Time = 0.2f;
+                    playback.Draw();
+                    Check(!actor.forceRenderingOff, "Disintegrate rewind releases source");
+                    actor.sprite = null;
+                    playback.Time = 0.8f;
+                    playback.Draw();
+                    Check(!actor.forceRenderingOff, "Disintegrate missing sprite");
+                    actor.sprite = sprite;
+                    playback.Draw();
+                    Check(actor.forceRenderingOff, "Disintegrate resumes on readable sprite");
+                }
+                context.Quality = PixelFxQuality.Full;
+                var active = player.Play(PixelFxLibrary.Disintegrate, context: context);
+                player.Tick(1);
+                active.Stop();
+                Check(active.WasStopped && !actor.forceRenderingOff, "Disintegrate cancellation");
+                texture.Apply(false, true);
+                active = player.Play(PixelFxLibrary.Disintegrate, context: context);
+                player.Tick(1);
+                Check(!actor.forceRenderingOff, "Disintegrate leaves unreadable sprites visible");
+                active.Stop();
             }
             finally
             {

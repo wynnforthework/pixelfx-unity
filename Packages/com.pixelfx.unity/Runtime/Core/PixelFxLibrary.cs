@@ -80,6 +80,12 @@ namespace PixelFx
             if (Id == PixelFxLibrary.NecroSkulls) result.stonePalette = NecroSkullsEffect.BonePalette();
             if (Id == PixelFxLibrary.Eclipse) result.glowPalette = EclipseEffect.PearlPalette();
             if (Id == PixelFxLibrary.SoulDrain) result.glowPalette = SoulDrainEffect.SoulPalette();
+            if (Id == PixelFxLibrary.Disintegrate)
+                result.glowPalette = new Color[]
+                {
+                    new Color32(0x7a, 0x3a, 0xe4, 255), new Color32(0xb6, 0x82, 0xff, 255),
+                    new Color32(0xec, 0xd2, 0xff, 255)
+                };
             if (Id == PixelFxLibrary.CoinDrop)
                 result.cloudPalette = new Color[]
                 {
@@ -287,6 +293,7 @@ namespace PixelFx
         public const string SoulDrain = "shadow/soul-drain";
         public const string VoidOrb = "shadow/void-orb";
         public const string CoinDrop = "spawn/coin-drop";
+        public const string Disintegrate = "spawn/disintegrate";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1113,6 +1120,18 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = CoinDropEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Disintegrate, "Disintegrate", "Spawn", 5, 29f / 30, DisintegrateEffect.Duration,
+                (DisintegrateEffect.Width, DisintegrateEffect.Height, DisintegrateEffect.OriginX, DisintegrateEffect.OriginY),
+                DisintegrateEffect.CreateRenderer,
+                0x120a26, 0x2a1658, 0x3d2f9c, 0x3f68d4, 0x3fa8ec, 0x86e0ff, 0xd6f8ff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = DisintegrateEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                ActorReplacement = ActorReplacementMode.WithEffect,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
