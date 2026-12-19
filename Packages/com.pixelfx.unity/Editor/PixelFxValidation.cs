@@ -31,6 +31,7 @@ namespace PixelFx.Editor
             ValidateGlitch();
             ValidateHologram();
             ValidateJetpack();
+            ValidateLaserGrid();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -520,6 +521,35 @@ namespace PixelFx.Editor
                 Check(Frame(77, PixelFxRenderPass.Front).Any(b => b != 0) == full &&
                     Frame(88, PixelFxRenderPass.Back).Any(b => b != 0) == full, "EMP Blast fragments and smoke");
                 Check(!Frame(96).Any(b => b != 0) && dome.SequenceEqual(Frame(23)), "EMP Blast endpoint and rewind");
+            }
+        }
+
+        private static void ValidateLaserGrid()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.LaserGrid, null, context);
+                Check(timeline.Duration == 3 && timeline.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Laser Grid duration and surfaces");
+                if (quality == PixelFxQuality.Off) continue;
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                // Seed 31. The right sweeper crosses the floor while the lower rail slides up and down.
+                int Pixel(int x, int y) => 4 * ((83 - y) * 128 + x);
+                var first = Frame(0);
+                Check(first[Pixel(64, 62) + 2] == 255 && first[Pixel(98, 75) + 2] == 255,
+                    "Laser Grid horizontal beam and right floor contact");
+                var middle = Frame(45);
+                Check(middle[Pixel(30, 75) + 2] == 255 && middle[Pixel(98, 75) + 2] < 200,
+                    "Laser Grid moving floor contact");
+                Check(!first.SequenceEqual(Frame(89)) && first.SequenceEqual(Frame(90))
+                    && middle.SequenceEqual(Frame(45)), "Laser Grid loop and rewind");
             }
         }
 

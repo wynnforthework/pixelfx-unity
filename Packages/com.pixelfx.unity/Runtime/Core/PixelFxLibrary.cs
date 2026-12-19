@@ -71,7 +71,7 @@ namespace PixelFx
                 result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.HeavyCleave).Defaults().palette;
             }
             if (Id == PixelFxLibrary.ForceField) result.sparkPalette = ForceFieldEffect.SparkPalette();
-            if (Id == PixelFxLibrary.EnergyCore || Id == PixelFxLibrary.Jetpack)
+            if (Id == PixelFxLibrary.EnergyCore || Id == PixelFxLibrary.Jetpack || Id == PixelFxLibrary.LaserGrid)
                 result.steelPalette = EnergyCoreEffect.MetalPalette();
             if (Id == PixelFxLibrary.Hologram)
             {
@@ -250,6 +250,7 @@ namespace PixelFx
         public const string Glitch = "scifi/glitch";
         public const string Hologram = "scifi/hologram";
         public const string Jetpack = "scifi/jetpack";
+        public const string LaserGrid = "scifi/laser-grid";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -881,6 +882,14 @@ namespace PixelFx
                 0x2a0e12, 0x5c1818, 0xa02818, 0xe0501a, 0xff8a2a, 0xffc23d, 0xfff3a6, 0xffffff)
             {
                 DefaultActorAnchor = PixelFxLayer.Middle,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(LaserGrid, "Laser Grid", "Sci-Fi", 31, 41f / 30, LaserGridEffect.Period,
+                (LaserGridEffect.Width, LaserGridEffect.Height, LaserGridEffect.OriginX, LaserGridEffect.OriginY),
+                LaserGridEffect.CreateRenderer,
+                0x1a0408, 0x4a0a12, 0x8a1020, 0xd01c2a, 0xff4a4a, 0xff9a90, 0xffe4e0, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
