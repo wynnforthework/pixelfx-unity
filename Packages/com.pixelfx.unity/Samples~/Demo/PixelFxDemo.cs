@@ -38,187 +38,215 @@ namespace PixelFx.Samples
             Play(PixelFxLibrary.HeavyCleave);
         }
 
+        private readonly System.Collections.Generic.List<PixelFxDefinition> matches =
+            new System.Collections.Generic.List<PixelFxDefinition>();
+        private string search = string.Empty, lastSearch;
+        private int page;
+
+        private void Filter(string query)
+        {
+            if (lastSearch == query) return;
+            lastSearch = query;
+            page = 0;
+            matches.Clear();
+            foreach (var effect in PixelFxLibrary.Effects)
+            {
+                if (effect.Name.IndexOf(query, System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    effect.Id.IndexOf(query, System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    effect.Category.IndexOf(query, System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    matches.Add(effect);
+            }
+        }
+
         private void OnGUI()
         {
             if (player == null) return;
-            GUILayout.BeginArea(new Rect(12, 12, Screen.width - 24, 96));
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Heavy Cleave")) Play(PixelFxLibrary.HeavyCleave);
-            if (GUILayout.Button("Meteor Call")) PlayMeteorCall();
-            if (GUILayout.Button("Pistol Shots")) PlayPistolShots();
-            if (GUILayout.Button("Rocket Launcher")) PlayRocketLauncher();
-            if (GUILayout.Button("Sword Combo")) PlaySwordCombo();
-            if (GUILayout.Button("Arrow")) PlayProjectile(PixelFxLibrary.Arrow);
-            if (GUILayout.Button("Bullet Tracer")) PlayProjectile(PixelFxLibrary.BulletTracer);
-            if (GUILayout.Button("Cannon Shot")) Play(PixelFxLibrary.CannonShot);
-            if (GUILayout.Button("Energy Disc")) PlayProjectile(PixelFxLibrary.EnergyDisc);
-            if (GUILayout.Button("Signal Flare")) PlayGroundEffect(PixelFxLibrary.SignalFlare, groundY: -2.8f, scale: 0.8f);
-            if (GUILayout.Button("Homing Missile")) PlayGroundEffect(PixelFxLibrary.HomingMissile, groundY: -1.5f);
-            if (GUILayout.Button("Laser Bolt")) PlayProjectile(PixelFxLibrary.LaserBolt);
-            if (GUILayout.Button("Plasma Shot")) PlayProjectile(PixelFxLibrary.PlasmaShot);
-            if (GUILayout.Button("Rocket")) PlayProjectile(PixelFxLibrary.Rocket);
-            if (GUILayout.Button("Pistol Shot")) PlayGroundEffect(PixelFxLibrary.PistolShot, groundY: -1f);
-            if (GUILayout.Button("Shotgun Blast")) PlayGroundEffect(PixelFxLibrary.ShotgunBlast, groundY: -1f);
-            if (GUILayout.Button("SMG Burst")) PlayGroundEffect(PixelFxLibrary.SmgBurst, groundY: -1f);
-            if (GUILayout.Button("Magic Missile")) PlayGroundEffect(PixelFxLibrary.MagicMissile, groundY: -1f);
-            if (GUILayout.Button("Claw Swipe")) PlayGroundEffect(PixelFxLibrary.ClawSwipe, groundY: -1f);
-            if (GUILayout.Button("Dagger Flurry")) PlayGroundEffect(PixelFxLibrary.DaggerFlurry, groundY: -1f);
-            if (GUILayout.Button("Double Slash")) PlayGroundEffect(PixelFxLibrary.DoubleSlash, groundY: -1f);
-            if (GUILayout.Button("Hammer Smash")) PlayGroundEffect(PixelFxLibrary.HammerSmash, groundY: -1f);
-            if (GUILayout.Button("Scythe Reap")) PlayGroundEffect(PixelFxLibrary.ScytheReap, groundY: -1f);
-            if (GUILayout.Button("Spear Sweep")) PlayGroundEffect(PixelFxLibrary.SpearSweep, groundY: -1f);
-            if (GUILayout.Button("Spin Slash")) PlayGroundEffect(PixelFxLibrary.SpinSlash, groundY: -1f);
-            if (GUILayout.Button("Sword Slash")) PlayGroundEffect(PixelFxLibrary.SwordSlash, groundY: -1f);
-            if (GUILayout.Button("Thrust")) PlayGroundEffect(PixelFxLibrary.Thrust, groundY: -1f);
-            if (GUILayout.Button("Uppercut")) PlayGroundEffect(PixelFxLibrary.Uppercut, groundY: -1f);
-            if (GUILayout.Button("Whip Crack")) PlayGroundEffect(PixelFxLibrary.WhipCrack, groundY: -1f);
-            if (GUILayout.Button("Hit Spark")) Play(PixelFxLibrary.HitSpark);
-            if (GUILayout.Button("Zap Hit")) PlayZapHit();
-            if (GUILayout.Button("Parry")) Play(PixelFxLibrary.Parry);
-            if (GUILayout.Button("Blunt Hit")) Play(PixelFxLibrary.BluntHit);
-            if (GUILayout.Button("Bullet Impact")) PlayGroundEffect(PixelFxLibrary.BulletImpact, groundY: -1f);
-            if (GUILayout.Button("Ricochet")) PlayGroundEffect(PixelFxLibrary.Ricochet, groundY: -1f);
-            if (GUILayout.Button("Critical Hit")) Play(PixelFxLibrary.CriticalHit);
-            if (GUILayout.Button("Impact Frame")) Play(PixelFxLibrary.ImpactFrame);
-            if (GUILayout.Button("Arrow Shot")) PlayArrowShot();
-            if (GUILayout.Button("Dash Strike")) PlayDashStrike();
-            if (GUILayout.Button("Earth Stomp")) PlayEarthStomp();
-            if (GUILayout.Button("Fireball Throw")) Play(PixelFxLibrary.FireballThrow);
-            if (GUILayout.Button("Shuriken")) Play(PixelFxLibrary.Shuriken);
-            if (GUILayout.Button("Firework Burst")) PlayActorBuff(PixelFxLibrary.FireworkBurst, follow: false);
-            if (GUILayout.Button("Firework Rocket")) PlayGroundEffect(PixelFxLibrary.FireworkRocket, groundY: -2.8f, scale: 0.75f);
-            if (variant != null && GUILayout.Button("Play Assigned Effect"))
+            float width = Mathf.Max(1, Screen.width - 16);
+            int columns = Mathf.Max(1, Mathf.FloorToInt(width / 144));
+            int rows = Mathf.Clamp(Screen.height / 140, 1, 3);
+            int capacity = columns * rows;
+            bool compact = width < 620;
+            float gridTop = compact ? 64 : 36;
+            float fieldWidth = Mathf.Max(32, width - 198 - (compact ? 0 : 308));
+            GUI.Label(new Rect(8, 9, 48, 24), "Filter");
+            search = GUI.TextField(new Rect(56, 8, fieldWidth, 24), search);
+            Filter(search.Trim());
+            int pages = Mathf.Max(1, (matches.Count + capacity - 1) / capacity);
+            page = Mathf.Clamp(page, 0, pages - 1);
+            float x = 60 + fieldWidth;
+            if (GUI.Button(new Rect(x, 8, 34, 24), "<")) page = (page + pages - 1) % pages;
+            GUI.Label(new Rect(x + 40, 10, 70, 24), (page + 1) + " / " + pages);
+            if (GUI.Button(new Rect(x + 108, 8, 34, 24), ">")) page = (page + 1) % pages;
+            float buttonX = compact ? 8 : x + 146;
+            float buttonY = compact ? 36 : 8;
+            float half = compact ? Mathf.Min(150, (width - 4) * 0.5f) : 150;
+            if (GUI.Button(new Rect(buttonX, buttonY, half, 24), "Layered Fireball")) PlayLayeredFireball();
+            if (variant != null && GUI.Button(new Rect(buttonX + half + 4, buttonY, half, 24), "Play Assigned Effect"))
             {
                 current?.Stop();
                 HideActors();
                 current = player.Play(variant, Context());
             }
-            GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Layered Fireball")) PlayLayeredFireball();
-            if (GUILayout.Button("Ground Slam")) PlayGroundEffect(PixelFxLibrary.GroundSlam);
-            if (GUILayout.Button("Ground Pound")) PlayGroundPound();
-            if (GUILayout.Button("Shield Block")) PlayGroundEffect(PixelFxLibrary.ShieldBlock, groundY: -1f, scale: 1.65f);
-            if (GUILayout.Button("Heavy Landing")) PlayGroundEffect(PixelFxLibrary.HeavyLanding, groundY: -1f);
-            // Leave space for the rising cloud below the toolbar.
-            if (GUILayout.Button("Big Explosion")) PlayGroundEffect(PixelFxLibrary.BigExplosion, groundY: -2.3f, scale: 0.85f);
-            if (GUILayout.Button("Nuke")) PlayGroundEffect(PixelFxLibrary.Nuke, groundY: -2.6f, scale: 0.75f);
-            if (GUILayout.Button("Lightning Strike")) PlayGroundEffect(PixelFxLibrary.LightningStrike, groundY: -2.5f, scale: 0.72f);
-            if (GUILayout.Button("Lightning Call")) PlayLightningCall();
-            if (GUILayout.Button("Thunderclap")) PlayGroundEffect(PixelFxLibrary.Thunderclap, groundY: -1f);
-            if (GUILayout.Button("Barrel Explosion")) PlayGroundEffect(PixelFxLibrary.BarrelExplosion, groundY: -1.5f);
-            if (GUILayout.Button("Implosion")) Play(PixelFxLibrary.Implosion);
-            if (GUILayout.Button("Cartoon POW")) Play(PixelFxLibrary.CartoonPow);
-            if (GUILayout.Button("Glitch")) PlayGlitch();
-            if (GUILayout.Button("Scanner")) PlayScanner();
-            if (GUILayout.Button("Hit Flash")) PlayHitFlash();
-            if (GUILayout.Button("Divine Shield")) PlayActorBuff(PixelFxLibrary.DivineShield);
-            if (GUILayout.Button("Blessing")) PlayActorBuff(PixelFxLibrary.Blessing);
-            if (GUILayout.Button("Halo")) PlayActorBuff(PixelFxLibrary.Halo, PixelFxLayer.Upper);
-            if (GUILayout.Button("Heal")) PlayActorBuff(PixelFxLibrary.Heal);
-            GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Healing Ring")) PlayActorBuff(PixelFxLibrary.HealingRing);
-            if (GUILayout.Button("Holy Pillar")) PlayActorBuff(PixelFxLibrary.HolyPillar);
-            if (GUILayout.Button("Smite")) PlayActorBuff(PixelFxLibrary.Smite);
-            if (GUILayout.Button("Holy Smite")) PlayHolySmite();
-            if (GUILayout.Button("Sunburst")) Play(PixelFxLibrary.Sunburst);
-            if (GUILayout.Button("Feather Burst")) PlayActorBuff(PixelFxLibrary.FeatherBurst);
-            if (GUILayout.Button("Resurrection")) PlayActorBuff(PixelFxLibrary.Resurrection);
-            if (GUILayout.Button("EMP Blast")) PlayGroundEffect(PixelFxLibrary.EmpBlast, groundY: -1f);
-            if (GUILayout.Button("Force Field")) PlayForceField();
-            if (GUILayout.Button("Energy Core")) PlayGroundEffect(PixelFxLibrary.EnergyCore, groundY: -1f);
-            if (GUILayout.Button("Hologram")) PlayGroundEffect(PixelFxLibrary.Hologram, groundY: -1f);
-            if (GUILayout.Button("Jetpack")) PlayGroundEffect(PixelFxLibrary.Jetpack, groundY: -0.35f, scale: 1.4f);
-            if (GUILayout.Button("Laser Grid")) PlayGroundEffect(PixelFxLibrary.LaserGrid, groundY: -1f);
-            if (GUILayout.Button("Teleporter Pad")) PlayGroundEffect(PixelFxLibrary.TeleporterPad, groundY: -1f);
-            if (GUILayout.Button("Tractor Beam")) PlayGroundEffect(PixelFxLibrary.TractorBeam, groundY: -1f);
-            if (GUILayout.Button("Warp In")) PlayGroundEffect(PixelFxLibrary.WarpIn, groundY: -1f);
-            if (GUILayout.Button("Warp Out")) PlayGroundEffect(PixelFxLibrary.WarpOut, groundY: -1f);
-            if (GUILayout.Button("Black Hole")) PlayGroundEffect(PixelFxLibrary.BlackHole, groundY: -1f);
-            if (GUILayout.Button("Curse")) PlayGroundEffect(PixelFxLibrary.Curse, groundY: -1f);
-            if (GUILayout.Button("Dark Explosion")) PlayGroundEffect(PixelFxLibrary.DarkExplosion, groundY: -1f);
-            if (GUILayout.Button("Eclipse")) PlayEclipse();
-            if (GUILayout.Button("Grasping Hands")) PlayGroundEffect(PixelFxLibrary.GraspingHands, groundY: -1f);
-            if (GUILayout.Button("Hex Sigil")) PlayGroundEffect(PixelFxLibrary.HexSigil, groundY: -1f);
-            if (GUILayout.Button("Life Steal")) PlayLifeSteal();
-            if (GUILayout.Button("Necro Skulls")) PlayGroundEffect(PixelFxLibrary.NecroSkulls, groundY: -1f);
-            if (GUILayout.Button("Shadow Flames")) PlayGroundEffect(PixelFxLibrary.ShadowFlames, groundY: -1f);
-            if (GUILayout.Button("Shadow Tendrils")) PlayGroundEffect(PixelFxLibrary.ShadowTendrils, groundY: -1f);
-            if (GUILayout.Button("Soul Drain")) PlayGroundEffect(PixelFxLibrary.SoulDrain, groundY: -1f);
-            if (GUILayout.Button("Void Orb")) PlayGroundEffect(PixelFxLibrary.VoidOrb, groundY: -1f);
-            if (GUILayout.Button("Coin Drop")) PlayGroundEffect(PixelFxLibrary.CoinDrop, groundY: -1f);
-            if (GUILayout.Button("Disintegrate")) PlayGroundEffect(PixelFxLibrary.Disintegrate, groundY: -1f);
-            if (GUILayout.Button("Dissolve Burn")) PlayGroundEffect(PixelFxLibrary.DissolveBurn, groundY: -1f);
-            if (GUILayout.Button("Egg Hatch")) PlayGroundEffect(PixelFxLibrary.EggHatch, groundY: -1f);
-            if (GUILayout.Button("Poof")) PlayGroundEffect(PixelFxLibrary.Poof, groundY: -1f);
-            if (GUILayout.Button("Respawn Beam")) PlayGroundEffect(PixelFxLibrary.RespawnBeam, groundY: -1f);
-            if (GUILayout.Button("Shatter Death")) PlayGroundEffect(PixelFxLibrary.ShatterDeath, groundY: -1f);
-            if (GUILayout.Button("Soul Rise")) PlayGroundEffect(PixelFxLibrary.SoulRise, groundY: -1f);
-            if (GUILayout.Button("Spawn Portal")) PlayGroundEffect(PixelFxLibrary.SpawnPortal, groundY: -1f);
-            if (GUILayout.Button("Summon Rise")) PlayGroundEffect(PixelFxLibrary.SummonRise, groundY: -1f);
-            if (GUILayout.Button("Bleeding")) PlayGroundEffect(PixelFxLibrary.Bleeding, groundY: -1f, scale: 32f / 18f);
-            if (GUILayout.Button("Burning")) PlayGroundEffect(PixelFxLibrary.Burning, groundY: -1f, scale: 32f / 18f);
-            if (GUILayout.Button("Charmed")) PlayGroundEffect(PixelFxLibrary.Charmed, groundY: -1f, scale: 32f / 18f);
-            if (GUILayout.Button("Confused")) PlayGroundEffect(PixelFxLibrary.Confused, groundY: -1f, scale: 32f / 18f);
-            if (GUILayout.Button("Cursed")) PlayGroundEffect(PixelFxLibrary.Cursed, groundY: -1f, scale: 32f / 18f);
-            if (GUILayout.Button("Frozen")) PlayGroundEffect(PixelFxLibrary.Frozen, groundY: -1f, scale: 32f / 18f);
-            if (GUILayout.Button("Haste")) PlayGroundEffect(PixelFxLibrary.Haste, groundY: -1f, scale: 32f / 18f);
-            if (GUILayout.Button("Petrified")) PlayGroundEffect(PixelFxLibrary.Petrified, groundY: -1f, scale: 32f / 18f);
-            if (GUILayout.Button("Poisoned")) PlayGroundEffect(PixelFxLibrary.Poisoned, groundY: -1f, scale: 32f / 18f);
-            if (GUILayout.Button("Rage")) PlayGroundEffect(PixelFxLibrary.Rage, groundY: -1f, scale: 32f / 18f);
-            if (GUILayout.Button("Sleep")) PlayGroundEffect(PixelFxLibrary.Sleep, groundY: -1f, scale: 32f / 18f);
-            if (GUILayout.Button("Slowed")) PlayGroundEffect(PixelFxLibrary.Slowed, groundY: -1f, scale: 32f / 18f);
-            if (GUILayout.Button("Stunned")) PlayGroundEffect(PixelFxLibrary.Stunned, groundY: -1f, scale: 32f / 18f);
-            if (GUILayout.Button("Frost Nova")) PlayGroundEffect(PixelFxLibrary.FrostNova, groundY: -1f);
-            if (GUILayout.Button("Ice Spikes")) PlayGroundEffect(PixelFxLibrary.IceSpikes, groundY: -1f);
-            if (GUILayout.Button("Ice Shatter")) PlayGroundEffect(PixelFxLibrary.IceShatter, groundY: -1f);
-            if (GUILayout.Button("Ice Crystal")) PlayGroundEffect(PixelFxLibrary.IceCrystal, groundY: -1f);
-            if (GUILayout.Button("Snowflake Burst")) PlayGroundEffect(PixelFxLibrary.SnowflakeBurst, groundY: -1f);
-            if (GUILayout.Button("Icicle Fall")) PlayGroundEffect(PixelFxLibrary.IcicleFall, groundY: -1f);
-            if (GUILayout.Button("Ice Lance")) Play(PixelFxLibrary.IceLance);
-            if (GUILayout.Button("Ice Lance Throw")) PlayIceLanceThrow();
-            if (GUILayout.Button("Blizzard Vortex")) PlayGroundEffect(PixelFxLibrary.BlizzardVortex, groundY: -1f);
-            if (GUILayout.Button("Freeze")) PlayGroundEffect(PixelFxLibrary.Freeze, groundY: -1f, scale: 1.65f);
-            if (GUILayout.Button("Flame Pillar")) PlayGroundEffect(PixelFxLibrary.FlamePillar);
-            if (GUILayout.Button("Fire Tornado")) PlayGroundEffect(PixelFxLibrary.FireTornado);
-            if (GUILayout.Button("Plasma Explosion")) PlayActorBuff(PixelFxLibrary.PlasmaExplosion, follow: false);
-            GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Frost Breath", GUILayout.ExpandWidth(false)))
+            if (matches.Count == 0) GUI.Label(new Rect(8, gridTop, width, 24), "No matching effects");
+            float cell = width / columns;
+            for (int i = 0; i < capacity && page * capacity + i < matches.Count; i++)
             {
-                EnsureActors();
-                PlayDirectedFire(PixelFxLibrary.FrostBreath, casterMouth);
+                var effect = matches[page * capacity + i];
+                var rect = new Rect(8 + i % columns * cell, gridTop + i / columns * 26, cell - 3, 23);
+                if (GUI.Button(rect, effect.Name)) PlayExample(effect.Id);
             }
-            if (GUILayout.Button("Fire Breath", GUILayout.ExpandWidth(false)))
+        }
+
+        private void PlayExample(string id)
+        {
+            switch (id)
             {
-                EnsureActors();
-                PlayDirectedFire(PixelFxLibrary.FireBreath, casterMouth);
+                case PixelFxLibrary.FireRing:
+                case PixelFxLibrary.MagicCircleCast:
+                    PlayGroundEffect(id, groundY: -2f);
+                    break;
+                case PixelFxLibrary.Fireball: PlayProjectile(id); break;
+                case PixelFxLibrary.MeteorCall: PlayMeteorCall(); break;
+                case PixelFxLibrary.PistolShots: PlayPistolShots(); break;
+                case PixelFxLibrary.RocketLauncher: PlayRocketLauncher(); break;
+                case PixelFxLibrary.SwordCombo: PlaySwordCombo(); break;
+                case PixelFxLibrary.Arrow: PlayProjectile(id); break;
+                case PixelFxLibrary.BulletTracer: PlayProjectile(id); break;
+                case PixelFxLibrary.EnergyDisc: PlayProjectile(id); break;
+                case PixelFxLibrary.SignalFlare: PlayGroundEffect(id, groundY: -2.8f, scale: 0.8f); break;
+                case PixelFxLibrary.HomingMissile: PlayGroundEffect(id, groundY: -1.5f); break;
+                case PixelFxLibrary.LaserBolt: PlayProjectile(id); break;
+                case PixelFxLibrary.PlasmaShot: PlayProjectile(id); break;
+                case PixelFxLibrary.Rocket: PlayProjectile(id); break;
+                case PixelFxLibrary.PistolShot: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.ShotgunBlast: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.SmgBurst: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.MagicMissile: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.ClawSwipe: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.DaggerFlurry: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.DoubleSlash: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.HammerSmash: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.ScytheReap: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.SpearSweep: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.SpinSlash: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.SwordSlash: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.Thrust: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.Uppercut: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.WhipCrack: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.ZapHit: PlayZapHit(); break;
+                case PixelFxLibrary.BulletImpact: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.Ricochet: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.ArrowShot: PlayArrowShot(); break;
+                case PixelFxLibrary.DashStrike: PlayDashStrike(); break;
+                case PixelFxLibrary.EarthStomp: PlayEarthStomp(); break;
+                case PixelFxLibrary.FireworkBurst: PlayActorBuff(id, follow: false); break;
+                case PixelFxLibrary.FireworkRocket: PlayGroundEffect(id, groundY: -2.8f, scale: 0.75f); break;
+                case PixelFxLibrary.GroundSlam: PlayGroundEffect(id); break;
+                case PixelFxLibrary.GroundPound: PlayGroundPound(); break;
+                case PixelFxLibrary.ShieldBlock: PlayGroundEffect(id, groundY: -1f, scale: 1.65f); break;
+                case PixelFxLibrary.HeavyLanding: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.BigExplosion: PlayGroundEffect(id, groundY: -2.3f, scale: 0.85f); break;
+                case PixelFxLibrary.Nuke: PlayGroundEffect(id, groundY: -2.6f, scale: 0.75f); break;
+                case PixelFxLibrary.LightningStrike: PlayGroundEffect(id, groundY: -2.5f, scale: 0.72f); break;
+                case PixelFxLibrary.LightningCall: PlayLightningCall(); break;
+                case PixelFxLibrary.Thunderclap: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.BarrelExplosion: PlayGroundEffect(id, groundY: -1.5f); break;
+                case PixelFxLibrary.Glitch: PlayGlitch(); break;
+                case PixelFxLibrary.Scanner: PlayScanner(); break;
+                case PixelFxLibrary.HitFlash: PlayHitFlash(); break;
+                case PixelFxLibrary.DivineShield: PlayActorBuff(id); break;
+                case PixelFxLibrary.Blessing: PlayActorBuff(id); break;
+                case PixelFxLibrary.Halo: PlayActorBuff(id, PixelFxLayer.Upper); break;
+                case PixelFxLibrary.Heal: PlayActorBuff(id); break;
+                case PixelFxLibrary.HealingRing: PlayActorBuff(id); break;
+                case PixelFxLibrary.HolyPillar: PlayActorBuff(id); break;
+                case PixelFxLibrary.Smite: PlayActorBuff(id); break;
+                case PixelFxLibrary.HolySmite: PlayHolySmite(); break;
+                case PixelFxLibrary.FeatherBurst: PlayActorBuff(id); break;
+                case PixelFxLibrary.Resurrection: PlayActorBuff(id); break;
+                case PixelFxLibrary.EmpBlast: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.ForceField: PlayForceField(); break;
+                case PixelFxLibrary.EnergyCore: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.Hologram: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.Jetpack: PlayGroundEffect(id, groundY: -0.35f, scale: 1.4f); break;
+                case PixelFxLibrary.LaserGrid: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.TeleporterPad: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.TractorBeam: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.WarpIn: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.WarpOut: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.BlackHole: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.Curse: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.DarkExplosion: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.Eclipse: PlayEclipse(); break;
+                case PixelFxLibrary.GraspingHands: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.HexSigil: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.LifeSteal: PlayLifeSteal(); break;
+                case PixelFxLibrary.NecroSkulls: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.ShadowFlames: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.ShadowTendrils: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.SoulDrain: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.VoidOrb: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.CoinDrop: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.Disintegrate: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.DissolveBurn: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.EggHatch: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.Poof: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.RespawnBeam: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.ShatterDeath: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.SoulRise: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.SpawnPortal: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.SummonRise: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.Bleeding: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
+                case PixelFxLibrary.Burning: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
+                case PixelFxLibrary.Charmed: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
+                case PixelFxLibrary.Confused: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
+                case PixelFxLibrary.Cursed: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
+                case PixelFxLibrary.Frozen: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
+                case PixelFxLibrary.Haste: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
+                case PixelFxLibrary.Petrified: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
+                case PixelFxLibrary.Poisoned: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
+                case PixelFxLibrary.Rage: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
+                case PixelFxLibrary.Sleep: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
+                case PixelFxLibrary.Slowed: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
+                case PixelFxLibrary.Stunned: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
+                case PixelFxLibrary.FrostNova: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.IceSpikes: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.IceShatter: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.IceCrystal: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.SnowflakeBurst: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.IcicleFall: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.IceLanceThrow: PlayIceLanceThrow(); break;
+                case PixelFxLibrary.BlizzardVortex: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.Freeze: PlayGroundEffect(id, groundY: -1f, scale: 1.65f); break;
+                case PixelFxLibrary.FlamePillar: PlayGroundEffect(id); break;
+                case PixelFxLibrary.FireTornado: PlayGroundEffect(id); break;
+                case PixelFxLibrary.PlasmaExplosion: PlayActorBuff(id, follow: false); break;
+                case PixelFxLibrary.FrostBreath:
+                    EnsureActors();
+                    PlayDirectedFire(id, casterMouth);
+                    break;
+                case PixelFxLibrary.FireBreath:
+                    EnsureActors();
+                    PlayDirectedFire(id, casterMouth);
+                    break;
+                case PixelFxLibrary.Flamethrower:
+                    EnsureActors();
+                    PlayDirectedFire(id, casterNozzle);
+                    break;
+                case PixelFxLibrary.BallLightning: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.PlasmaBall: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.SparkArc: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.StormCloud: PlayGroundEffect(id, groundY: -1f, scale: 0.8f); break;
+                case PixelFxLibrary.TeslaCoil: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.ChainLightning: PlayChainLightning(); break;
+                case PixelFxLibrary.ChargeUp: PlayChargeUp(); break;
+                case PixelFxLibrary.Electrified: PlayElectrified(); break;
+                case PixelFxLibrary.Meteor: PlayGroundEffect(id); break;
+                case PixelFxLibrary.DirtExplosion: PlayGroundEffect(id, groundY: -2.1f); break;
+                case PixelFxLibrary.Grenade: PlayGroundEffect(id); break;
+                case PixelFxLibrary.SmokeBomb: PlayGroundEffect(id); break;
+                default: Play(id); break;
             }
-            if (GUILayout.Button("Flamethrower", GUILayout.ExpandWidth(false)))
-            {
-                EnsureActors();
-                PlayDirectedFire(PixelFxLibrary.Flamethrower, casterNozzle);
-            }
-            if (GUILayout.Button("Campfire", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.Campfire);
-            if (GUILayout.Button("Brazier", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.Brazier);
-            if (GUILayout.Button("Candle", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.Candle);
-            if (GUILayout.Button("Torch", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.Torch);
-            if (GUILayout.Button("Spirit Flame", GUILayout.ExpandWidth(false))) Play(PixelFxLibrary.SpiritFlame);
-            if (GUILayout.Button("Ball Lightning", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.BallLightning, groundY: -1f);
-            if (GUILayout.Button("Plasma Ball", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.PlasmaBall, groundY: -1f);
-            if (GUILayout.Button("Spark Arc", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.SparkArc, groundY: -1f);
-            if (GUILayout.Button("Storm Cloud", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.StormCloud, groundY: -1f, scale: 0.8f);
-            if (GUILayout.Button("Tesla Coil", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.TeslaCoil, groundY: -1f);
-            if (GUILayout.Button("Chain Lightning", GUILayout.ExpandWidth(false))) PlayChainLightning();
-            if (GUILayout.Button("Charge Up", GUILayout.ExpandWidth(false))) PlayChargeUp();
-            if (GUILayout.Button("Electrified", GUILayout.ExpandWidth(false))) PlayElectrified();
-            if (GUILayout.Button("Meteor", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.Meteor);
-            if (GUILayout.Button("Dirt Explosion", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.DirtExplosion, groundY: -2.1f);
-            if (GUILayout.Button("Grenade", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.Grenade);
-            if (GUILayout.Button("Smoke Bomb", GUILayout.ExpandWidth(false))) PlayGroundEffect(PixelFxLibrary.SmokeBomb);
-            GUILayout.EndHorizontal();
-            GUILayout.EndArea();
         }
 
         public void Play(string effect)
