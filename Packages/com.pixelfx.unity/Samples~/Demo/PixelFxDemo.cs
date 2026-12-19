@@ -211,6 +211,7 @@ namespace PixelFx.Samples
                 case PixelFxLibrary.Sleep: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
                 case PixelFxLibrary.Slowed: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
                 case PixelFxLibrary.Stunned: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
+                case PixelFxLibrary.LevelUp: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
                 case PixelFxLibrary.Exclamation: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
                 case PixelFxLibrary.FrostNova: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.IceSpikes: PlayGroundEffect(id, groundY: -1f); break;

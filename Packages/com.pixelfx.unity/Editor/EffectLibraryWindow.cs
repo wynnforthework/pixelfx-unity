@@ -889,6 +889,9 @@ namespace PixelFx.Editor
                     draft.healthFrom = EditorGUILayout.Slider("Initial Health", draft.healthFrom, 0, 1);
                     draft.healthTo = EditorGUILayout.Slider("Final Health", draft.healthTo, 0, draft.healthFrom);
                     break;
+                case PixelFxLibrary.LevelUp:
+                    draft.text = EditorGUILayout.TextField("Title", draft.text ?? defaults.text);
+                    break;
                 case PixelFxLibrary.ComboCounter:
                     draft.comboCount = EditorGUILayout.IntField("Combo Count", draft.comboCount);
                     draft.label = EditorGUILayout.TextField("Label", draft.label ?? defaults.label);

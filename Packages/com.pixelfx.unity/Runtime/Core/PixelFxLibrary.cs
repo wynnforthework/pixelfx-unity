@@ -255,6 +255,7 @@ namespace PixelFx
             if (Id == PixelFxLibrary.BlizzardVortex) result.height = BlizzardVortexEffect.DefaultHeight;
             if (Id == PixelFxLibrary.CartoonPow) result.text = CartoonPowEffect.DefaultText;
             if (Id == PixelFxLibrary.ComboCounter) result.label = "COMBO";
+            if (Id == PixelFxLibrary.LevelUp) result.text = "LEVEL UP!";
             if (Id == PixelFxLibrary.DamageNumber) result.text = "-27";
             if (Id == PixelFxLibrary.CritNumber) { result.text = "128!"; result.label = "CRIT"; }
             if (Id == PixelFxLibrary.Countdown) result.text = "GO!";
@@ -363,6 +364,7 @@ namespace PixelFx
         public const string Exclamation = "ui/exclamation";
         public const string HealthBarHit = "ui/health-bar-hit";
         public const string HeartLost = "ui/heart-lost";
+        public const string LevelUp = "ui/level-up";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1618,6 +1620,18 @@ namespace PixelFx
                 0x1a0508, 0x4a0b12, 0x8c1420, 0xd42a2e, 0xff5a4a, 0xff9a86, 0xffd8cc, 0xffffff)
             {
                 CreateLayerRenderer = HeartLostEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(LevelUp, "Level Up", "UI", 5, 30f / 30, (float)LevelUpEffect.Period,
+                (LevelUpEffect.Width, LevelUpEffect.Height, LevelUpEffect.OriginX, LevelUpEffect.OriginY),
+                LevelUpEffect.CreateRenderer,
+                0x2a1405, 0x5c3008, 0x9a5a0e, 0xd48e18, 0xf5b92c, 0xffde5e, 0xfff4bc, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = LevelUpEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                UsesBackActorMask = true,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

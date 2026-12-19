@@ -92,6 +92,7 @@ namespace PixelFx.Editor
             ValidateExclamation();
             ValidateHealthBarHit();
             ValidateHeartLost();
+            ValidateLevelUp();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -829,6 +830,23 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateLevelUp()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.LevelUp, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var far = Frame(15, PixelFxRenderPass.Back);
+            var near = Frame(15);
+            Check(far.Any(b => b != 0) && near.Any(b => b != 0) && !far.SequenceEqual(near), "Level Up split pillar and arcs");
+            Check(Frame(45).Any(b => b != 0) && Frame(95).All(b => b == 0) && near.SequenceEqual(Frame(15)),
+                "Level Up title without mask, fade and rewind");
         }
 
         private static void ValidateHeartLost()
