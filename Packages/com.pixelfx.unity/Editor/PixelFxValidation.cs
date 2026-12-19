@@ -148,6 +148,7 @@ namespace PixelFx.Editor
             ValidatePoisonCloud();
             ValidateQuake();
             ValidateRootSnare();
+            ValidateSporeBurst();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -885,6 +886,26 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateSporeBurst()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.SporeBurst, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(34);
+            var rear = Frame(34, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Spore Burst layers");
+            Check(!sample.SequenceEqual(Frame(95)) && sample.SequenceEqual(Frame(34)),
+                "Spore Burst animation and rewind");
+            Check(Frame(0).All(b => b == 0) && Frame(12).Any(b => b != 0), "Spore Burst sprouting");
+            Check(!Frame(23).SequenceEqual(Frame(25)) && Frame(79).Any(b => b != 0) &&
+                Frame(95).All(b => b == 0), "Spore Burst squash and lingering cloud");
         }
 
         private static void ValidateRootSnare()

@@ -424,6 +424,7 @@ namespace PixelFx
         public const string PoisonCloud = "nature/poison-cloud";
         public const string Quake = "nature/quake";
         public const string RootSnare = "nature/root-snare";
+        public const string SporeBurst = "nature/spore-burst";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2233,6 +2234,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = RootSnareEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(SporeBurst, "Spore Burst", "Nature", 9, 34f / 30, (float)SporeBurstEffect.Period,
+                (SporeBurstEffect.Width, SporeBurstEffect.Height, SporeBurstEffect.OriginX, SporeBurstEffect.OriginY),
+                SporeBurstEffect.CreateRenderer,
+                0x06141c, 0x0c2a34, 0x11484e, 0x17706a, 0x22a08a, 0x4cd0a8, 0xa8f4d0, 0xf0fff6, 0x1a0c1e, 0x3a1438, 0x62204e, 0x8e3462, 0xbc5276, 0xe88a96, 0x2a2230, 0x5a4e5e, 0x9a8e98, 0xd8ccd0, 0xf6eeee)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = SporeBurstEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
