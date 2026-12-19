@@ -1008,6 +1008,10 @@ namespace PixelFx.Editor
                     draft.slimeHop = EditorGUILayout.Slider("Hop Height (px)", draft.slimeHop,
                         SlimeEffect.MinHop, SlimeEffect.MaxHop);
                     break;
+                case PixelFxLibrary.Wisp:
+                    draft.wispHover = EditorGUILayout.Slider("Hover (px)", draft.wispHover,
+                        WispEffect.MinHover, WispEffect.MaxHover);
+                    break;
                 case PixelFxLibrary.Rain:
                     draft.rainDensity = EditorGUILayout.Slider("Rain Density", draft.rainDensity, 0, RainEffect.MaxDensity);
                     break;

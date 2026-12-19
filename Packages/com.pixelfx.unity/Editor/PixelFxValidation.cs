@@ -139,6 +139,7 @@ namespace PixelFx.Editor
             ValidateJellyfish();
             ValidateSlime();
             ValidateSnake();
+            ValidateWisp();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -876,6 +877,36 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateWisp()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Wisp, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(16);
+            var rear = Frame(16, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Wisp layers");
+            Check(!sample.SequenceEqual(Frame(95)) && sample.SequenceEqual(Frame(16)),
+                "Wisp animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(96)), "Wisp loop seam");
+            var settings = timeline.Settings.Copy();
+            PixelFxTimeline Adjust(float value)
+            {
+                settings.wispHover = value;
+                return new PixelFxTimeline(PixelFxLibrary.Wisp, settings, new PixelFxContext { Quality = PixelFxQuality.Simplified });
+            }
+            Check(Adjust(float.NaN).Settings.wispHover == 36 && Adjust(-100).Settings.wispHover == 20 &&
+                Adjust(1000).Settings.wispHover == 44, "Wisp wispHover bounds");
+            using var adjusted = new PixelFxSurface(Adjust(42), false);
+            adjusted.Draw(PixelFxStage.Single, 16 / 30f, 1, PixelFxRenderPass.Front);
+            Check(!sample.SequenceEqual(adjusted.Texture.GetRawTextureData()), "Wisp wispHover changes foreground");
+            Check(!rear.SequenceEqual(Frame(64, PixelFxRenderPass.Back)), "Wisp moving floor light");
         }
 
         private static void ValidateSnake()
