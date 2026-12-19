@@ -367,6 +367,7 @@ namespace PixelFx
         public const string HeartLost = "ui/heart-lost";
         public const string LevelUp = "ui/level-up";
         public const string QuestComplete = "ui/quest-complete";
+        public const string Bubbles = "water/bubbles";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1642,6 +1643,16 @@ namespace PixelFx
                 0x2a1405, 0x5c3008, 0x9a5a0e, 0xd48e18, 0xf5b92c, 0xffde5e, 0xfff4bc, 0xffffff, 0x1e0608, 0x45101a, 0x7a1a26, 0xad2632, 0xd8433f, 0xf27a5e, 0xffb79a)
             {
                 CreateLayerRenderer = QuestCompleteEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Bubbles, "Bubbles", "Water", 4, 34f / 30, (float)BubblesEffect.Period,
+                (BubblesEffect.Width, BubblesEffect.Height, BubblesEffect.OriginX, BubblesEffect.OriginY),
+                BubblesEffect.CreateRenderer,
+                0x0a1630, 0x123063, 0x1b5596, 0x2a7fc4, 0x45a9e3, 0x86d3f5, 0xcdf1ff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = BubblesEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
