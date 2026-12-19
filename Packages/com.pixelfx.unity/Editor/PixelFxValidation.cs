@@ -38,6 +38,7 @@ namespace PixelFx.Editor
             ValidateWarpIn();
             ValidateWarpOut();
             ValidateBlackHole();
+            ValidateCurse();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -774,6 +775,37 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateCurse()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.Curse, null, context);
+                bool off = quality == PixelFxQuality.Off;
+                Check(timeline.Duration == 3.4f && timeline.SurfaceCount == (off ? 0 : 1),
+                    "Curse duration and surfaces");
+                if (off) continue;
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+                int crown = 4 * ((123 - 43) * 112 + 56);
+                var stamp = Frame(17, PixelFxRenderPass.Front);
+                Check(stamp[crown] == 255 && stamp[crown + 3] == 255, "Curse white stamp without a mask");
+                var burn = Frame(36);
+                Check(burn[crown + 3] == 255 && burn[crown] < 255, "Curse bone under glow");
+                Check(Frame(36, PixelFxRenderPass.Back).Any(b => b != 0) == (quality == PixelFxQuality.Full),
+                    "Curse decorative smoke only in Full");
+                Check(Frame(101).All(b => b == 0) && burn.SequenceEqual(Frame(36)), "Curse clears and rewinds");
+                var preview = new PixelFxTimeline(PixelFxLibrary.Curse, null, context, previewActor: true);
+                using var dummy = new PixelFxSurface(preview, false);
+                dummy.Draw(PixelFxStage.Single, 1.2f, 1);
+                Check(!burn.SequenceEqual(dummy.Texture.GetRawTextureData()), "Curse standalone actor preview");
             }
         }
 

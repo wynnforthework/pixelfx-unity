@@ -643,7 +643,8 @@ namespace PixelFx.Editor
                 DrawPalette(selectedId == PixelFxLibrary.TractorBeam ? "Hull Palette" :
                     selectedId == PixelFxLibrary.CannonShot ? "Iron Palette" : "Steel Palette", draft.steelPalette);
             if (defaults.paintPalette != null) DrawPalette("Paint Palette", draft.paintPalette);
-            if (defaults.stonePalette != null) DrawPalette("Stone Palette", draft.stonePalette);
+            if (defaults.stonePalette != null)
+                DrawPalette(selectedId == PixelFxLibrary.Curse ? "Bone Palette" : "Stone Palette", draft.stonePalette);
             switch (selectedId)
             {
                 case PixelFxLibrary.SmgBurst:
