@@ -89,6 +89,7 @@ namespace PixelFx.Editor
             ValidateCountdown();
             ValidateCritNumber();
             ValidateDamageNumber();
+            ValidateExclamation();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -826,6 +827,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateExclamation()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Exclamation, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(5);
+            Check(sample.Any(b => b != 0) && Frame(5, PixelFxRenderPass.Back).All(b => b == 0),
+                "Exclamation foreground");
+            Check(!sample.SequenceEqual(Frame(41)) && sample.SequenceEqual(Frame(5)),
+                "Exclamation animation and rewind");
+            Check(!Frame(2).SequenceEqual(Frame(15)) && Frame(41).All(b => b == 0), "Exclamation spring and pop");
         }
 
         private static void ValidateDamageNumber()

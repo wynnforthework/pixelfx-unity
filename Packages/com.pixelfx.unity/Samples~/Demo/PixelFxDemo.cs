@@ -211,6 +211,7 @@ namespace PixelFx.Samples
                 case PixelFxLibrary.Sleep: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
                 case PixelFxLibrary.Slowed: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
                 case PixelFxLibrary.Stunned: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
+                case PixelFxLibrary.Exclamation: PlayGroundEffect(id, groundY: -1f, scale: 32f / 18f); break;
                 case PixelFxLibrary.FrostNova: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.IceSpikes: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.IceShatter: PlayGroundEffect(id, groundY: -1f); break;
@@ -751,7 +752,7 @@ namespace PixelFx.Samples
                     effect == PixelFxLibrary.SignalFlare || effect == PixelFxLibrary.MagicMissile ||
                     effect == PixelFxLibrary.PistolShot || effect == PixelFxLibrary.ShotgunBlast ||
                     effect == PixelFxLibrary.SmgBurst ||
-                    effect == PixelFxLibrary.Sleep ||
+                    effect == PixelFxLibrary.Sleep || effect == PixelFxLibrary.Exclamation ||
                     effect == PixelFxLibrary.Thrust || effect == PixelFxLibrary.Uppercut || effect == PixelFxLibrary.WhipCrack
                         ? PixelFxLayer.Upper : PixelFxLayer.Middle, follow: false)
             });

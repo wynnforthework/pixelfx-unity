@@ -360,6 +360,7 @@ namespace PixelFx
         public const string Countdown = "ui/countdown";
         public const string CritNumber = "ui/crit-number";
         public const string DamageNumber = "ui/damage-number";
+        public const string Exclamation = "ui/exclamation";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1590,6 +1591,15 @@ namespace PixelFx
                 0x1a0508, 0x4a0b12, 0x8c1420, 0xd42a2e, 0xff5a4a, 0xff9a86, 0xffd8cc, 0xffffff)
             {
                 CreateLayerRenderer = DamageNumberEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Exclamation, "Exclamation", "UI", 3, 5f / 30, (float)ExclamationEffect.Period,
+                (ExclamationEffect.Width, ExclamationEffect.Height, ExclamationEffect.OriginX, ExclamationEffect.OriginY),
+                ExclamationEffect.CreateRenderer,
+                0x2a1405, 0x6a2e06, 0xb85a0a, 0xf08c14, 0xffc23a, 0xffe580, 0xfff6c8, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = ExclamationEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
