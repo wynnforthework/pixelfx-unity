@@ -80,6 +80,11 @@ namespace PixelFx
             if (Id == PixelFxLibrary.NecroSkulls) result.stonePalette = NecroSkullsEffect.BonePalette();
             if (Id == PixelFxLibrary.Eclipse) result.glowPalette = EclipseEffect.PearlPalette();
             if (Id == PixelFxLibrary.SoulDrain) result.glowPalette = SoulDrainEffect.SoulPalette();
+            if (Id == PixelFxLibrary.Poof)
+                result.sparkPalette = new Color[]
+                {
+                    new Color32(0xff, 0xd8, 0x4a, 255), new Color32(0xff, 0xf3, 0xa6, 255), Color.white
+                };
             if (Id == PixelFxLibrary.EggHatch)
                 result.glowPalette = new Color[]
                 {
@@ -308,6 +313,7 @@ namespace PixelFx
         public const string Disintegrate = "spawn/disintegrate";
         public const string DissolveBurn = "spawn/dissolve-burn";
         public const string EggHatch = "spawn/egg-hatch";
+        public const string Poof = "spawn/poof";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1169,6 +1175,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = EggHatchEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Poof, "Poof", "Spawn", 21, 7f / 30, PoofEffect.Duration,
+                (PoofEffect.Width, PoofEffect.Height, PoofEffect.OriginX, PoofEffect.OriginY),
+                PoofEffect.CreateRenderer,
+                0x2a2440, 0x5e5878, 0x9a94b4, 0xcdc8e0, 0xf2f0fa, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = PoofEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

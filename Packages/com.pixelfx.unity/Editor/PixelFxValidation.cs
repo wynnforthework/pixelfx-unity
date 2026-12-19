@@ -53,6 +53,7 @@ namespace PixelFx.Editor
             ValidateDisintegrate();
             ValidateDissolveBurn();
             ValidateEggHatch();
+            ValidatePoof();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -789,6 +790,38 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidatePoof()
+        {
+            byte[] fullCloud = null;
+            foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified, PixelFxQuality.Off })
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.Poof, null, context);
+                bool off = quality == PixelFxQuality.Off;
+                Check(timeline.Duration == 1.6f && timeline.SurfaceCount == (off ? 0 : 1), "Poof timing and surfaces");
+                if (off) continue;
+
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                var floor = Frame(0, PixelFxRenderPass.Back);
+                var flash = Frame(0, PixelFxRenderPass.Front);
+                int center = 4 * ((91 - 63) * 112 + 56) + 3;
+                Check(floor.Any(b => b != 0) && floor[center] < flash[center] && flash[center] == 255,
+                    "Poof floor light behind the actor and white pop in front");
+                var cloud = Frame(7);
+                Check(cloud.Any(b => b != 0) && !cloud.SequenceEqual(Frame(24)), "Poof cloud changes as it rises");
+                if (quality == PixelFxQuality.Full) fullCloud = cloud;
+                else Check(!cloud.SequenceEqual(fullCloud), "Poof Simplified omits decorative particles");
+                Check(Frame(47).All(b => b == 0) && cloud.SequenceEqual(Frame(7)) &&
+                    flash.SequenceEqual(Frame(0, PixelFxRenderPass.Front)), "Poof clear tail and deterministic rewind");
             }
         }
 

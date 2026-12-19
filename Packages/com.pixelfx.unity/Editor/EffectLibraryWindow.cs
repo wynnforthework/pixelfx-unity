@@ -625,7 +625,8 @@ namespace PixelFx.Editor
             }
             if (combo) DrawPalette("Double Slash Palette", draft.glowPalette);
             if (defaults.sparkPalette != null)
-                DrawPalette(selectedId == PixelFxLibrary.Hologram ? "Split Color" : "Spark Palette", draft.sparkPalette);
+                DrawPalette(selectedId == PixelFxLibrary.Hologram ? "Split Color" :
+                    selectedId == PixelFxLibrary.Poof ? "Star Palette" : "Spark Palette", draft.sparkPalette);
             if (defaults.impactPalette != null) DrawPalette(combo ? "Heavy Cleave Palette" : "Impact Palette", draft.impactPalette);
             if (!combo && defaults.glowPalette != null)
                 DrawPalette(selectedId == PixelFxLibrary.Eclipse ? "Pearl Palette" :
