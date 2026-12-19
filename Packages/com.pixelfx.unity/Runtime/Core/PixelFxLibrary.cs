@@ -325,6 +325,7 @@ namespace PixelFx
         public const string Charmed = "status/charmed";
         public const string Confused = "status/confused";
         public const string Cursed = "status/cursed";
+        public const string Frozen = "status/frozen";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1317,6 +1318,19 @@ namespace PixelFx
                 CreateLayerRenderer = CursedEffect.CreateLayerRenderer,
                 UsesProjectedActorMask = true,
                 UsesBackActorMask = true,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Frozen, "Frozen", "Status", 4, 18f / 30, (float)FrozenEffect.Period,
+                (FrozenEffect.Width, FrozenEffect.Height, FrozenEffect.OriginX, FrozenEffect.OriginY),
+                FrozenEffect.CreateRenderer,
+                0x151a3d, 0x212f6b, 0x2c58aa, 0x3a8bd8, 0x62c8f4, 0xa6ecff, 0xdcfbff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = FrozenEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                UsesBackActorMask = true,
+                ActorReplacement = ActorReplacementMode.WithEffect,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

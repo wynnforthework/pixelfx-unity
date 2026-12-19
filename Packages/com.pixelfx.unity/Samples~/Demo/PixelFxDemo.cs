@@ -162,6 +162,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Charmed")) PlayGroundEffect(PixelFxLibrary.Charmed, groundY: -1f, scale: 32f / 18f);
             if (GUILayout.Button("Confused")) PlayGroundEffect(PixelFxLibrary.Confused, groundY: -1f, scale: 32f / 18f);
             if (GUILayout.Button("Cursed")) PlayGroundEffect(PixelFxLibrary.Cursed, groundY: -1f, scale: 32f / 18f);
+            if (GUILayout.Button("Frozen")) PlayGroundEffect(PixelFxLibrary.Frozen, groundY: -1f, scale: 32f / 18f);
             if (GUILayout.Button("Frost Nova")) PlayGroundEffect(PixelFxLibrary.FrostNova, groundY: -1f);
             if (GUILayout.Button("Ice Spikes")) PlayGroundEffect(PixelFxLibrary.IceSpikes, groundY: -1f);
             if (GUILayout.Button("Ice Shatter")) PlayGroundEffect(PixelFxLibrary.IceShatter, groundY: -1f);

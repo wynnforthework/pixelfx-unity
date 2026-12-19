@@ -64,6 +64,7 @@ namespace PixelFx.Editor
             ValidateCharmed();
             ValidateConfused();
             ValidateCursed();
+            ValidateFrozen();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -801,6 +802,22 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateFrozen()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Frozen, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: true);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var chilled = Frame(0);
+            Check(timeline.HasReplacement && !chilled.SequenceEqual(Frame(1)) &&
+                !chilled.SequenceEqual(Frame(31)) && chilled.SequenceEqual(Frame(60)), "Frozen shivers once per second");
+            Check(Frame(0, PixelFxRenderPass.Back)[4 * (9 * 72 + 36) + 3] == 255, "Frozen ground crust");
         }
 
         private static void ValidateCursed()
