@@ -57,6 +57,15 @@ namespace PixelFx
             if ((uint)col < width && (uint)row < height) light[row * width + col] = 0;
         }
 
+        // Keep a fraction of the accumulated glow, truncating each channel as in shadow/_lib.js.
+        internal void AttenuateLight(int x, int y, double keep)
+        {
+            int col = x + originX, row = y + originY;
+            if ((uint)col >= width || (uint)row >= height || keep >= 1) return;
+            int index = row * width + col;
+            light[index] = keep <= 0 ? 0 : Scale(light[index], keep) & 0xffffff;
+        }
+
         internal void Light(double x, double y, uint ink, double strength)
         {
             int col = (int)Floor(x) + originX, row = (int)Floor(y) + originY;

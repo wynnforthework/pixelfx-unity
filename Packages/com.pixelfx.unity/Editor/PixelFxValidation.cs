@@ -74,10 +74,15 @@ namespace PixelFx.Editor
             painter.Light(-1, 0, PixelPainter.White, 1);
             painter.Light(0, 0, PixelPainter.White, 1);
             painter.ClearLight(-1, 0);
+            painter.Dot(1, 0, ink);
+            painter.Light(1, 0, PixelPainter.Hex(0xff8040), 1);
+            painter.AttenuateLight(1, 0, 0.2);
             var pixels = new byte[3 * 3 * 4];
             painter.Composite(pixels, false, false, roundRgb: true);
             Check(pixels[12] == 0x12 && pixels[13] == 0x0d && pixels[14] == 0x1c && pixels[15] == 255
                 && pixels[16] == 255 && pixels[19] == 255, "ClearLight preserves ink and adjacent light");
+            Check(pixels[20] == 0x12 + 51 && pixels[21] == 0x0d + 25 && pixels[22] == 0x1c + 12
+                && pixels[23] == 255, "AttenuateLight scales only the light channels");
         }
 
         private static void ValidateVariants()
