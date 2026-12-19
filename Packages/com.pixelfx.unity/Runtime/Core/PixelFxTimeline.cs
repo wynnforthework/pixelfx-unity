@@ -235,6 +235,8 @@ namespace PixelFx
                     QuakeEffect.DefaultReach);
             else if (id == PixelFxLibrary.Thorns)
                 Settings.thornCount = Mathf.Clamp(Settings.thornCount, ThornsEffect.MinCount, ThornsEffect.MaxCount);
+            else if (id == PixelFxLibrary.ChestOpen)
+                Settings.chestCoins = Mathf.Clamp(Settings.chestCoins, ChestOpenEffect.MinCount, ChestOpenEffect.MaxCount);
             else if (id == PixelFxLibrary.Tornado)
                 Settings.height = Limit(Settings.height, TornadoEffect.MinHeight, TornadoEffect.MaxHeight,
                     TornadoEffect.DefaultHeight);

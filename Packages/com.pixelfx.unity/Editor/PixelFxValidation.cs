@@ -153,6 +153,7 @@ namespace PixelFx.Editor
             ValidateTornado();
             ValidateToxicPuddle();
             ValidateVineWhip();
+            ValidateChestOpen();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -889,6 +890,35 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateChestOpen()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.ChestOpen, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(34);
+            var rear = Frame(34, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Chest Open layers");
+            Check(!sample.SequenceEqual(Frame(137)) && sample.SequenceEqual(Frame(34)),
+                "Chest Open animation and rewind");
+            Check(timeline.Settings.chestCoins == 12 && Frame(102).Any(b => b != 0) && Frame(137).All(b => b == 0),
+                "Chest Open dissolves after collecting the loot");
+            foreach (int count in new[] { -1, 100 })
+            {
+                var settings = timeline.Settings.Copy();
+                settings.chestCoins = count;
+                var adjusted = new PixelFxTimeline(PixelFxLibrary.ChestOpen, settings, new PixelFxContext { Quality = PixelFxQuality.Simplified });
+                Check(adjusted.Settings.chestCoins == (count < 0 ? 0 : ChestOpenEffect.MaxCount), "Chest Open coin bounds");
+                using var loot = new PixelFxSurface(adjusted, false);
+                loot.Draw(PixelFxStage.Single, 34 / 30f, 1, PixelFxRenderPass.Front);
+                Check(!sample.SequenceEqual(loot.Texture.GetRawTextureData()), "Chest Open coin count changes the burst");
             }
         }
 

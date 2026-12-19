@@ -430,6 +430,7 @@ namespace PixelFx
         public const string Tornado = "nature/tornado";
         public const string ToxicPuddle = "nature/toxic-puddle";
         public const string VineWhip = "nature/vine-whip";
+        public const string ChestOpen = "pickups/chest-open";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2290,6 +2291,16 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = VineWhipEffect.CreateLayerRenderer,
                 KeepUpright = false,
+            },
+            new PixelFxDefinition(ChestOpen, "Chest Open", "Pickups", 3, 34f / 30, (float)ChestOpenEffect.Period,
+                (ChestOpenEffect.Width, ChestOpenEffect.Height, ChestOpenEffect.OriginX, ChestOpenEffect.OriginY),
+                ChestOpenEffect.CreateRenderer,
+                0x1e1206, 0x4a2c08, 0x86520c, 0xc48412, 0xf0b424, 0xffe066, 0xfff6c4, 0xffffff, 0x110a10, 0x24131a, 0x3a1f1f, 0x552d24, 0x73402c, 0x925737, 0xb07246)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = ChestOpenEffect.CreateLayerRenderer,
+                KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
                 (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),

@@ -624,7 +624,12 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.VineWhip)
+            if (selectedId == PixelFxLibrary.ChestOpen)
+            {
+                DrawPalette("Gold", draft.palette, 0, 8);
+                DrawPalette("Wood", draft.palette, 8, 15);
+            }
+            else if (selectedId == PixelFxLibrary.VineWhip)
             {
                 DrawPalette("Vine", draft.palette, 0, 8);
                 DrawPalette("Thorns", draft.palette, 8, 12);
@@ -1086,6 +1091,10 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.Thorns:
                     draft.thornCount = EditorGUILayout.IntSlider("Thorns", draft.thornCount,
                         ThornsEffect.MinCount, ThornsEffect.MaxCount);
+                    break;
+                case PixelFxLibrary.ChestOpen:
+                    draft.chestCoins = EditorGUILayout.IntSlider("Coins", draft.chestCoins,
+                        ChestOpenEffect.MinCount, ChestOpenEffect.MaxCount);
                     break;
                 case PixelFxLibrary.Tornado:
                     draft.height = EditorGUILayout.Slider("Height (px)", draft.height,
