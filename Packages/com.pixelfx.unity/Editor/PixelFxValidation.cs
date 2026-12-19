@@ -42,6 +42,7 @@ namespace PixelFx.Editor
             ValidateDarkExplosion();
             ValidateEclipse();
             ValidateGraspingHands();
+            ValidateHexSigil();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -778,6 +779,40 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateHexSigil()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.HexSigil, null, context);
+                bool off = quality == PixelFxQuality.Off;
+                Check(timeline.Duration == 4.2f && timeline.SurfaceCount == (off ? 0 : 1),
+                    "Hex Sigil duration and surfaces");
+                if (off) continue;
+
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                int center = 4 * ((127 - 64) * 168 + 84);
+                var start = Frame(0);
+                var early = Frame(9, PixelFxRenderPass.Front);
+                var back = Frame(60, PixelFxRenderPass.Back);
+                var front = Frame(60, PixelFxRenderPass.Front);
+                Check(start.All(b => b == 0) && early[center + 3] == 0 && early.Any(b => b != 0),
+                    "Hex Sigil starts at the outer ring");
+                Check(back[center + 3] > 0 && back[center + 3] < 255 && front[center + 3] == 255,
+                    "Hex Sigil strokes in front of the rear glow");
+                Check(Frame(80)[center] == 255 && Frame(105).Any(b => b != 0) == (quality == PixelFxQuality.Full),
+                    "Hex Sigil white flare and Full debris");
+                Check(Frame(125).All(b => b == 0) && front.SequenceEqual(Frame(60, PixelFxRenderPass.Front)),
+                    "Hex Sigil clears and rewinds");
             }
         }
 

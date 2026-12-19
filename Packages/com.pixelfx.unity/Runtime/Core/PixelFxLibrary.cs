@@ -271,6 +271,7 @@ namespace PixelFx
         public const string DarkExplosion = "shadow/dark-explosion";
         public const string Eclipse = "shadow/eclipse";
         public const string GraspingHands = "shadow/grasping-hands";
+        public const string HexSigil = "shadow/hex-sigil";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1016,6 +1017,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = GraspingHandsEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(HexSigil, "Hex Sigil", "Shadow", 7, 65f / 30, HexSigilEffect.Duration,
+                (HexSigilEffect.Width, HexSigilEffect.Height, HexSigilEffect.OriginX, HexSigilEffect.OriginY),
+                HexSigilEffect.CreateRenderer,
+                0x06040b, 0x150c26, 0x2a1150, 0x461a84, 0x6f2cc0, 0x9d5cec, 0xcfa6ff, 0xf6eaff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = HexSigilEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
