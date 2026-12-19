@@ -341,6 +341,7 @@ namespace PixelFx
         public const string Iris = "transitions/iris";
         public const string PixelDissolve = "transitions/pixel-dissolve";
         public const string ShatterWipe = "transitions/shatter-wipe";
+        public const string SlashWipe = "transitions/slash-wipe";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1495,6 +1496,14 @@ namespace PixelFx
                 0x0c1430, 0x162c5c, 0x1f4f94, 0x2f7fcc, 0x58b4ec, 0x9bdcff, 0xd8f4ff, 0xffffff)
             {
                 CreateLayerRenderer = ShatterWipeEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(SlashWipe, "Slash Wipe", "Transitions", 2, 9f / 30, (float)SlashWipeEffect.Period,
+                (SlashWipeEffect.Width, SlashWipeEffect.Height, SlashWipeEffect.OriginX, SlashWipeEffect.OriginY),
+                SlashWipeEffect.CreateRenderer,
+                0x151a3d, 0x212f6b, 0x2c58aa, 0x3a8bd8, 0x62c8f4, 0xb8c9e8, 0xe8f1ff, 0xffffff, 0xfff3a6, 0xffe26b, 0xff8a2a, 0xf2561d)
+            {
+                CreateLayerRenderer = SlashWipeEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

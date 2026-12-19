@@ -624,7 +624,12 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.GlitchWipe)
+            if (selectedId == PixelFxLibrary.SlashWipe)
+            {
+                DrawPalette("Blade Palette", draft.palette, 0, 8);
+                DrawPalette("Spark Palette", draft.palette, 8, 12);
+            }
+            else if (selectedId == PixelFxLibrary.GlitchWipe)
             {
                 DrawPalette("Signal Palette", draft.palette, 0, 8);
                 DrawPalette("Split Color", draft.palette, 8, 9);
