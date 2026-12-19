@@ -37,6 +37,7 @@ namespace PixelFx.Editor
             ValidateTractorBeam();
             ValidateWarpIn();
             ValidateWarpOut();
+            ValidateBlackHole();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -768,6 +769,43 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateBlackHole()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.BlackHole, null, context);
+                Check(timeline.Duration == 4f && timeline.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Black Hole duration and surfaces");
+                if (quality == PixelFxQuality.Off) continue;
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                var first = Frame(0);
+                int Pixel(int x, int y) => 4 * ((131 - y) * 184 + x);
+                int center = Pixel(92, 54), halo = Pixel(92, 39) + 3;
+                var back = Frame(0, PixelFxRenderPass.Back);
+                var front = Frame(0, PixelFxRenderPass.Front);
+                Check(first[center] == 6 && first[center + 1] == 4 && first[center + 2] == 11 &&
+                    first[center + 3] == 255 && front[center] == 6 && back[center + 3] > 0,
+                    "Black Hole core blocks rear light");
+                Check(front[halo] == 76 && Frame(30, PixelFxRenderPass.Front)[halo] == 41 &&
+                    Frame(60, PixelFxRenderPass.Front)[halo] == 76, "Black Hole twin pulses");
+                if (quality == PixelFxQuality.Full)
+                {
+                    Check(back[Pixel(92, 90) + 3] > 0 && front[Pixel(92, 90) + 3] == 0 &&
+                        Frame(90, PixelFxRenderPass.Front)[Pixel(93, 97) + 3] == 255, "Black Hole actor overlap");
+                }
+                var rotation = Frame(23);
+                Check(!first.SequenceEqual(rotation) && first.SequenceEqual(Frame(120)) &&
+                    rotation.SequenceEqual(Frame(23)), "Black Hole rotation, loop and rewind");
             }
         }
 
