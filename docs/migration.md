@@ -274,6 +274,14 @@ Use the [Lower, Middle and Upper authoring convention](authoring.md#actor-relati
 
 The v1.0.0 package contains the 244 upstream definitions. [Project originals](authoring.md#project-originals) live under `Assets/PixelFX/Originals/` and register separately. Check the official count using **Built-in**. **All** also includes project originals and variants.
 
+### v1.0.0 release checks
+
+Windows, Unity 2022.3.62f3, batch editor without graphics. The clean UPM tarball installed with 244 official assets, no project originals and 1,045 distinct package GUIDs. Effect Library enumeration, `PixelFx.Editor.PixelFxValidation.Run` and imported Demo compilation and playback passed.
+
+- In an isolated development project, the same runtime played 244 official effects plus the migrated local example and a generated test original at 30 FPS. Full, Simplified and Off passed 738 natural completions and 738 explicit stops, including callback counts, actor restoration and surface cleanup.
+- The local example matched 204 pre-migration frames byte for byte across default and legacy parameters in Full and Simplified. The creation test covered script compilation, asset creation, AI context, variant Undo, persistence and three quality levels. A separate Windows x64 Mono build loaded the generated original and played it in all three modes. IL2CPP and interactive GUI review were not exercised.
+- The grid probe checked cache reuse, editing, filtering and disposal. See [editor measurements](../README.en.md#editor-and-runtime-performance) for test scope.
+
 ### Historical migration validation at 23bef62
 
 The following results and CSV describe the catalog at the end of the upstream port. That checkout contained **245 assets** including the original Shuriken. This accounts for the extra row in the historical results. For projects that used it, see [upgrade instructions](authoring.md#upgrading-a-project-that-used-shuriken).
