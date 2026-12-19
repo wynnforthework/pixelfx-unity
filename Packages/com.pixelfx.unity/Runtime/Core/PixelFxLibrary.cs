@@ -272,6 +272,7 @@ namespace PixelFx
         public const string Eclipse = "shadow/eclipse";
         public const string GraspingHands = "shadow/grasping-hands";
         public const string HexSigil = "shadow/hex-sigil";
+        public const string LifeSteal = "shadow/life-steal";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1027,6 +1028,17 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = HexSigilEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(LifeSteal, "Life Steal", "Shadow", 11, 24f / 30, LifeStealEffect.Duration,
+                (LifeStealEffect.Width, LifeStealEffect.Height, LifeStealEffect.OriginX, LifeStealEffect.OriginY),
+                LifeStealEffect.CreateRenderer,
+                0x14040a, 0x3a0a14, 0x6a101c, 0xa01824, 0xd42a30, 0xff5a50, 0xff9a8a, 0xffe6de)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = LifeStealEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

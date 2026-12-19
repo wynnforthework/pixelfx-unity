@@ -141,6 +141,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Eclipse")) PlayEclipse();
             if (GUILayout.Button("Grasping Hands")) PlayGroundEffect(PixelFxLibrary.GraspingHands, groundY: -1f);
             if (GUILayout.Button("Hex Sigil")) PlayGroundEffect(PixelFxLibrary.HexSigil, groundY: -1f);
+            if (GUILayout.Button("Life Steal")) PlayLifeSteal();
             if (GUILayout.Button("Frost Nova")) PlayGroundEffect(PixelFxLibrary.FrostNova, groundY: -1f);
             if (GUILayout.Button("Ice Spikes")) PlayGroundEffect(PixelFxLibrary.IceSpikes, groundY: -1f);
             if (GUILayout.Button("Ice Shatter")) PlayGroundEffect(PixelFxLibrary.IceShatter, groundY: -1f);
@@ -626,6 +627,30 @@ namespace PixelFx.Samples
                 Binding = new PixelFxActorBinding(caster, PixelFxLayer.Middle, transform, follow: false)
             });
             current.Completed += _ => HideActors();
+        }
+
+        private void PlayLifeSteal()
+        {
+            current?.Stop();
+            EnsureActors();
+            caster.enabled = target.enabled = true;
+            float ppu = actorSprite.pixelsPerUnit;
+            caster.transform.position = transform.position + Vector3.right * 0.4f;
+            target.transform.position = caster.transform.position + Vector3.right * (104f / ppu);
+            // Both actors sit between the wound and the returning orbs.
+            int targetOrder = target.sortingOrder;
+            target.sortingOrder = caster.sortingOrder;
+            var settings = PixelFxLibrary.Get(PixelFxLibrary.LifeSteal).Defaults();
+            settings.scale = 32f / ppu;
+            current = player.Play(PixelFxLibrary.LifeSteal, settings, new PixelFxContext
+            {
+                Binding = new PixelFxActorBinding(caster, PixelFxLayer.Middle, follow: false)
+            });
+            current.Completed += _ =>
+            {
+                target.sortingOrder = targetOrder;
+                HideActors();
+            };
         }
 
         private void PlayGroundEffect(string effect, float groundY = 0, float scale = 1)

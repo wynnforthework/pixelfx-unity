@@ -43,6 +43,7 @@ namespace PixelFx.Editor
             ValidateEclipse();
             ValidateGraspingHands();
             ValidateHexSigil();
+            ValidateLifeSteal();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -779,6 +780,47 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateLifeSteal()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.LifeSteal, null, context);
+                bool off = quality == PixelFxQuality.Off;
+                Check(timeline.Duration == 2.2f && timeline.SurfaceCount == (off ? 0 : 1),
+                    "Life Steal duration and surfaces");
+                if (off) continue;
+
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                int hit = 4 * ((99 - 68) * 184 + 140);
+                var wound = Frame(0, PixelFxRenderPass.Back);
+                var flash = Frame(0, PixelFxRenderPass.Front);
+                Check(wound[hit + 3] == 127 && flash[hit] == 255 && flash[hit + 3] == 255,
+                    "Life Steal target wound behind the white flash");
+                var returning = Frame(24, PixelFxRenderPass.Front);
+                Check(returning.Any(b => b != 0) && Frame(45).Any(b => b != 0) == (quality == PixelFxQuality.Full),
+                    "Life Steal orbs and Full embers without an actor");
+                Check(Frame(65).All(b => b == 0) && returning.SequenceEqual(Frame(24, PixelFxRenderPass.Front)),
+                    "Life Steal clears and rewinds");
+
+                var preview = new PixelFxTimeline(PixelFxLibrary.LifeSteal, null, context, previewActor: true);
+                using var dummy = new PixelFxSurface(preview, false);
+                dummy.Draw(PixelFxStage.Single, 0, 1);
+                int head = 4 * ((99 - 56) * 184 + 36);
+                var initial = dummy.Texture.GetRawTextureData();
+                dummy.Draw(PixelFxStage.Single, 32f / 30, 1);
+                var fed = dummy.Texture.GetRawTextureData();
+                Check(initial[head + 3] == 255 && fed[head] > initial[head],
+                    "Life Steal tints the preview caster after absorption");
             }
         }
 
