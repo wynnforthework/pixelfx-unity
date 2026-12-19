@@ -145,6 +145,7 @@ namespace PixelFx.Editor
             ValidateEarthSpike();
             ValidateHealingBloom();
             ValidateLeafStorm();
+            ValidatePoisonCloud();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -882,6 +883,35 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidatePoisonCloud()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.PoisonCloud, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(45);
+            var rear = Frame(45, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Poison Cloud layers");
+            Check(!sample.SequenceEqual(Frame(119)) && sample.SequenceEqual(Frame(45)),
+                "Poison Cloud animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(120)), "Poison Cloud loop seam");
+            var settings = timeline.Settings.Copy();
+            PixelFxTimeline Adjust(float value)
+            {
+                settings.poisonSpread = value;
+                return new PixelFxTimeline(PixelFxLibrary.PoisonCloud, settings, new PixelFxContext { Quality = PixelFxQuality.Simplified });
+            }
+            Check(Adjust(float.NaN).Settings.poisonSpread == 1 && Adjust(-100).Settings.poisonSpread == 0.25f &&
+                Adjust(1000).Settings.poisonSpread == 1.125f, "PoisonCloud poisonSpread bounds");
+            using var adjusted = new PixelFxSurface(Adjust(0.75f), false);
+            adjusted.Draw(PixelFxStage.Single, 45 / 30f, 1, PixelFxRenderPass.Front);
+            Check(!sample.SequenceEqual(adjusted.Texture.GetRawTextureData()), "PoisonCloud poisonSpread changes foreground");
         }
 
         private static void ValidateLeafStorm()

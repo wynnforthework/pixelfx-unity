@@ -420,6 +420,7 @@ namespace PixelFx
         public const string EarthSpike = "nature/earth-spike";
         public const string HealingBloom = "nature/healing-bloom";
         public const string LeafStorm = "nature/leaf-storm";
+        public const string PoisonCloud = "nature/poison-cloud";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2199,6 +2200,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = LeafStormEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(PoisonCloud, "Poison Cloud", "Nature", 3, 45f / 30, (float)PoisonCloudEffect.Period,
+                (PoisonCloudEffect.Width, PoisonCloudEffect.Height, PoisonCloudEffect.OriginX, PoisonCloudEffect.OriginY),
+                PoisonCloudEffect.CreateRenderer,
+                0x0e0816, 0x24123a, 0x3e2056, 0x5a3a62, 0x6a6a3a, 0x96aa30, 0xcce040, 0xf4ffa0)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = PoisonCloudEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

@@ -1035,6 +1035,10 @@ namespace PixelFx.Editor
                     draft.boulderRadius = EditorGUILayout.Slider("Radius (px)", draft.boulderRadius,
                         BoulderEffect.MinRadius, BoulderEffect.MaxRadius);
                     break;
+                case PixelFxLibrary.PoisonCloud:
+                    draft.poisonSpread = EditorGUILayout.Slider("Spread", draft.poisonSpread,
+                        PoisonCloudEffect.MinSpread, PoisonCloudEffect.MaxSpread);
+                    break;
                 case PixelFxLibrary.Rain:
                     draft.rainDensity = EditorGUILayout.Slider("Rain Density", draft.rainDensity, 0, RainEffect.MaxDensity);
                     break;

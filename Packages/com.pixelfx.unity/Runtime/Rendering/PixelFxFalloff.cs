@@ -69,6 +69,34 @@ namespace PixelFx
             return (1 - (r - z)) * System.BitConverter.Int64BitsToDouble((long)(1023 + n) << 52);
         }
 
+        // Curl opacity is blended repeatedly. Match the JS half sine before byte truncation.
+        // Reduced to [0, pi] from fdlibm k_sin.c and k_cos.c, as used by V8.
+        // Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+        // Developed at SunSoft, a Sun Microsystems, Inc. business.
+        // Permission to use, copy, modify, and distribute this software is freely
+        // granted, provided that this notice is preserved.
+        internal static double HalfSine(double phase)
+        {
+            int quadrant = phase <= 0.25 ? 0 : phase < 0.75 ? 1 : 2;
+            double r = PI * phase - quadrant * (PI / 2);
+            double tail = -quadrant * 6.12323399573676603587e-17;
+            double x = r + tail, y = (r - x) + tail, z = x * x;
+            if (quadrant == 1)
+            {
+                double p = z * (4.16666666666666019037e-2 + z * (-1.38888888888741095749e-3 +
+                    z * (2.48015872894767294178e-5 + z * (-2.75573143513906633035e-7 +
+                    z * (2.08757232129817482790e-9 + z * -1.13596475577881948265e-11)))));
+                if (Abs(x) < 0.3) return 1 - (0.5 * z - (z * p - x * y));
+                double q = Abs(x) > 0.78125 ? 0.28125 : HighPart(Abs(x) * 0.25);
+                return (1 - q) - ((0.5 * z - q) - (z * p - x * y));
+            }
+            const double first = -1.66666666666666324348e-1;
+            double v = x * z;
+            double g = 8.33333333332248946124e-3 + z * (-1.98412698298579493134e-4 +
+                z * (2.75573137070700676789e-6 + z * (-2.50507602534068634195e-8 + z * 1.58969099521155010221e-10)));
+            return quadrant == 0 ? x + v * (first + z * g) : -(x - ((z * (0.5 * y - v * g) - y) - v * first));
+        }
+
         private static double HighPart(double value) =>
             System.BitConverter.Int64BitsToDouble(System.BitConverter.DoubleToInt64Bits(value) & ~0xffffffffL);
     }
