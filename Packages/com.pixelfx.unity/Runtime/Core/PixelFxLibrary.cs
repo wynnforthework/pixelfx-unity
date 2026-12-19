@@ -435,6 +435,7 @@ namespace PixelFx
         public const string CollectBurst = "pickups/collect-burst";
         public const string CrystalShard = "pickups/crystal-shard";
         public const string GemSpin = "pickups/gem-spin";
+        public const string HeartPickup = "pickups/heart-pickup";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2343,6 +2344,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = GemSpinEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(HeartPickup, "Heart Pickup", "Pickups", 4, 6f / 30, (float)HeartPickupEffect.Period,
+                (HeartPickupEffect.Width, HeartPickupEffect.Height, HeartPickupEffect.OriginX, HeartPickupEffect.OriginY),
+                HeartPickupEffect.CreateRenderer,
+                0x1a0408, 0x4a0a14, 0x8a1222, 0xd02436, 0xff4a56, 0xff8a8e, 0xffd0cc, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = HeartPickupEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

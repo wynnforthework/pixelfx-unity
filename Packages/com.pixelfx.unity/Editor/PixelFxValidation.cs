@@ -158,6 +158,7 @@ namespace PixelFx.Editor
             ValidateCollectBurst();
             ValidateCrystalShard();
             ValidateGemSpin();
+            ValidateHeartPickup();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -895,6 +896,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateHeartPickup()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.HeartPickup, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(6);
+            var rear = Frame(6, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Heart Pickup layers");
+            Check(!sample.SequenceEqual(Frame(35)) && sample.SequenceEqual(Frame(6)),
+                "Heart Pickup animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(36)), "Heart Pickup loop seam");
+            Check(!Frame(2).SequenceEqual(Frame(9)), "Heart Pickup primary and echo beats");
         }
 
         private static void ValidateGemSpin()
