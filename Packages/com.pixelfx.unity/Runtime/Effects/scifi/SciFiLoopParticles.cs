@@ -23,7 +23,10 @@ namespace PixelFx
             Add(Kind.Mote, born, x, y, vx, vy, life, ink, size);
 
         internal void Star(double born, double x, double y, double vy, double life, uint ink, double size) =>
-            Add(Kind.Star, born, x, y, 0, vy, life, ink, size);
+            Star(born, x, y, 0, vy, life, ink, size);
+
+        internal void Star(double born, double x, double y, double vx, double vy, double life, uint ink, double size) =>
+            Add(Kind.Star, born, x, y, vx, vy, life, ink, size);
 
         internal void Smoke(double born, double x, double y, double vx, double vy, double life, uint ink, double size, bool big = false) =>
             Add(Kind.Smoke, born, x, y, vx, vy, life, ink, size, big ? Flags.Big : Flags.None);

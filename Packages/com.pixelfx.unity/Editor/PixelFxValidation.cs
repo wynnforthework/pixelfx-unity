@@ -33,6 +33,7 @@ namespace PixelFx.Editor
             ValidateJetpack();
             ValidateLaserGrid();
             ValidateScanner();
+            ValidateTeleporterPad();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -612,6 +613,35 @@ namespace PixelFx.Editor
                     "Hologram split bands");
                 Check(!start.SequenceEqual(Frame(119)) && start.SequenceEqual(Frame(120))
                     && first.SequenceEqual(Frame(28)), "Hologram rotation, loop and rewind");
+            }
+        }
+
+        private static void ValidateTeleporterPad()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.TeleporterPad, null, context);
+                Check(timeline.Duration == 2.4f && timeline.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Teleporter Pad duration and surfaces");
+                if (quality == PixelFxQuality.Off) continue;
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                var first = Frame(0);
+                // Frame 30 crosses the dummy's torso. At birth the near arc overlaps the pad itself.
+                var back = Frame(30, PixelFxRenderPass.Back);
+                var front = Frame(30, PixelFxRenderPass.Front);
+                int Alpha(byte[] data, int x, int y) => data[4 * ((103 - y) * 96 + x) + 3];
+                Check(Alpha(back, 48, 57) == 255 && Alpha(front, 48, 57) < 255 &&
+                    Alpha(back, 48, 68) < 255 && Alpha(front, 48, 68) == 255, "Teleporter Pad split ring");
+                var lift = Frame(12);
+                Check(!first.SequenceEqual(lift) && first.SequenceEqual(Frame(72))
+                    && lift.SequenceEqual(Frame(12)), "Teleporter Pad lift, wrap and rewind");
             }
         }
 
