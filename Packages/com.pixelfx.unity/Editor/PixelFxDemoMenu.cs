@@ -20,6 +20,14 @@ namespace PixelFx.Editor
                 .Single(entry => entry.displayName == "PixelFX Demo");
             var type = System.Type.GetType("PixelFx.Samples.PixelFxDemo, Assembly-CSharp");
             string importedScript = Path.Combine(sample.importPath, DemoScript);
+            if (!File.Exists(importedScript) && type != null && AssetDatabase.IsValidFolder("Assets/Samples"))
+            {
+                // Package updates change the sample version directory. Update the loaded script in place.
+                var previous = AssetDatabase.FindAssets("PixelFxDemo t:MonoScript", new[] { "Assets/Samples" })
+                    .Select(AssetDatabase.GUIDToAssetPath)
+                    .FirstOrDefault(path => AssetDatabase.LoadAssetAtPath<MonoScript>(path)?.GetClass() == type);
+                if (previous != null) importedScript = previous;
+            }
             if (!File.Exists(importedScript) && type == null)
             {
                 if (!sample.Import(Sample.ImportOptions.None))

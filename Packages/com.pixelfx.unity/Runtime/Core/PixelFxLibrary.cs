@@ -479,7 +479,6 @@ namespace PixelFx
         public const string Sunburst = "holy/sunburst";
         public const string FeatherBurst = "holy/feather-burst";
         public const string Resurrection = "holy/resurrection";
-        public const string Shuriken = "original/shuriken";
         public const string HitSpark = "impacts/hit-spark";
         public const string HitFlash = "impacts/hit-flash";
         public const string Parry = "impacts/parry";
@@ -2521,10 +2520,6 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Cast,
                 CreateLayerRenderer = FireballThrowEffect.CreateLayerRenderer,
             },
-            new PixelFxDefinition(Shuriken, "Shuriken", "Projectile", 17, 0.43f, (float)ShurikenEffect.Duration,
-                (ShurikenEffect.Width, ShurikenEffect.Height, ShurikenEffect.OriginX, ShurikenEffect.OriginY),
-                ShurikenEffect.CreateRenderer,
-                0x163341, 0x28788a, 0x46c7d4, 0xbdfcff),
             new PixelFxDefinition(HitSpark, "Hit Spark", "Impacts", 4, 1f / 30, HitSparkEffect.Duration,
                 (HitSparkEffect.Width, HitSparkEffect.Height, HitSparkEffect.OriginX, HitSparkEffect.OriginY),
                 HitSparkEffect.CreateRenderer,

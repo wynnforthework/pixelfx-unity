@@ -28,4 +28,4 @@ https://www.spritefusion.com/pixel-art-vfx/rain
 https://www.spritefusion.com/pixel-art-vfx/blood
 https://www.spritefusion.com/pixel-art-vfx/bubbles
 
-See LICENSE.txt for the MIT terms and copyright notices. Shuriken is an original addition.
+See LICENSE.txt for the MIT terms and copyright notices.

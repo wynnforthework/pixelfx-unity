@@ -131,6 +131,7 @@ namespace PixelFx.Editor
         }
 
         internal static string DefaultAssetPath(PixelFxDefinition effect) =>
+            effect.IsOriginal ? PixelFxProjectPaths.Asset(effect.Id) :
             $"Packages/com.pixelfx.unity/Runtime/Effects/{effect.Id}/{effect.Id.Substring(effect.Id.LastIndexOf('/') + 1)}.asset";
 
         private string SelectedAssetPath(PixelFxDefinition effect) => selectedVariant == null
@@ -224,6 +225,7 @@ namespace PixelFx.Editor
 
         private void Select(string id, PixelFxVariant variant, bool keepBuiltinPreview = false)
         {
+            if (!PixelFxLibrary.Contains(id) || (variant != null && variant.EffectId != id)) variant = null;
             string nextId = PixelFxLibrary.Contains(id) ? id : PixelFxLibrary.HeavyCleave;
             if (!keepBuiltinPreview || variant != null)
             {
@@ -389,7 +391,7 @@ namespace PixelFx.Editor
             {
                 foreach (var effect in PixelFxLibrary.Effects)
                 {
-                    bool original = effect.Id.StartsWith("original/", StringComparison.Ordinal);
+                    bool original = effect.IsOriginal;
                     if ((libraryFilter == LibraryFilter.All || original == (libraryFilter == LibraryFilter.Originals))
                         && Matches(effect, effect.Name))
                         matches.Add((effect, null));
@@ -1163,10 +1165,13 @@ namespace PixelFx.Editor
                     targetDistance = EditorGUILayout.Slider("Target Distance", targetDistance, 0, 12);
                     splash = EditorGUILayout.Toggle("Secondary Target", splash);
                     break;
-                case PixelFxLibrary.Shuriken:
-                    draft.spin = EditorGUILayout.Slider("Spins / Second", draft.spin, 0, 16);
-                    draft.trailRate = EditorGUILayout.IntSlider("Trail Density", draft.trailRate, 0, 180);
-                    break;
+            }
+            foreach (var spec in effect.Parameters)
+            {
+                float value = draft.GetParameter(spec.Key);
+                draft.SetParameter(spec.Key, spec.Integer
+                    ? EditorGUILayout.IntSlider(spec.Label, (int)value, (int)spec.Min, (int)spec.Max)
+                    : EditorGUILayout.Slider(spec.Label, value, spec.Min, spec.Max));
             }
             if (EditorGUI.EndChangeCheck()) Rebuild();
             DrawPreviewPlacement();

@@ -4770,7 +4770,7 @@ namespace PixelFx.Editor
                     handle.Completed += _ => completions++;
                     player.Tick(handle.Duration);
                     Check(handle.IsDone && !handle.WasStopped && completions == 1 && obj.transform.childCount == 0, "Natural completion");
-                    handle = player.Play(PixelFxLibrary.Shuriken, context: new PixelFxContext { Quality = quality });
+                    handle = player.Play(PixelFxLibrary.XpOrb, context: new PixelFxContext { Quality = quality });
                     handle.Stop();
                     Check(handle.IsDone && handle.WasStopped && obj.transform.childCount == 0, "Stop");
                 }

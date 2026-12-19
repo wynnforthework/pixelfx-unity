@@ -1,6 +1,6 @@
 {
   "name": "com.pixelfx.unity",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "displayName": "PixelFX for Unity",
   "description": "Procedural pixel-art effects, editor previews, and saved variants.",
   "unity": "2022.3",
@@ -11,7 +11,7 @@
   "samples": [
     {
       "displayName": "PixelFX Demo",
-      "description": "Runtime examples for Heavy Cleave, Fireball Throw, and Shuriken.",
+      "description": "Browse the official catalog and play layered effects and project variants.",
       "path": "Samples~/Demo"
     }
   ]
