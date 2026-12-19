@@ -108,6 +108,8 @@ namespace PixelFx
             Settings.trailRate = Mathf.Clamp(Settings.trailRate, 0, 180);
             if (id == PixelFxLibrary.CoinDrop)
                 Settings.coinCount = Mathf.Clamp(Settings.coinCount, 1, CoinDropEffect.MaxCount);
+            if (id == PixelFxLibrary.CoinCollect)
+                Settings.collectCount = Mathf.Clamp(Settings.collectCount, 1, CoinCollectEffect.MaxCoins);
             if (id == PixelFxLibrary.Disintegrate)
                 Settings.windStrength = Limit(Settings.windStrength, 0, DisintegrateEffect.MaxWind, 1);
             if (id == PixelFxLibrary.BulletTracer)

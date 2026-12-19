@@ -83,6 +83,7 @@ namespace PixelFx.Editor
             ValidateSlashWipe();
             ValidateStarIris();
             ValidateAchievement();
+            ValidateCoinCollect();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -820,6 +821,23 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateCoinCollect()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.CoinCollect, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var far = Frame(15, PixelFxRenderPass.Back);
+            var near = Frame(15);
+            Check(far.Any(b => b != 0) && near.Any(b => b != 0) && !near.SequenceEqual(far), "Coin Collect split ground ring");
+            Check(!near.SequenceEqual(Frame(42)) && Frame(73).All(b => b == 0) && near.SequenceEqual(Frame(15)),
+                "Coin Collect flights, exit and rewind");
         }
 
         private static void ValidateAchievement()

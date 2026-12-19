@@ -350,6 +350,7 @@ namespace PixelFx
         public const string SlashWipe = "transitions/slash-wipe";
         public const string StarIris = "transitions/star-iris";
         public const string Achievement = "ui/achievement";
+        public const string CoinCollect = "ui/coin-collect";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1528,6 +1529,16 @@ namespace PixelFx
                 0x2a1405, 0x5c3008, 0x9a5a0e, 0xd48e18, 0xf5b92c, 0xffde5e, 0xfff4bc, 0xffffff, 0x0c1430, 0x1f3a7a, 0x2f66c4, 0x5aa0f0, 0xa6d4ff)
             {
                 CreateLayerRenderer = AchievementEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(CoinCollect, "Coin Collect", "UI", 4, 15f / 30, (float)CoinCollectEffect.Period,
+                (CoinCollectEffect.Width, CoinCollectEffect.Height, CoinCollectEffect.OriginX, CoinCollectEffect.OriginY),
+                CoinCollectEffect.CreateRenderer,
+                0x2a1405, 0x5c3008, 0x9a5a0e, 0xd48e18, 0xf5b92c, 0xffde5e, 0xfff4bc, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = CoinCollectEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

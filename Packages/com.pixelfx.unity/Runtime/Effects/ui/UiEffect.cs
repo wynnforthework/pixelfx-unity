@@ -27,6 +27,17 @@ namespace PixelFx
         protected static int RoundPixel(double v) => (int)Floor(v + 0.5);
         protected abstract void Draw(double seconds);
 
+        protected void Ring(double x, double y, double radius, double width, uint ink, double alpha)
+        {
+            double inner = Max(0, radius - width);
+            painter.Shade(x - radius, y - radius, x + radius, y + radius,
+                (x, y, low: inner * inner, high: radius * radius, ink, alpha), static (px, py, state) =>
+                {
+                    double dx = px - state.x, dy = py - state.y, d = dx * dx + dy * dy;
+                    return d >= state.low && d <= state.high ? (state.ink, state.alpha) : default;
+                });
+        }
+
         protected void Render(byte[] pixels, PixelFxStage stage, double seconds, double strength, PixelFxRenderPass pass)
         {
             if (pass == PixelFxRenderPass.Back)

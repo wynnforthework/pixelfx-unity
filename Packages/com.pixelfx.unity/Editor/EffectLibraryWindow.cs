@@ -788,6 +788,10 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.EggHatch:
                     draft.speckle = EditorGUILayout.ColorField(new GUIContent("Speckle Color"), draft.speckle, true, false, false);
                     break;
+                case PixelFxLibrary.CoinCollect:
+                    draft.collectCount = EditorGUILayout.IntSlider("Coins", draft.collectCount, 1, CoinCollectEffect.MaxCoins);
+                    draft.startCount = EditorGUILayout.IntField("Starting Count", draft.startCount);
+                    break;
                 case PixelFxLibrary.CoinDrop:
                     draft.coinCount = EditorGUILayout.IntSlider("Coins", draft.coinCount, 1, CoinDropEffect.MaxCount);
                     break;

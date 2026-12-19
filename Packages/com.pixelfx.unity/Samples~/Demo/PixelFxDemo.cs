@@ -187,6 +187,7 @@ namespace PixelFx.Samples
                 case PixelFxLibrary.SoulDrain: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.VoidOrb: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.CoinDrop: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.CoinCollect: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.Disintegrate: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.DissolveBurn: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.EggHatch: PlayGroundEffect(id, groundY: -1f); break;
