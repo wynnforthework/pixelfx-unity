@@ -433,6 +433,7 @@ namespace PixelFx
         public const string ChestOpen = "pickups/chest-open";
         public const string CoinSpin = "pickups/coin-spin";
         public const string CollectBurst = "pickups/collect-burst";
+        public const string CrystalShard = "pickups/crystal-shard";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2321,6 +2322,16 @@ namespace PixelFx
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = CollectBurstEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(CrystalShard, "Crystal Shard", "Pickups", 8, 38f / 30, (float)CrystalShardEffect.Period,
+                (CrystalShardEffect.Width, CrystalShardEffect.Height, CrystalShardEffect.OriginX, CrystalShardEffect.OriginY),
+                CrystalShardEffect.CreateRenderer,
+                0x1a0a04, 0x3e1606, 0x702a08, 0xa8480c, 0xe07818, 0xffa838, 0xffd890, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = CrystalShardEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

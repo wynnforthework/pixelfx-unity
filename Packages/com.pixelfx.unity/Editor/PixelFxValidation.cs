@@ -156,6 +156,7 @@ namespace PixelFx.Editor
             ValidateChestOpen();
             ValidateCoinSpin();
             ValidateCollectBurst();
+            ValidateCrystalShard();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -893,6 +894,35 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateCrystalShard()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.CrystalShard, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(38);
+            var rear = Frame(38, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Crystal Shard layers");
+            Check(!sample.SequenceEqual(Frame(95)) && sample.SequenceEqual(Frame(38)),
+                "Crystal Shard animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(96)), "Crystal Shard loop seam");
+            Check(!rear.SequenceEqual(Frame(70, PixelFxRenderPass.Back)), "Crystal Shard orbit changes the far pass");
+            byte[] Embers(int seed)
+            {
+                var settings = timeline.Settings.Copy();
+                settings.seed = seed;
+                using var full = new PixelFxSurface(new PixelFxTimeline(PixelFxLibrary.CrystalShard, settings,
+                    new PixelFxContext { Quality = PixelFxQuality.Full }), false);
+                full.Draw(PixelFxStage.Single, 46 / 30f, 1, PixelFxRenderPass.Front);
+                return full.Texture.GetRawTextureData();
+            }
+            Check(!Embers(8).SequenceEqual(Embers(9)), "Crystal Shard seeded embers after the flare");
         }
 
         private static void ValidateCollectBurst()
