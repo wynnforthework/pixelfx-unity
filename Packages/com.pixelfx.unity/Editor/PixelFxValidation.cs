@@ -41,6 +41,7 @@ namespace PixelFx.Editor
             ValidateCurse();
             ValidateDarkExplosion();
             ValidateEclipse();
+            ValidateGraspingHands();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -777,6 +778,38 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateGraspingHands()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.GraspingHands, null, context);
+                bool off = quality == PixelFxQuality.Off;
+                Check(timeline.Duration == 3.1f && timeline.SurfaceCount == (off ? 0 : 1),
+                    "Grasping Hands duration and surfaces");
+                if (off) continue;
+
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                int Alpha(int x, int y) => 4 * ((115 - y) * 200 + x) + 3;
+                Check(Frame(0).All(b => b == 0) && Frame(9, PixelFxRenderPass.Back)[Alpha(100, 100)] == 255,
+                    "Grasping Hands pool opens at the foot anchor");
+                var back = Frame(24, PixelFxRenderPass.Back);
+                var front = Frame(24, PixelFxRenderPass.Front);
+                Check(back[Alpha(86, 43)] == 255 && front[Alpha(75, 57)] == 255 &&
+                    back[Alpha(100, 100)] == 255 && front[Alpha(100, 100)] == 0, "Grasping Hands split at the pool");
+                Check(Frame(80, PixelFxRenderPass.Front).Any(b => b != 0) == (quality == PixelFxQuality.Full),
+                    "Grasping Hands lingering ink only in Full");
+                Check(Frame(92).All(b => b == 0) && front.SequenceEqual(Frame(24, PixelFxRenderPass.Front)) &&
+                    back.SequenceEqual(Frame(24, PixelFxRenderPass.Back)), "Grasping Hands clears and rewinds");
             }
         }
 

@@ -270,6 +270,7 @@ namespace PixelFx
         public const string Curse = "shadow/curse";
         public const string DarkExplosion = "shadow/dark-explosion";
         public const string Eclipse = "shadow/eclipse";
+        public const string GraspingHands = "shadow/grasping-hands";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1005,6 +1006,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Middle,
                 CreateLayerRenderer = EclipseEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(GraspingHands, "Grasping Hands", "Shadow", 5, 24f / 30, GraspingHandsEffect.Duration,
+                (GraspingHandsEffect.Width, GraspingHandsEffect.Height, GraspingHandsEffect.OriginX, GraspingHandsEffect.OriginY),
+                GraspingHandsEffect.CreateRenderer,
+                0x06040b, 0x150c26, 0x2a1150, 0x461a84, 0x6f2cc0, 0x9d5cec, 0xcfa6ff, 0xf6eaff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = GraspingHandsEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
