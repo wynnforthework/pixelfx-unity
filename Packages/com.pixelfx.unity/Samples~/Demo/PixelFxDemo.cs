@@ -208,6 +208,7 @@ namespace PixelFx.Samples
                 case PixelFxLibrary.Portal: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.RuneCircle: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.StarFall: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.TimeStop: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.Blizzard: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.Aurora: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.WaveCrash: PlayGroundEffect(id, groundY: -0.9f); break;

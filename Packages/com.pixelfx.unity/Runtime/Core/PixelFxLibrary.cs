@@ -402,6 +402,7 @@ namespace PixelFx
         public const string Portal = "arcane/portal";
         public const string RuneCircle = "arcane/rune-circle";
         public const string StarFall = "arcane/star-fall";
+        public const string TimeStop = "arcane/time-stop";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2006,6 +2007,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = StarFallEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(TimeStop, "Time Stop", "Arcane", 14, 35f / 30, (float)TimeStopEffect.Period,
+                (TimeStopEffect.Width, TimeStopEffect.Height, TimeStopEffect.OriginX, TimeStopEffect.OriginY),
+                TimeStopEffect.CreateRenderer,
+                0x140a26, 0x2b1252, 0x481c88, 0x6b2cc0, 0x9a48ec, 0xc684ff, 0xecc8ff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = TimeStopEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

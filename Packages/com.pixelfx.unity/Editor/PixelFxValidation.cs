@@ -127,6 +127,7 @@ namespace PixelFx.Editor
             ValidatePortal();
             ValidateRuneCircle();
             ValidateStarFall();
+            ValidateTimeStop();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -864,6 +865,26 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateTimeStop()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.TimeStop, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(35);
+            var rear = Frame(35, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Time Stop layers");
+            Check(!sample.SequenceEqual(Frame(107)) && sample.SequenceEqual(Frame(35)),
+                "Time Stop animation and rewind");
+            var freeze = Frame(56);
+            Check(!freeze.SequenceEqual(Frame(70)) && !freeze.SequenceEqual(sample) &&
+                Frame(92).All(b => b == 0) && freeze.SequenceEqual(Frame(56)), "Time Stop freeze, crack, shatter and restore");
         }
 
         private static void ValidateStarFall()
