@@ -407,6 +407,7 @@ namespace PixelFx
         public const string Bird = "critters/bird";
         public const string Butterfly = "critters/butterfly";
         public const string Eyeball = "critters/eyeball";
+        public const string FishSchool = "critters/fish-school";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2058,6 +2059,15 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = EyeballEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(FishSchool, "Fish School", "Critters", 1, 126f / 30, (float)FishSchoolEffect.Period,
+                (FishSchoolEffect.Width, FishSchoolEffect.Height, FishSchoolEffect.OriginX, FishSchoolEffect.OriginY),
+                FishSchoolEffect.CreateRenderer,
+                0x0a1a2a, 0x123552, 0x1d5a7e, 0x2f8aa8, 0x62bccc, 0xbfe8e6, 0xf4fff8, 0x5a1e14, 0xd8582a, 0xffa04a)
+            {
+                DefaultActorAnchor = PixelFxLayer.Middle,
+                CreateLayerRenderer = FishSchoolEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

@@ -132,6 +132,7 @@ namespace PixelFx.Editor
             ValidateBird();
             ValidateButterfly();
             ValidateEyeball();
+            ValidateFishSchool();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -869,6 +870,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateFishSchool()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.FishSchool, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(126);
+            var rear = Frame(126, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.All(b => b == 0), "Fish School layers");
+            Check(!sample.SequenceEqual(Frame(143)) && sample.SequenceEqual(Frame(126)),
+                "Fish School animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(144)), "Fish School loop seam");
         }
 
         private static void ValidateEyeball()
