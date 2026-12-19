@@ -629,6 +629,7 @@ namespace PixelFx.Editor
             if (defaults.impactPalette != null) DrawPalette(combo ? "Heavy Cleave Palette" : "Impact Palette", draft.impactPalette);
             if (!combo && defaults.glowPalette != null)
                 DrawPalette(selectedId == PixelFxLibrary.Eclipse ? "Pearl Palette" :
+                    selectedId == PixelFxLibrary.SoulDrain ? "Soul Palette" :
                     selectedId == PixelFxLibrary.IceLanceThrow ? "Charge Palette" : "Glow Palette", draft.glowPalette);
             if (defaults.cloudPalette != null)
                 DrawPalette(selectedId == PixelFxLibrary.StormCloud ? "Cloud Palette" : "Smoke Palette", draft.cloudPalette);

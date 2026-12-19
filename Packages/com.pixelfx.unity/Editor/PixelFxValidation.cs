@@ -47,6 +47,7 @@ namespace PixelFx.Editor
             ValidateNecroSkulls();
             ValidateShadowFlames();
             ValidateShadowTendrils();
+            ValidateSoulDrain();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -783,6 +784,41 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateSoulDrain()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.SoulDrain, null, context);
+                bool off = quality == PixelFxQuality.Off;
+                Check(timeline.Duration == 3.2f && timeline.SurfaceCount == (off ? 0 : 1),
+                    "Soul Drain timing and surfaces");
+                if (off) continue;
+
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                var start = Frame(0);
+                var back = Frame(30, PixelFxRenderPass.Back);
+                var front = Frame(30, PixelFxRenderPass.Front);
+                int source = 4 * ((119 - 26) * 208 + 140);
+                int crystal = 4 * ((119 - 55) * 208 + 46);
+                var rear = Frame(0, PixelFxRenderPass.Back);
+                var vessel = Frame(0, PixelFxRenderPass.Front);
+                Check(rear[source + 3] == 255 && vessel[source + 3] == 0, "Soul Drain rear funnel origin");
+                Check(vessel[crystal + 3] == 255 && vessel[crystal] < 128 &&
+                    Frame(48, PixelFxRenderPass.Front)[crystal] == 255, "Soul Drain crystal pulses on arrival");
+                Check(!back.SequenceEqual(Frame(36, PixelFxRenderPass.Back)) &&
+                    !front.SequenceEqual(Frame(36, PixelFxRenderPass.Front)), "Soul Drain dashes and souls move");
+                Check(start.SequenceEqual(Frame(96)) && front.SequenceEqual(Frame(30, PixelFxRenderPass.Front)),
+                    "Soul Drain loop seam and reverse seek");
             }
         }
 

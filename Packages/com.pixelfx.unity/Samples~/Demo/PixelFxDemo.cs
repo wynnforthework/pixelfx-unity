@@ -145,6 +145,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Necro Skulls")) PlayGroundEffect(PixelFxLibrary.NecroSkulls, groundY: -1f);
             if (GUILayout.Button("Shadow Flames")) PlayGroundEffect(PixelFxLibrary.ShadowFlames, groundY: -1f);
             if (GUILayout.Button("Shadow Tendrils")) PlayGroundEffect(PixelFxLibrary.ShadowTendrils, groundY: -1f);
+            if (GUILayout.Button("Soul Drain")) PlayGroundEffect(PixelFxLibrary.SoulDrain, groundY: -1f);
             if (GUILayout.Button("Frost Nova")) PlayGroundEffect(PixelFxLibrary.FrostNova, groundY: -1f);
             if (GUILayout.Button("Ice Spikes")) PlayGroundEffect(PixelFxLibrary.IceSpikes, groundY: -1f);
             if (GUILayout.Button("Ice Shatter")) PlayGroundEffect(PixelFxLibrary.IceShatter, groundY: -1f);
@@ -662,7 +663,8 @@ namespace PixelFx.Samples
             EnsureActors();
             caster.enabled = true;
             target.enabled = false;
-            float startX = effect == PixelFxLibrary.IceSpikes || effect == PixelFxLibrary.MagicMissile ? 0 : 3.3f;
+            float startX = effect == PixelFxLibrary.IceSpikes || effect == PixelFxLibrary.MagicMissile ||
+                effect == PixelFxLibrary.SoulDrain ? 0 : 3.3f;
             caster.transform.position = transform.position + new Vector3(startX, groundY + 1, 0);
             var settings = PixelFxLibrary.Get(effect).Defaults();
             settings.scale *= scale;

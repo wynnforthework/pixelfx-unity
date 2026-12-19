@@ -79,6 +79,7 @@ namespace PixelFx
             if (Id == PixelFxLibrary.Curse) result.stonePalette = CurseEffect.BonePalette();
             if (Id == PixelFxLibrary.NecroSkulls) result.stonePalette = NecroSkullsEffect.BonePalette();
             if (Id == PixelFxLibrary.Eclipse) result.glowPalette = EclipseEffect.PearlPalette();
+            if (Id == PixelFxLibrary.SoulDrain) result.glowPalette = SoulDrainEffect.SoulPalette();
             if (Id == PixelFxLibrary.TractorBeam)
             {
                 result.steelPalette = TractorBeamEffect.HullPalette();
@@ -277,6 +278,7 @@ namespace PixelFx
         public const string NecroSkulls = "shadow/necro-skulls";
         public const string ShadowFlames = "shadow/shadow-flames";
         public const string ShadowTendrils = "shadow/shadow-tendrils";
+        public const string SoulDrain = "shadow/soul-drain";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1073,6 +1075,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = ShadowTendrilsEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(SoulDrain, "Soul Drain", "Shadow", 8, 1f, SoulDrainEffect.Period,
+                (SoulDrainEffect.Width, SoulDrainEffect.Height, SoulDrainEffect.OriginX, SoulDrainEffect.OriginY),
+                SoulDrainEffect.CreateRenderer,
+                0x06040b, 0x150c26, 0x2a1150, 0x461a84, 0x6f2cc0, 0x9d5cec, 0xcfa6ff, 0xf6eaff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = SoulDrainEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
