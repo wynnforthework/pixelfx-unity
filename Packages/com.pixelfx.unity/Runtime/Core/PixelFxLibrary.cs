@@ -335,6 +335,7 @@ namespace PixelFx
         public const string Stunned = "status/stunned";
         public const string Blinds = "transitions/blinds";
         public const string BurnAway = "transitions/burn-away";
+        public const string CrtOff = "transitions/crt-off";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1441,6 +1442,14 @@ namespace PixelFx
                 0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff)
             {
                 CreateLayerRenderer = BurnAwayEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(CrtOff, "CRT Off", "Transitions", 1, 13f / 30, (float)CrtOffEffect.Period,
+                (CrtOffEffect.Width, CrtOffEffect.Height, CrtOffEffect.OriginX, CrtOffEffect.OriginY),
+                CrtOffEffect.CreateRenderer,
+                0x060a14, 0x0e1a33, 0x1a3360, 0x2a5a9a, 0x4a8fd0, 0x8cc4f0, 0xd4ecff, 0xffffff)
+            {
+                CreateLayerRenderer = CrtOffEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

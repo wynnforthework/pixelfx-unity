@@ -74,6 +74,7 @@ namespace PixelFx.Editor
             ValidateStunned();
             ValidateBlinds();
             ValidateBurnAway();
+            ValidateCrtOff();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -811,6 +812,34 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateCrtOff()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.CrtOff, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(13);
+            Check(sample.Any(b => b != 0) && Frame(13, PixelFxRenderPass.Back).All(b => b == 0),
+                "CRT Off draws in front");
+            var covered = Frame(28);
+            for (int i = 3; i < covered.Length; i += 4)
+                if (covered[i] != 255) throw new InvalidOperationException("CRT Off incomplete cover");
+            // The last 30 FPS sample still contains a faint refresh band along the bottom.
+            var final = Frame(59);
+            byte peak = 0;
+            for (int i = 3; i < final.Length; i += 4)
+            {
+                if (i >= 5 * 320 * 4 && final[i] != 0) throw new InvalidOperationException("CRT Off refresh band");
+                if (final[i] > peak) peak = final[i];
+            }
+            Check(peak == 6 && Frame(60).All(b => b == 0) && sample.SequenceEqual(Frame(13)),
+                "CRT Off warm-up, end and rewind");
         }
 
         private static void ValidateBurnAway()
