@@ -160,6 +160,7 @@ namespace PixelFx.Editor
             ValidateGemSpin();
             ValidateHeartPickup();
             ValidateKeyGlint();
+            ValidateLootBeam();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -897,6 +898,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateLootBeam()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.LootBeam, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(34);
+            var rear = Frame(34, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Loot Beam layers");
+            Check(!sample.SequenceEqual(Frame(57)) && sample.SequenceEqual(Frame(34)),
+                "Loot Beam animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(72)), "Loot Beam loop seam");
+            Check(!rear.SequenceEqual(Frame(57, PixelFxRenderPass.Back)), "Loot Beam moving column and far ring");
         }
 
         private static void ValidateKeyGlint()

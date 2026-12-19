@@ -437,6 +437,7 @@ namespace PixelFx
         public const string GemSpin = "pickups/gem-spin";
         public const string HeartPickup = "pickups/heart-pickup";
         public const string KeyGlint = "pickups/key-glint";
+        public const string LootBeam = "pickups/loot-beam";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2365,6 +2366,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = KeyGlintEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(LootBeam, "Loot Beam", "Pickups", 4, 34f / 30, (float)LootBeamEffect.Period,
+                (LootBeamEffect.Width, LootBeamEffect.Height, LootBeamEffect.OriginX, LootBeamEffect.OriginY),
+                LootBeamEffect.CreateRenderer,
+                0x140a24, 0x2c1250, 0x4b1d86, 0x7330c0, 0xa050f0, 0xc890ff, 0xecd4ff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = LootBeamEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
