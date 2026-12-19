@@ -117,6 +117,7 @@ namespace PixelFx.Editor
             ValidateRain();
             ValidateShootingStars();
             ValidateSnow();
+            ValidateStorm();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -854,6 +855,28 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateStorm()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Storm, null,
+                new PixelFxContext { Quality = PixelFxQuality.Full }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(90);
+            var rear = Frame(90, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Storm layers");
+            Check(!sample.SequenceEqual(Frame(91)) && sample.SequenceEqual(Frame(90)),
+                "Storm animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(300)), "Storm loop seam");
+            Check(!rear.SequenceEqual(Frame(89, PixelFxRenderPass.Back)), "Storm leader and first strike");
+            Check(!rear.SequenceEqual(Frame(99, PixelFxRenderPass.Back)), "Storm secondary stroke");
+            Check(!rear.SequenceEqual(Frame(201, PixelFxRenderPass.Back)) &&
+                rear.SequenceEqual(Frame(90, PixelFxRenderPass.Back)), "Storm particle reset after sheet lightning");
         }
 
         private static void ValidateSnow()

@@ -624,7 +624,12 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.ShootingStars)
+            if (selectedId == PixelFxLibrary.Storm)
+            {
+                DrawPalette("Storm", draft.palette, 0, 8);
+                DrawPalette("Lightning", draft.palette, 8, 14);
+            }
+            else if (selectedId == PixelFxLibrary.ShootingStars)
             {
                 DrawPalette("Meteors", draft.palette, 0, 6);
                 DrawPalette("Night Sky", draft.palette, 6, 11);
