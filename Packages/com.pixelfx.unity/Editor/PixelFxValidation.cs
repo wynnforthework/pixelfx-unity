@@ -111,6 +111,7 @@ namespace PixelFx.Editor
             ValidateCherryBlossoms();
             ValidateClouds();
             ValidateFallingLeaves();
+            ValidateFireflies();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -848,6 +849,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateFireflies()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Fireflies, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(82);
+            var rear = Frame(82, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Fireflies layers");
+            Check(!sample.SequenceEqual(Frame(359)) && sample.SequenceEqual(Frame(82)),
+                "Fireflies animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(360)), "Fireflies loop seam");
         }
 
         private static void ValidateFallingLeaves()
