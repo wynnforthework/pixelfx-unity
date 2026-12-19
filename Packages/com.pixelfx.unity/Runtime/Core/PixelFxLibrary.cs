@@ -370,6 +370,7 @@ namespace PixelFx
         public const string QuestComplete = "ui/quest-complete";
         public const string Bubbles = "water/bubbles";
         public const string Drip = "water/drip";
+        public const string Fountain = "water/fountain";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1665,6 +1666,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = DripEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Fountain, "Fountain", "Water", 3, 17f / 30, (float)FountainEffect.Period,
+                (FountainEffect.Width, FountainEffect.Height, FountainEffect.OriginX, FountainEffect.OriginY),
+                FountainEffect.CreateRenderer,
+                0x0a1630, 0x123063, 0x1b5596, 0x2a7fc4, 0x45a9e3, 0x86d3f5, 0xcdf1ff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = FountainEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

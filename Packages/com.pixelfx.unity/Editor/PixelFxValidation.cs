@@ -96,6 +96,7 @@ namespace PixelFx.Editor
             ValidateQuestComplete();
             ValidateBubbles();
             ValidateDrip();
+            ValidateFountain();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -833,6 +834,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateFountain()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Fountain, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(17);
+            var rear = Frame(17, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Fountain layers");
+            Check(!sample.SequenceEqual(Frame(59)) && sample.SequenceEqual(Frame(17)),
+                "Fountain animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(60)), "Fountain loop seam");
         }
 
         private static void ValidateDrip()
