@@ -337,6 +337,7 @@ namespace PixelFx
         public const string BurnAway = "transitions/burn-away";
         public const string CrtOff = "transitions/crt-off";
         public const string DiamondWipe = "transitions/diamond-wipe";
+        public const string GlitchWipe = "transitions/glitch-wipe";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1459,6 +1460,14 @@ namespace PixelFx
                 0x140a26, 0x2b1252, 0x481c88, 0x6b2cc0, 0x9a48ec, 0xc684ff, 0xecc8ff, 0xffffff)
             {
                 CreateLayerRenderer = DiamondWipeEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(GlitchWipe, "Glitch Wipe", "Transitions", 1, 12f / 30, (float)GlitchWipeEffect.Period,
+                (GlitchWipeEffect.Width, GlitchWipeEffect.Height, GlitchWipeEffect.OriginX, GlitchWipeEffect.OriginY),
+                GlitchWipeEffect.CreateRenderer,
+                0x041418, 0x08303a, 0x0c5260, 0x108088, 0x18b4b0, 0x4ce8d8, 0xb4fff0, 0xffffff, 0xff2d6f)
+            {
+                CreateLayerRenderer = GlitchWipeEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

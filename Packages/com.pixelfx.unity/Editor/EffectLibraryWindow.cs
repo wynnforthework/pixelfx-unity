@@ -619,7 +619,12 @@ namespace PixelFx.Editor
             bool arrow = selectedId == PixelFxLibrary.Arrow || selectedId == PixelFxLibrary.ArrowShot;
             if (selectedId.StartsWith("transitions/", StringComparison.Ordinal))
                 draft.coverColor = EditorGUILayout.ColorField(new GUIContent("Cover Color"), draft.coverColor, true, false, false);
-            if (selectedId == PixelFxLibrary.Stunned)
+            if (selectedId == PixelFxLibrary.GlitchWipe)
+            {
+                DrawPalette("Signal Palette", draft.palette, 0, 8);
+                DrawPalette("Split Color", draft.palette, 8, 9);
+            }
+            else if (selectedId == PixelFxLibrary.Stunned)
             {
                 DrawPalette("Star Palette", draft.palette, 0, 7);
                 DrawPalette("Bird Palette", draft.palette, 7, 11);
