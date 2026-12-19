@@ -353,6 +353,7 @@ namespace PixelFx
         public const string Achievement = "ui/achievement";
         public const string CoinCollect = "ui/coin-collect";
         public const string ComboCounter = "ui/combo-counter";
+        public const string Confetti = "ui/confetti";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1549,6 +1550,16 @@ namespace PixelFx
                 0x1a0516, 0x3d0a33, 0x701560, 0xb0228f, 0xf53cd1, 0xff86e6, 0xffd2f6, 0xffffff)
             {
                 CreateLayerRenderer = ComboCounterEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Confetti, "Confetti", "UI", 11, 18f / 30, (float)ConfettiEffect.Period,
+                (ConfettiEffect.Width, ConfettiEffect.Height, ConfettiEffect.OriginX, ConfettiEffect.OriginY),
+                ConfettiEffect.CreateRenderer,
+                0xff4a5a, 0xff9a2a, 0xffe03c, 0x5ad84a, 0x3cc8ff, 0x7a6cff, 0xf53cd1)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = ConfettiEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

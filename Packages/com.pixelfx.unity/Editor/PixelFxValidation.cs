@@ -85,6 +85,7 @@ namespace PixelFx.Editor
             ValidateAchievement();
             ValidateCoinCollect();
             ValidateComboCounter();
+            ValidateConfetti();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -822,6 +823,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateConfetti()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Confetti, null,
+                new PixelFxContext { Quality = PixelFxQuality.Full }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var rear = Frame(12, PixelFxRenderPass.Back);
+            var paper = Frame(18);
+            Check(Frame(0, PixelFxRenderPass.Back).All(b => b == 0) && rear.Any(b => b != 0)
+                && Frame(48, PixelFxRenderPass.Back).All(b => b == 0), "Confetti smoke behind actor");
+            Check(paper.Any(b => b != 0) && !paper.SequenceEqual(Frame(75)) && Frame(101).All(b => b == 0)
+                && paper.SequenceEqual(Frame(18)), "Confetti flutter, fade and rewind");
         }
 
         private static void ValidateComboCounter()
