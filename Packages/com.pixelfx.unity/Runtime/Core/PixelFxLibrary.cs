@@ -434,6 +434,7 @@ namespace PixelFx
         public const string CoinSpin = "pickups/coin-spin";
         public const string CollectBurst = "pickups/collect-burst";
         public const string CrystalShard = "pickups/crystal-shard";
+        public const string GemSpin = "pickups/gem-spin";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2332,6 +2333,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = CrystalShardEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(GemSpin, "Gem Spin", "Pickups", 6, 18f / 30, (float)GemSpinEffect.Period,
+                (GemSpinEffect.Width, GemSpinEffect.Height, GemSpinEffect.OriginX, GemSpinEffect.OriginY),
+                GemSpinEffect.CreateRenderer,
+                0x16040e, 0x3e0a1e, 0x760e2e, 0xb8163c, 0xec3250, 0xff7482, 0xffc4c8, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = GemSpinEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

@@ -157,6 +157,7 @@ namespace PixelFx.Editor
             ValidateCoinSpin();
             ValidateCollectBurst();
             ValidateCrystalShard();
+            ValidateGemSpin();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -894,6 +895,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateGemSpin()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.GemSpin, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(18);
+            var rear = Frame(18, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Gem Spin layers");
+            Check(!sample.SequenceEqual(Frame(71)) && sample.SequenceEqual(Frame(18)),
+                "Gem Spin animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(72)), "Gem Spin loop seam");
+            Check(!rear.SequenceEqual(Frame(9, PixelFxRenderPass.Back)), "Gem Spin moving floor light");
         }
 
         private static void ValidateCrystalShard()
