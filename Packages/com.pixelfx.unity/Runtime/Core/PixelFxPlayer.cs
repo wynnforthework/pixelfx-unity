@@ -91,7 +91,7 @@ namespace PixelFx
             private readonly Transform effectSpace;
             private readonly PixelFxPlacement? placement;
             private readonly Quaternion facing;
-            private readonly GlitchReplacement replacement;
+            private readonly PixelFxActorReplacement replacement;
             private readonly Playback body;
             private readonly int layerId, order;
 
@@ -108,8 +108,9 @@ namespace PixelFx
                 layerId = SortingLayer.NameToID(layer);
                 this.order = order;
                 primary = new (SpriteRenderer, PixelFxSurface)[timeline.SurfaceCount];
-                if (timeline.Id == PixelFxLibrary.Glitch && timeline.ActorMask != null && primary.Length > 0)
-                    replacement = new GlitchReplacement();
+                var mode = timeline.Definition.ActorReplacement;
+                if (mode != ActorReplacementMode.None && timeline.ActorMask != null && primary.Length > 0)
+                    replacement = new PixelFxActorReplacement(mode);
                 if (placement is PixelFxPlacement saved && primary.Length > 0)
                 {
                     this.placement = saved;
@@ -189,7 +190,8 @@ namespace PixelFx
                     }
                     bool actorOverlay = timeline.Id == PixelFxLibrary.HitFlash && timeline.ActorMask != null;
                     var front = timeline.FrontRenderer(binding);
-                    SetPlacement(renderer, front, !actorOverlay && replacement == null && binding.Layer == PixelFxLayer.Lower, point, rotation);
+                    SetPlacement(renderer, front, !actorOverlay && binding.Layer == PixelFxLayer.Lower
+                        && timeline.Definition.ActorReplacement != ActorReplacementMode.SpriteOnly, point, rotation);
                     if (actorOverlay)
                         HitFlashEffect.PlaceOverlay(renderer, binding.Actor, timeline.Settings.scale);
                     if (timeline.Definition.UsesProjectedActorMask && timeline.ActorMask != null && binding.Actor != null)

@@ -19,6 +19,7 @@ namespace PixelFx
         // Target foot position in pixels from the caster's pivot.
         internal int TargetFootX { get; set; }
         internal bool UsesProjectedActorMask { get; set; }
+        internal ActorReplacementMode ActorReplacement { get; set; }
         internal bool UsesBackActorMask { get; set; }
         internal bool KeepUpright { get; set; }
         private readonly int seed;
@@ -875,6 +876,7 @@ namespace PixelFx
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 UsesProjectedActorMask = true,
+                ActorReplacement = ActorReplacementMode.SpriteOnly,
                 KeepUpright = true,
             },
             new PixelFxDefinition(Hologram, "Hologram", "Sci-Fi", 21, 12f / 30, HologramEffect.Period,

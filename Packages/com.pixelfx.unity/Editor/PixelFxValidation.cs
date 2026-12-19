@@ -750,6 +750,19 @@ namespace PixelFx.Editor
                 var off = player.Play(PixelFxLibrary.Glitch, context: context);
                 Check(!actor.forceRenderingOff && off.Duration == 2.4f, "Glitch Off leaves the actor visible");
                 off.Stop();
+
+                var mixed = new PixelFxActorReplacement(ActorReplacementMode.WithEffect);
+                var overlay = obj.AddComponent<SpriteRenderer>();
+                actor.color = Color.blue;
+                mixed.Display(actor, overlay, true);
+                Check(actor.forceRenderingOff && overlay.enabled && overlay.color == Color.white,
+                    "Mixed replacement leaves independent light untinted");
+                mixed.Display(actor, overlay, false);
+                Check(!actor.forceRenderingOff && overlay.enabled, "Return sprite while light continues");
+                actor.forceRenderingOff = true;
+                mixed.Display(actor, overlay, true);
+                mixed.Release();
+                Check(actor.forceRenderingOff && overlay.enabled, "Respect an already hidden sprite");
             }
             finally
             {

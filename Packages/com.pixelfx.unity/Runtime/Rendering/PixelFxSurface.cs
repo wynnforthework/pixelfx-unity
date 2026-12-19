@@ -64,7 +64,10 @@ namespace PixelFx
             if (timeline.ActorMask != null && (pass != PixelFxRenderPass.Back || timeline.Definition.UsesBackActorMask))
             {
                 var binding = timeline.BindingFor(stage, 0);
-                timeline.ActorMask.Update(binding.Actor);
+                var actor = binding.Actor;
+                if (timeline.Definition.ActorReplacement != ActorReplacementMode.None &&
+                    !PixelFxActorReplacement.CanSample(actor)) actor = null;
+                timeline.ActorMask.Update(actor);
                 actorVersion = timeline.ActorMask.Version;
                 actorToSurface = timeline.ActorToSurface;
                 if (binding.Actor != null && binding.Anchor != null)
