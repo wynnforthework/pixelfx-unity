@@ -990,6 +990,10 @@ namespace PixelFx.Editor
                         FlyingSkullEffect.MinHover, FlyingSkullEffect.MaxHover);
                     draft.skullFloor = EditorGUILayout.Toggle("Floor", draft.skullFloor);
                     break;
+                case PixelFxLibrary.Ghost:
+                    draft.ghostHover = EditorGUILayout.Slider("Hover (px)", draft.ghostHover,
+                        GhostEffect.MinHover, GhostEffect.MaxHover);
+                    break;
                 case PixelFxLibrary.Rain:
                     draft.rainDensity = EditorGUILayout.Slider("Rain Density", draft.rainDensity, 0, RainEffect.MaxDensity);
                     break;

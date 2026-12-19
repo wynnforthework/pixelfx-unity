@@ -135,6 +135,7 @@ namespace PixelFx.Editor
             ValidateFishSchool();
             ValidateFlyingSkull();
             ValidateFrog();
+            ValidateGhost();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -872,6 +873,37 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateGhost()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Ghost, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(25);
+            var rear = Frame(25, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Ghost layers");
+            Check(!sample.SequenceEqual(Frame(71)) && sample.SequenceEqual(Frame(25)),
+                "Ghost animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(72)), "Ghost loop seam");
+            var settings = timeline.Settings.Copy();
+            PixelFxTimeline Adjust(float value)
+            {
+                settings.ghostHover = value;
+                return new PixelFxTimeline(PixelFxLibrary.Ghost, settings, new PixelFxContext { Quality = PixelFxQuality.Simplified });
+            }
+            Check(Adjust(float.NaN).Settings.ghostHover == 14 && Adjust(-100).Settings.ghostHover == 8 &&
+                Adjust(1000).Settings.ghostHover == 44, "Ghost ghostHover bounds");
+            using var adjusted = new PixelFxSurface(Adjust(26), false);
+            adjusted.Draw(PixelFxStage.Single, 25 / 30f, 1, PixelFxRenderPass.Front);
+            Check(!sample.SequenceEqual(adjusted.Texture.GetRawTextureData()), "Ghost ghostHover changes foreground");
+            adjusted.Draw(PixelFxStage.Single, 25 / 30f, 1, PixelFxRenderPass.Back);
+            Check(!rear.SequenceEqual(adjusted.Texture.GetRawTextureData()), "Ghost shadow responds to height");
         }
 
         private static void ValidateFrog()

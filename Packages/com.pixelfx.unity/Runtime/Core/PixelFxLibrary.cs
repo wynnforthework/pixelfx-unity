@@ -410,6 +410,7 @@ namespace PixelFx
         public const string FishSchool = "critters/fish-school";
         public const string FlyingSkull = "critters/flying-skull";
         public const string Frog = "critters/frog";
+        public const string Ghost = "critters/ghost";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2090,6 +2091,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = FrogEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Ghost, "Ghost", "Critters", 1, 25f / 30, (float)GhostEffect.Period,
+                (GhostEffect.Width, GhostEffect.Height, GhostEffect.OriginX, GhostEffect.OriginY),
+                GhostEffect.CreateRenderer,
+                0x10142a, 0x232c52, 0x3e4f86, 0x6b84bb, 0xa3b8e2, 0xd8e4ff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = GhostEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
