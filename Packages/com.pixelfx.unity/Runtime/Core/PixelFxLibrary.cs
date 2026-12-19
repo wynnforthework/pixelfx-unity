@@ -328,6 +328,7 @@ namespace PixelFx
         public const string Frozen = "status/frozen";
         public const string Haste = "status/haste";
         public const string Petrified = "status/petrified";
+        public const string Poisoned = "status/poisoned";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1355,6 +1356,19 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = PetrifiedEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                UsesBackActorMask = true,
+                ActorReplacement = ActorReplacementMode.WithEffect,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Poisoned, "Poisoned", "Status", 5, 6f / 30, (float)PoisonedEffect.Period,
+                (PoisonedEffect.Width, PoisonedEffect.Height, PoisonedEffect.OriginX, PoisonedEffect.OriginY),
+                PoisonedEffect.CreateRenderer,
+                0x0e1d14, 0x173320, 0x23552e, 0x318232, 0x55b92f, 0x8eea3f, 0xcfff63, 0xf6ffc2, 0x2c1a3a)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = PoisonedEffect.CreateLayerRenderer,
                 UsesProjectedActorMask = true,
                 UsesBackActorMask = true,
                 ActorReplacement = ActorReplacementMode.WithEffect,

@@ -67,6 +67,7 @@ namespace PixelFx.Editor
             ValidateFrozen();
             ValidateHaste();
             ValidatePetrified();
+            ValidatePoisoned();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -804,6 +805,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidatePoisoned()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Poisoned, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: true);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var first = Frame(5);
+            Check(timeline.HasReplacement && !first.SequenceEqual(Frame(29)) && first.SequenceEqual(Frame(53)),
+                "Poisoned alternate blister sites and complete loop");
+            var far = Frame(5, PixelFxRenderPass.Back);
+            Check(far.Where((b, i) => i % 4 == 3 && i / 4 / 72 > 9).Any(b => b == 255) &&
+                far.Where((b, i) => i % 4 == 3 && i / 4 / 72 <= 9).All(b => b < 255), "Poisoned far arc above feet");
         }
 
         private static void ValidatePetrified()
