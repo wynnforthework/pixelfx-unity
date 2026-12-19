@@ -403,6 +403,7 @@ namespace PixelFx
         public const string RuneCircle = "arcane/rune-circle";
         public const string StarFall = "arcane/star-fall";
         public const string TimeStop = "arcane/time-stop";
+        public const string Bat = "critters/bat";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2017,6 +2018,15 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = TimeStopEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Bat, "Bat", "Critters", 1, 8f / 30, (float)BatEffect.Period,
+                (BatEffect.Width, BatEffect.Height, BatEffect.OriginX, BatEffect.OriginY),
+                BatEffect.CreateRenderer,
+                0x0c0912, 0x1f1629, 0x382645, 0x5b3f66, 0x866089, 0xb88fb0, 0xe8cfe0, 0x8a1020, 0xff3b30, 0xffb04a, 0xfff0c0)
+            {
+                DefaultActorAnchor = PixelFxLayer.Middle,
+                CreateLayerRenderer = BatEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

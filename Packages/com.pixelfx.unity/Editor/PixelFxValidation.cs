@@ -128,6 +128,7 @@ namespace PixelFx.Editor
             ValidateRuneCircle();
             ValidateStarFall();
             ValidateTimeStop();
+            ValidateBat();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -865,6 +866,30 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateBat()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Bat, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(8);
+            var rear = Frame(8, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.All(b => b == 0), "Bat layers");
+            Check(!sample.SequenceEqual(Frame(71)) && sample.SequenceEqual(Frame(8)),
+                "Bat animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(72)), "Bat loop seam");
+            var eyes = timeline.Settings.Copy();
+            eyes.palette[8] = Color.green;
+            using var tinted = new PixelFxSurface(new PixelFxTimeline(PixelFxLibrary.Bat, eyes,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }), false);
+            tinted.Draw(PixelFxStage.Single, 8 / 30f, 1, PixelFxRenderPass.Front);
+            Check(!sample.SequenceEqual(tinted.Texture.GetRawTextureData()), "Bat eye palette");
         }
 
         private static void ValidateTimeStop()
