@@ -63,6 +63,7 @@ namespace PixelFx.Editor
             ValidateBurning();
             ValidateCharmed();
             ValidateConfused();
+            ValidateCursed();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -800,6 +801,23 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateCursed()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Cursed, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: true);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            int skull = 4 * ((83 - 26) * 64 + 32) + 3;
+            Check(Frame(0)[skull] < 255 && Frame(36)[skull] == 255 && Frame(63)[skull] < 255,
+                "Cursed skull hangs above the head only during the middle of the cycle");
+            Check(Frame(0, PixelFxRenderPass.Back)[4 * (7 * 64 + 32) + 3] == 255 &&
+                Frame(72).SequenceEqual(Frame(0)), "Cursed foot pool and seam");
         }
 
         private static void ValidateConfused()
