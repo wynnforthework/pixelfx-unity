@@ -136,6 +136,7 @@ namespace PixelFx.Editor
             ValidateFlyingSkull();
             ValidateFrog();
             ValidateGhost();
+            ValidateJellyfish();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -873,6 +874,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateJellyfish()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Jellyfish, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(10);
+            var rear = Frame(10, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.All(b => b == 0), "Jellyfish layers");
+            Check(!sample.SequenceEqual(Frame(95)) && sample.SequenceEqual(Frame(10)),
+                "Jellyfish animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(96)), "Jellyfish loop seam");
+            Check(!sample.SequenceEqual(Frame(34)) && !Frame(58).SequenceEqual(Frame(82)), "Jellyfish both beats");
         }
 
         private static void ValidateGhost()

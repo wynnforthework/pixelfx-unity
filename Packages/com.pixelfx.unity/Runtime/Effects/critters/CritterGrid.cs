@@ -10,7 +10,7 @@ namespace PixelFx
         private readonly int left, top, width, height;
         private readonly uint[] ink, original;
         private readonly float[] opacity;
-        private readonly byte[] tags;
+        private readonly byte[] tags, depths;
 
         internal CritterGrid(int left, int top, int width, int height)
         {
@@ -22,6 +22,7 @@ namespace PixelFx
             original = new uint[ink.Length];
             opacity = new float[ink.Length];
             tags = new byte[ink.Length];
+            depths = new byte[ink.Length];
         }
 
         internal void Clear()
@@ -126,6 +127,31 @@ namespace PixelFx
                 }
                 if (inside) Set(px, py, shade(x, y, state), alpha);
             }
+        }
+
+        // Four-neighbor distance to the outside, measured in cells and capped at the requested depth.
+        internal void MeasureDepth(int limit = 4)
+        {
+            for (int i = 0; i < ink.Length; i++)
+            {
+                int x = i % width;
+                int leftDepth = x == 0 ? 0 : depths[i - 1];
+                int above = i < width ? 0 : depths[i - width];
+                depths[i] = ink[i] == 0 ? (byte)0 : (byte)Min(limit, 1 + Min(leftDepth, above));
+            }
+            for (int i = ink.Length - 1; i >= 0; i--)
+            {
+                if (depths[i] < 2) continue;
+                int right = i % width == width - 1 ? 0 : depths[i + 1];
+                int below = i + width >= ink.Length ? 0 : depths[i + width];
+                depths[i] = (byte)Min(depths[i], 1 + Min(right, below));
+            }
+        }
+
+        internal int Depth(double x, double y)
+        {
+            int i = Index(x, y);
+            return i < 0 ? 0 : depths[i];
         }
 
         internal void Outline(uint color, double alpha = 1) =>

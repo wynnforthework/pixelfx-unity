@@ -411,6 +411,7 @@ namespace PixelFx
         public const string FlyingSkull = "critters/flying-skull";
         public const string Frog = "critters/frog";
         public const string Ghost = "critters/ghost";
+        public const string Jellyfish = "critters/jellyfish";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2101,6 +2102,15 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = GhostEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Jellyfish, "Jellyfish", "Critters", 1, 10f / 30, (float)JellyfishEffect.Period,
+                (JellyfishEffect.Width, JellyfishEffect.Height, JellyfishEffect.OriginX, JellyfishEffect.OriginY),
+                JellyfishEffect.CreateRenderer,
+                0x140b2b, 0x2a1650, 0x4b2386, 0x7a3cb8, 0xb066e0, 0xe09cf5, 0xffd6ff, 0xffffff, 0x0b3550, 0x1f7fa8, 0x4fd2e8, 0xb8fbff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Middle,
+                CreateLayerRenderer = JellyfishEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
