@@ -44,6 +44,7 @@ namespace PixelFx.Editor
             ValidateGraspingHands();
             ValidateHexSigil();
             ValidateLifeSteal();
+            ValidateNecroSkulls();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -780,6 +781,38 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateNecroSkulls()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.NecroSkulls, null, context);
+                bool off = quality == PixelFxQuality.Off;
+                Check(timeline.Duration == 3 && timeline.SurfaceCount == (off ? 0 : 1),
+                    "Necro Skulls timing and surfaces");
+                if (off) continue;
+
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                int rim = 4 * ((115 - 50) * 136 + 109) + 3;
+                int flame = 4 * ((115 - 66) * 136 + 68);
+                var start = Frame(0);
+                var front = Frame(0, PixelFxRenderPass.Front);
+                Check(front[rim] == 255 && Frame(0, PixelFxRenderPass.Back)[rim] == 0 &&
+                    Frame(18, PixelFxRenderPass.Back)[rim] == 255 && Frame(18, PixelFxRenderPass.Front)[rim] == 0,
+                    "Necro Skulls changes depth at the right edge of the orbit");
+                Check(front[flame] == 255 && front[flame + 1] == 255 && front[flame + 2] == 255,
+                    "Necro Skulls white flame core");
+                Check(!start.SequenceEqual(Frame(45)) && start.SequenceEqual(Frame(90)) &&
+                    front.SequenceEqual(Frame(0, PixelFxRenderPass.Front)), "Necro Skulls loop and reverse seek");
             }
         }
 

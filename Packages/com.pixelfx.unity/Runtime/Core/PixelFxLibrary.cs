@@ -77,6 +77,7 @@ namespace PixelFx
                 result.steelPalette = EnergyCoreEffect.MetalPalette();
             if (Id == PixelFxLibrary.BlackHole) result.stonePalette = BlackHoleEffect.StonePalette();
             if (Id == PixelFxLibrary.Curse) result.stonePalette = CurseEffect.BonePalette();
+            if (Id == PixelFxLibrary.NecroSkulls) result.stonePalette = NecroSkullsEffect.BonePalette();
             if (Id == PixelFxLibrary.Eclipse) result.glowPalette = EclipseEffect.PearlPalette();
             if (Id == PixelFxLibrary.TractorBeam)
             {
@@ -273,6 +274,7 @@ namespace PixelFx
         public const string GraspingHands = "shadow/grasping-hands";
         public const string HexSigil = "shadow/hex-sigil";
         public const string LifeSteal = "shadow/life-steal";
+        public const string NecroSkulls = "shadow/necro-skulls";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1039,6 +1041,16 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = LifeStealEffect.CreateLayerRenderer,
                 UsesProjectedActorMask = true,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(NecroSkulls, "Necro Skulls", "Shadow", 6, 12f / 30, NecroSkullsEffect.Period,
+                (NecroSkullsEffect.Width, NecroSkullsEffect.Height, NecroSkullsEffect.OriginX, NecroSkullsEffect.OriginY),
+                NecroSkullsEffect.CreateRenderer,
+                0x040e10, 0x0a2228, 0x0f3d44, 0x16615f, 0x23907f, 0x45c4a0, 0x9af0c8, 0xe8fff4)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = NecroSkullsEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

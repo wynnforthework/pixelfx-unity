@@ -23,7 +23,7 @@ namespace PixelFx
 
         private static int Wrap(int value, int period) => period == 0 ? value : (value % period + period) % period;
 
-        private static double TileNoise(double x, double y, int width, int height, int seed)
+        internal static double TileNoise(double x, double y, int width, int height, int seed)
         {
             int ix = (int)Floor(x), iy = (int)Floor(y);
             double fx = x - ix, fy = y - iy;
