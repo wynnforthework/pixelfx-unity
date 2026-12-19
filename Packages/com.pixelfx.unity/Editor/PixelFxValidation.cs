@@ -61,6 +61,7 @@ namespace PixelFx.Editor
             ValidateSummonRise();
             ValidateBleeding();
             ValidateBurning();
+            ValidateCharmed();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -798,6 +799,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateCharmed()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Charmed, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: true);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var face = Frame(0, PixelFxRenderPass.Front);
+            int eye = 4 * ((75 - (68 - 38 + 4)) * 60 + 31);
+            Check(face[eye] == 255 && face[eye + 1] == 255 && face[eye + 2] == 255, "Charmed eye light");
+            Check(Frame(0, PixelFxRenderPass.Back)[eye + 3] < 255 &&
+                !Frame(8, PixelFxRenderPass.Front).SequenceEqual(face) &&
+                Frame(72, PixelFxRenderPass.Front).SequenceEqual(face), "Charmed layers and loop");
         }
 
         private static void ValidateBurning()

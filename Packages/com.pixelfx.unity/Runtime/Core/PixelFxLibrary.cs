@@ -322,6 +322,7 @@ namespace PixelFx
         public const string SummonRise = "spawn/summon-rise";
         public const string Bleeding = "status/bleeding";
         public const string Burning = "status/burning";
+        public const string Charmed = "status/charmed";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1278,6 +1279,18 @@ namespace PixelFx
                 UsesProjectedActorMask = true,
                 UsesBackActorMask = true,
                 ActorReplacement = ActorReplacementMode.WithEffect,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Charmed, "Charmed", "Status", 8, 2f / 30, (float)CharmedEffect.Period,
+                (CharmedEffect.Width, CharmedEffect.Height, CharmedEffect.OriginX, CharmedEffect.OriginY),
+                CharmedEffect.CreateRenderer,
+                0x3a0a1e, 0x7a1238, 0xc4245a, 0xf04e86, 0xff8ab0, 0xffc8da, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = CharmedEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                UsesBackActorMask = true,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
