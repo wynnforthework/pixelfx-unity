@@ -339,6 +339,7 @@ namespace PixelFx
         public const string DiamondWipe = "transitions/diamond-wipe";
         public const string GlitchWipe = "transitions/glitch-wipe";
         public const string Iris = "transitions/iris";
+        public const string PixelDissolve = "transitions/pixel-dissolve";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1477,6 +1478,14 @@ namespace PixelFx
                 0x1c140c, 0x3b2a18, 0x6e5233, 0xa8875a, 0xd9bd8a, 0xf3e2bd, 0xfff7e8, 0xffffff)
             {
                 CreateLayerRenderer = IrisEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(PixelDissolve, "Pixel Dissolve", "Transitions", 1, 14f / 30, (float)PixelDissolveEffect.Period,
+                (PixelDissolveEffect.Width, PixelDissolveEffect.Height, PixelDissolveEffect.OriginX, PixelDissolveEffect.OriginY),
+                PixelDissolveEffect.CreateRenderer,
+                0x1a0516, 0x3d0a33, 0x701560, 0xb0228f, 0xf53cd1, 0xff86e6, 0xffd2f6, 0xffffff)
+            {
+                CreateLayerRenderer = PixelDissolveEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

@@ -78,6 +78,7 @@ namespace PixelFx.Editor
             ValidateDiamondWipe();
             ValidateGlitchWipe();
             ValidateIris();
+            ValidatePixelDissolve();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -815,6 +816,26 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidatePixelDissolve()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.PixelDissolve, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(14);
+            Check(sample.Any(b => b != 0) && Frame(14, PixelFxRenderPass.Back).All(b => b == 0),
+                "Pixel Dissolve draws in front");
+            var covered = Frame(31);
+            for (int i = 3; i < covered.Length; i += 4)
+                if (covered[i] != 255) throw new InvalidOperationException("Pixel Dissolve incomplete cover");
+            Check(Frame(65).All(b => b == 0) && sample.SequenceEqual(Frame(14)),
+                "Pixel Dissolve clears and rewinds");
         }
 
         private static void ValidateIris()
