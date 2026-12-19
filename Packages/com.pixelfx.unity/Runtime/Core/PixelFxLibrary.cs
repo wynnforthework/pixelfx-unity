@@ -256,6 +256,7 @@ namespace PixelFx
             if (Id == PixelFxLibrary.CartoonPow) result.text = CartoonPowEffect.DefaultText;
             if (Id == PixelFxLibrary.ComboCounter) result.label = "COMBO";
             if (Id == PixelFxLibrary.Drip) result.height = DripEffect.DefaultHeight;
+            if (Id == PixelFxLibrary.Geyser) result.height = GeyserEffect.DefaultHeight;
             if (Id == PixelFxLibrary.QuestComplete) result.text = "QUEST COMPLETE";
             if (Id == PixelFxLibrary.LevelUp) result.text = "LEVEL UP!";
             if (Id == PixelFxLibrary.DamageNumber) result.text = "-27";
@@ -371,6 +372,7 @@ namespace PixelFx
         public const string Bubbles = "water/bubbles";
         public const string Drip = "water/drip";
         public const string Fountain = "water/fountain";
+        public const string Geyser = "water/geyser";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1676,6 +1678,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = FountainEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Geyser, "Geyser", "Water", 4, 56f / 30, (float)GeyserEffect.Period,
+                (GeyserEffect.Width, GeyserEffect.Height, GeyserEffect.OriginX, GeyserEffect.OriginY),
+                GeyserEffect.CreateRenderer,
+                0x0a1630, 0x123063, 0x1b5596, 0x2a7fc4, 0x45a9e3, 0x86d3f5, 0xcdf1ff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = GeyserEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

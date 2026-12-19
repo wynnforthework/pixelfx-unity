@@ -195,6 +195,8 @@ namespace PixelFx
                 Settings.whipLength = Limit(Settings.whipLength, WhipCrackEffect.MinLength, WhipCrackEffect.MaxLength, WhipCrackEffect.DefaultLength);
             else if (id == PixelFxLibrary.BlizzardVortex)
                 Settings.height = Limit(Settings.height, BlizzardVortexEffect.MinHeight, BlizzardVortexEffect.MaxHeight, BlizzardVortexEffect.DefaultHeight);
+            else if (id == PixelFxLibrary.Geyser)
+                Settings.height = Limit(Settings.height, GeyserEffect.MinHeight, GeyserEffect.MaxHeight, GeyserEffect.DefaultHeight);
             else if (id == PixelFxLibrary.Drip)
                 Settings.height = Limit(Settings.height, DripEffect.MinHeight, DripEffect.MaxHeight, DripEffect.DefaultHeight);
             else if (id == PixelFxLibrary.SoulRise)

@@ -97,6 +97,7 @@ namespace PixelFx.Editor
             ValidateBubbles();
             ValidateDrip();
             ValidateFountain();
+            ValidateGeyser();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -834,6 +835,31 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateGeyser()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Geyser, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(56);
+            var rear = Frame(56, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Geyser layers");
+            Check(!sample.SequenceEqual(Frame(149)) && sample.SequenceEqual(Frame(56)),
+                "Geyser animation and rewind");
+            Check(Frame(34).Count(b => b != 0) < Frame(45).Count(b => b != 0)
+                && Frame(149).All(b => b == 0), "Geyser pressure build and fade");
+            var low = timeline.Settings.Copy();
+            low.height = 48;
+            using var lowSurface = new PixelFxSurface(new PixelFxTimeline(PixelFxLibrary.Geyser, low,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }), false);
+            lowSurface.Draw(PixelFxStage.Single, 56 / 30f, 1, PixelFxRenderPass.Front);
+            Check(!sample.SequenceEqual(lowSurface.Texture.GetRawTextureData()), "Geyser height");
         }
 
         private static void ValidateFountain()

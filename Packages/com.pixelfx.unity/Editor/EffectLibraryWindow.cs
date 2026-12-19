@@ -900,6 +900,9 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.QuestComplete:
                     draft.text = EditorGUILayout.TextField("Title", draft.text ?? defaults.text);
                     break;
+                case PixelFxLibrary.Geyser:
+                    draft.height = EditorGUILayout.Slider("Jet Height (px)", draft.height, GeyserEffect.MinHeight, GeyserEffect.MaxHeight);
+                    break;
                 case PixelFxLibrary.Drip:
                     draft.height = EditorGUILayout.Slider("Drop Height (px)", draft.height, DripEffect.MinHeight, DripEffect.MaxHeight);
                     draft.dripSource = EditorGUILayout.Toggle("Show Dripstone", draft.dripSource);

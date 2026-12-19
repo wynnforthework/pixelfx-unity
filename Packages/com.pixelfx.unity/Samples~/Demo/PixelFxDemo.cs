@@ -188,6 +188,7 @@ namespace PixelFx.Samples
                 case PixelFxLibrary.VoidOrb: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.CoinDrop: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.CoinCollect: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.Geyser: PlayGroundEffect(id, groundY: -1.8f); break;
                 case PixelFxLibrary.Fountain: PlayGroundEffect(id, groundY: -1.3f); break;
                 case PixelFxLibrary.Drip: PlayGroundEffect(id, groundY: -1.3f); break;
                 case PixelFxLibrary.Bubbles: PlayGroundEffect(id, groundY: -1.3f); break;
