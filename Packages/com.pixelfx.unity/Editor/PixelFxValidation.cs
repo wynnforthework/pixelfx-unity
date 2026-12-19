@@ -109,6 +109,7 @@ namespace PixelFx.Editor
             ValidateAurora();
             ValidateBlizzard();
             ValidateCherryBlossoms();
+            ValidateClouds();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -846,6 +847,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateClouds()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Clouds, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(144);
+            var rear = Frame(144, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.All(b => b == 0), "Clouds layers");
+            Check(!sample.SequenceEqual(Frame(359)) && sample.SequenceEqual(Frame(144)),
+                "Clouds animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(360)), "Clouds loop seam");
         }
 
         private static void ValidateCherryBlossoms()
