@@ -72,6 +72,32 @@ namespace PixelFx
                 Set(x0 + dx * i / n, y0 + dy * i / n, shade((double)i / n, state), alpha);
         }
 
+        internal void Tube<T>((double x, double y)[] points, T state, Func<double, T, double> radius,
+            Func<double, double, T, uint> shade, double alpha = 1)
+        {
+            for (int i = 1; i < points.Length; i++)
+            {
+                var a = points[i - 1];
+                double dx = points[i].x - a.x, dy = points[i].y - a.y, length = Max(1, Sqrt(dx * dx + dy * dy));
+                for (double s = 0; s <= length; s += 0.5)
+                {
+                    double u = (i - 1 + s / length) / (points.Length - 1), r = radius(u, state);
+                    double x = a.x + dx * s / length, y = a.y + dy * s / length;
+                    if (r < 0.75)
+                    {
+                        Set(x, y, shade(u, 0, state), alpha);
+                        continue;
+                    }
+                    for (int py = (int)Floor(y - r); py <= y + r; py++)
+                    for (int px = (int)Floor(x - r); px <= x + r; px++)
+                    {
+                        double vx = px + 0.5 - x, vy = py + 0.5 - y, d = Sqrt(vx * vx + vy * vy) / r;
+                        if (d <= 1) Set(px, py, shade(u, d, state), alpha);
+                    }
+                }
+            }
+        }
+
         internal void Polygon((double x, double y)[] points, uint color, double alpha = 1) =>
             Polygon(points, color, static (_, _, c) => c, alpha);
 

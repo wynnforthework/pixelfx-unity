@@ -624,7 +624,12 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.FlyingSkull)
+            if (selectedId == PixelFxLibrary.Frog)
+            {
+                DrawPalette("Skin", draft.palette, 0, 7);
+                DrawPalette("Belly", draft.palette, 7, 10);
+            }
+            else if (selectedId == PixelFxLibrary.FlyingSkull)
             {
                 DrawPalette("Fire", draft.palette, 0, 9);
                 DrawPalette("Bone", draft.palette, 9, 16);

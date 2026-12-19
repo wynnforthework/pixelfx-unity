@@ -134,6 +134,7 @@ namespace PixelFx.Editor
             ValidateEyeball();
             ValidateFishSchool();
             ValidateFlyingSkull();
+            ValidateFrog();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -871,6 +872,26 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateFrog()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Frog, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(42);
+            var rear = Frame(42, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Frog layers");
+            Check(!sample.SequenceEqual(Frame(77)) && sample.SequenceEqual(Frame(42)),
+                "Frog animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(78)), "Frog loop seam");
+            Check(!rear.SequenceEqual(Frame(0, PixelFxRenderPass.Back)), "Frog airborne shadow");
+            Check(!sample.SequenceEqual(Frame(45)) && !Frame(47).SequenceEqual(Frame(50)), "Frog catch and landing");
         }
 
         private static void ValidateFlyingSkull()

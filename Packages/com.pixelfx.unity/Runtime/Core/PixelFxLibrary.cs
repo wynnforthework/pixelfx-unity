@@ -409,6 +409,7 @@ namespace PixelFx
         public const string Eyeball = "critters/eyeball";
         public const string FishSchool = "critters/fish-school";
         public const string FlyingSkull = "critters/flying-skull";
+        public const string Frog = "critters/frog";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2079,6 +2080,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = FlyingSkullEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Frog, "Frog", "Critters", 1, 42f / 30, (float)FrogEffect.Period,
+                (FrogEffect.Width, FrogEffect.Height, FrogEffect.OriginX, FrogEffect.OriginY),
+                FrogEffect.CreateRenderer,
+                0x0a160c, 0x173a18, 0x256024, 0x3a8a2e, 0x62b440, 0xa8e070, 0xe8ffc0, 0x5e5a24, 0xbdb45a, 0xefe9a8)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = FrogEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
