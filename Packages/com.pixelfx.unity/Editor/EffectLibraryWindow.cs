@@ -22,6 +22,8 @@ namespace PixelFx.Editor
             public string effectId;
             public string effectName;
             public string effectAssetPath;
+            public string sourceScript;
+            public string authoring;
             public string variantAssetPath;
             public PixelFxSettings draftSettings;
             public PreviewSnapshot preview;
@@ -74,6 +76,18 @@ namespace PixelFx.Editor
 
         [MenuItem("Tools/PixelFX/Effect Library")]
         private static void Open() => GetWindow<EffectLibraryWindow>("PixelFX Library");
+
+        internal static void ShowOriginal(string id)
+        {
+            var window = GetWindow<EffectLibraryWindow>("PixelFX Library");
+            window.libraryFilter = LibraryFilter.Originals;
+            window.search = "";
+            window.RefreshVariants();
+            window.Select(id, null);
+            int index = window.CollectMatches().FindIndex(entry => entry.Definition.Id == id);
+            window.gridScroll = new Vector2(0, (TileHeight + TileGap) * (Mathf.Max(0, index) / window.GridColumns));
+            window.Focus();
+        }
 
         private void OnEnable()
         {
@@ -321,6 +335,7 @@ namespace PixelFx.Editor
             using (new EditorGUILayout.VerticalScope(GUILayout.Width(GridWidth - 2 * GridPadding)))
             {
                 GUILayout.Space(GridPadding);
+                if (GUILayout.Button("+ New Effect")) PixelFxCreationWindow.Open();
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     EditorGUI.BeginChangeCheck();
@@ -536,7 +551,11 @@ namespace PixelFx.Editor
             {
                 effectId = selectedId,
                 effectName = effect.Name,
-                effectAssetPath = SelectedAssetPath(effect),
+                effectAssetPath = DefaultAssetPath(effect),
+                sourceScript = effect.IsOriginal ? PixelFxProjectPaths.Script(effect.Id) : "",
+                authoring = effect.IsOriginal
+                    ? "Edit only this project original's C# folder. Preserve the effect ID, runtime registration and parameter keys. Use deterministic sampling, Full and Simplified, and test the preview."
+                    : "Use a saved variant for parameter changes. Create a project original for new behavior. Keep the installed package intact.",
                 variantAssetPath = selectedVariant == null ? "" : AssetDatabase.GetAssetPath(selectedVariant),
                 draftSettings = draft,
                 preview = new PreviewSnapshot
@@ -1242,8 +1261,13 @@ namespace PixelFx.Editor
             }
             else
             {
+                if (!AssetDatabase.IsValidFolder(PixelFxProjectPaths.Variants))
+                {
+                    System.IO.Directory.CreateDirectory(PixelFxProjectPaths.Variants);
+                    AssetDatabase.Refresh();
+                }
                 string path = EditorUtility.SaveFilePanelInProject("Save PixelFX Variant",
-                    PixelFxLibrary.Get(selectedId).Name + " Variant", "asset", "");
+                    PixelFxLibrary.Get(selectedId).Name + " Variant", "asset", "", PixelFxProjectPaths.Variants);
                 if (string.IsNullOrEmpty(path)) return;
                 path = AssetDatabase.GenerateUniqueAssetPath(path);
                 var variant = CreateInstance<PixelFxVariant>();
