@@ -240,6 +240,7 @@ namespace PixelFx.Samples
                     EnsureActors();
                     PlayDirectedFire(id, casterMouth);
                     break;
+                case PixelFxLibrary.WaterJet:
                 case PixelFxLibrary.Flamethrower:
                     EnsureActors();
                     PlayDirectedFire(id, casterNozzle);

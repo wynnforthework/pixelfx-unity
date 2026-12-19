@@ -101,6 +101,7 @@ namespace PixelFx.Editor
             ValidateRainSplash();
             ValidateRipples();
             ValidateSplash();
+            ValidateWaterJet();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -838,6 +839,33 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateWaterJet()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.WaterJet, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(12);
+            var rear = Frame(12, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.All(b => b == 0), "Water Jet layers");
+            Check(!sample.SequenceEqual(Frame(29)) && sample.SequenceEqual(Frame(12)),
+                "Water Jet animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(30)), "Water Jet loop seam");
+            var settings = timeline.Settings.Copy();
+            settings.waterJetLength = 64;
+            var jet = new PixelFxTimeline(PixelFxLibrary.WaterJet, settings,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified, Direction = Vector2.up });
+            Check(jet.Sample(0, 0, out _, out _, out _, out var angle, out _) &&
+                Mathf.Approximately(angle, 90), "Water Jet vertical nozzle");
+            using var shorter = new PixelFxSurface(jet, false);
+            shorter.Draw(PixelFxStage.Single, 12 / 30f, 1);
+            Check(!sample.SequenceEqual(shorter.Texture.GetRawTextureData()), "Water Jet length");
         }
 
         private static void ValidateSplash()

@@ -197,6 +197,9 @@ namespace PixelFx
                 Settings.height = Limit(Settings.height, BlizzardVortexEffect.MinHeight, BlizzardVortexEffect.MaxHeight, BlizzardVortexEffect.DefaultHeight);
             else if (id == PixelFxLibrary.Geyser)
                 Settings.height = Limit(Settings.height, GeyserEffect.MinHeight, GeyserEffect.MaxHeight, GeyserEffect.DefaultHeight);
+            else if (id == PixelFxLibrary.WaterJet)
+                Settings.waterJetLength = Limit(Settings.waterJetLength, WaterJetEffect.MinLength,
+                    WaterJetEffect.MaxLength, WaterJetEffect.DefaultLength);
             else if (id == PixelFxLibrary.Drip)
                 Settings.height = Limit(Settings.height, DripEffect.MinHeight, DripEffect.MaxHeight, DripEffect.DefaultHeight);
             else if (id == PixelFxLibrary.SoulRise)
