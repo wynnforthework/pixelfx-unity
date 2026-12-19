@@ -628,7 +628,8 @@ namespace PixelFx.Editor
                 DrawPalette(selectedId == PixelFxLibrary.Hologram ? "Split Color" : "Spark Palette", draft.sparkPalette);
             if (defaults.impactPalette != null) DrawPalette(combo ? "Heavy Cleave Palette" : "Impact Palette", draft.impactPalette);
             if (!combo && defaults.glowPalette != null)
-                DrawPalette(selectedId == PixelFxLibrary.IceLanceThrow ? "Charge Palette" : "Glow Palette", draft.glowPalette);
+                DrawPalette(selectedId == PixelFxLibrary.Eclipse ? "Pearl Palette" :
+                    selectedId == PixelFxLibrary.IceLanceThrow ? "Charge Palette" : "Glow Palette", draft.glowPalette);
             if (defaults.cloudPalette != null)
                 DrawPalette(selectedId == PixelFxLibrary.StormCloud ? "Cloud Palette" : "Smoke Palette", draft.cloudPalette);
             if (defaults.rainPalette != null) DrawPalette("Rain Palette", draft.rainPalette);

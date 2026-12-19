@@ -138,6 +138,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Black Hole")) PlayGroundEffect(PixelFxLibrary.BlackHole, groundY: -1f);
             if (GUILayout.Button("Curse")) PlayGroundEffect(PixelFxLibrary.Curse, groundY: -1f);
             if (GUILayout.Button("Dark Explosion")) PlayGroundEffect(PixelFxLibrary.DarkExplosion, groundY: -1f);
+            if (GUILayout.Button("Eclipse")) PlayEclipse();
             if (GUILayout.Button("Frost Nova")) PlayGroundEffect(PixelFxLibrary.FrostNova, groundY: -1f);
             if (GUILayout.Button("Ice Spikes")) PlayGroundEffect(PixelFxLibrary.IceSpikes, groundY: -1f);
             if (GUILayout.Button("Ice Shatter")) PlayGroundEffect(PixelFxLibrary.IceShatter, groundY: -1f);
@@ -608,6 +609,21 @@ namespace PixelFx.Samples
             caster.transform.localScale = new Vector3(1, 1 - crouch, 1);
             caster.transform.localRotation = Quaternion.Euler(0, 0, -1 + 4 * heavy + 3 * light);
             caster.transform.position = transform.position + new Vector3(3.3f + shift / 18, -crouch, 0);
+        }
+
+        private void PlayEclipse()
+        {
+            current?.Stop();
+            EnsureActors();
+            caster.enabled = true;
+            target.enabled = false;
+            // Put the actor across the left rim so the moon and the far rays are both visible.
+            caster.transform.position += transform.position - caster.bounds.center + Vector3.left * (20f / 32);
+            current = player.Play(PixelFxLibrary.Eclipse, context: new PixelFxContext
+            {
+                Binding = new PixelFxActorBinding(caster, PixelFxLayer.Middle, transform, follow: false)
+            });
+            current.Completed += _ => HideActors();
         }
 
         private void PlayGroundEffect(string effect, float groundY = 0, float scale = 1)

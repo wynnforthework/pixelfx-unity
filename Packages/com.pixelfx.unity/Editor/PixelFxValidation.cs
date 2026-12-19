@@ -40,6 +40,7 @@ namespace PixelFx.Editor
             ValidateBlackHole();
             ValidateCurse();
             ValidateDarkExplosion();
+            ValidateEclipse();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -776,6 +777,37 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateEclipse()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.Eclipse, null, context);
+                bool off = quality == PixelFxQuality.Off;
+                Check(timeline.Duration == 4 && timeline.SurfaceCount == (off ? 0 : 1), "Eclipse timing and surfaces");
+                if (off) continue;
+
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                int Pixel(int x, int y) => 4 * ((143 - y) * 160 + x);
+                int center = Pixel(80, 72), bead = Pixel(94, 59), ray = Pixel(120, 72);
+                var start = Frame(0);
+                var back = Frame(0, PixelFxRenderPass.Back);
+                var front = Frame(0, PixelFxRenderPass.Front);
+                Check(back[center + 3] > 0 && start[center] == 6 && start[center + 1] == 4 &&
+                    start[center + 2] == 11 && start[center + 3] == 255, "Eclipse moon blocks the rear glow");
+                Check(front[bead] == 255 && front[bead + 3] == 255 && front[ray + 3] == 22 &&
+                    Frame(30, PixelFxRenderPass.Front)[ray + 3] == 0, "Eclipse bead pulse");
+                Check(!start.SequenceEqual(Frame(119)) && start.SequenceEqual(Frame(120)) &&
+                    back.SequenceEqual(Frame(0, PixelFxRenderPass.Back)), "Eclipse loop and reverse seek");
             }
         }
 

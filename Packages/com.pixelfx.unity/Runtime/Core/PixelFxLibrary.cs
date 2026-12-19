@@ -77,6 +77,7 @@ namespace PixelFx
                 result.steelPalette = EnergyCoreEffect.MetalPalette();
             if (Id == PixelFxLibrary.BlackHole) result.stonePalette = BlackHoleEffect.StonePalette();
             if (Id == PixelFxLibrary.Curse) result.stonePalette = CurseEffect.BonePalette();
+            if (Id == PixelFxLibrary.Eclipse) result.glowPalette = EclipseEffect.PearlPalette();
             if (Id == PixelFxLibrary.TractorBeam)
             {
                 result.steelPalette = TractorBeamEffect.HullPalette();
@@ -268,6 +269,7 @@ namespace PixelFx
         public const string BlackHole = "shadow/black-hole";
         public const string Curse = "shadow/curse";
         public const string DarkExplosion = "shadow/dark-explosion";
+        public const string Eclipse = "shadow/eclipse";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -993,6 +995,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = DarkExplosionEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Eclipse, "Eclipse", "Shadow", 3, 0f, EclipseEffect.Period,
+                (EclipseEffect.Width, EclipseEffect.Height, EclipseEffect.OriginX, EclipseEffect.OriginY),
+                EclipseEffect.CreateRenderer,
+                0x06040b, 0x150c26, 0x2a1150, 0x461a84, 0x6f2cc0, 0x9d5cec, 0xcfa6ff, 0xf6eaff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Middle,
+                CreateLayerRenderer = EclipseEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
