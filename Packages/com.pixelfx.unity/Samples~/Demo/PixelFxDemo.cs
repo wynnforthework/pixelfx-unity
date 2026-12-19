@@ -144,6 +144,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Life Steal")) PlayLifeSteal();
             if (GUILayout.Button("Necro Skulls")) PlayGroundEffect(PixelFxLibrary.NecroSkulls, groundY: -1f);
             if (GUILayout.Button("Shadow Flames")) PlayGroundEffect(PixelFxLibrary.ShadowFlames, groundY: -1f);
+            if (GUILayout.Button("Shadow Tendrils")) PlayGroundEffect(PixelFxLibrary.ShadowTendrils, groundY: -1f);
             if (GUILayout.Button("Frost Nova")) PlayGroundEffect(PixelFxLibrary.FrostNova, groundY: -1f);
             if (GUILayout.Button("Ice Spikes")) PlayGroundEffect(PixelFxLibrary.IceSpikes, groundY: -1f);
             if (GUILayout.Button("Ice Shatter")) PlayGroundEffect(PixelFxLibrary.IceShatter, groundY: -1f);

@@ -46,6 +46,7 @@ namespace PixelFx.Editor
             ValidateLifeSteal();
             ValidateNecroSkulls();
             ValidateShadowFlames();
+            ValidateShadowTendrils();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -782,6 +783,41 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateShadowTendrils()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.ShadowTendrils, null, context);
+                bool off = quality == PixelFxQuality.Off;
+                Check(timeline.Duration == 3.2f && timeline.SurfaceCount == (off ? 0 : 1),
+                    "Shadow Tendrils timing and surfaces");
+                if (off) continue;
+
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                int feet = 4 * ((129 - 106) * 208 + 104) + 3;
+                int far = 4 * ((129 - 77) * 208 + 100) + 3;
+                int near = 4 * ((129 - 91) * 208 + 105) + 3;
+                Check(Frame(0).All(b => b == 0) && Frame(4, PixelFxRenderPass.Back)[feet] == 255 &&
+                    Frame(4, PixelFxRenderPass.Front)[feet] == 0, "Shadow Tendrils pool opens at the feet");
+                var back = Frame(21, PixelFxRenderPass.Back);
+                var front = Frame(21, PixelFxRenderPass.Front);
+                Check(back[far] == 255 && front[far] == 0 && front[near] == 255 && back[near] < 255,
+                    "Shadow Tendrils far and near rows straddle the actor");
+                Check(Frame(88, PixelFxRenderPass.Back).Any(b => b != 0) &&
+                    Frame(88, PixelFxRenderPass.Front).All(b => b == 0) && Frame(89).All(b => b == 0),
+                    "Shadow Tendrils rear glow outlasts the foreground");
+                Check(Frame(95).All(b => b == 0) && front.SequenceEqual(Frame(21, PixelFxRenderPass.Front)),
+                    "Shadow Tendrils clears and rewinds");
             }
         }
 

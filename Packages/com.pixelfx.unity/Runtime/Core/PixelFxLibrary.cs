@@ -276,6 +276,7 @@ namespace PixelFx
         public const string LifeSteal = "shadow/life-steal";
         public const string NecroSkulls = "shadow/necro-skulls";
         public const string ShadowFlames = "shadow/shadow-flames";
+        public const string ShadowTendrils = "shadow/shadow-tendrils";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1062,6 +1063,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = ShadowFlamesEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(ShadowTendrils, "Shadow Tendrils", "Shadow", 3, 30f / 30, ShadowTendrilsEffect.Duration,
+                (ShadowTendrilsEffect.Width, ShadowTendrilsEffect.Height, ShadowTendrilsEffect.OriginX, ShadowTendrilsEffect.OriginY),
+                ShadowTendrilsEffect.CreateRenderer,
+                0x06040b, 0x150c26, 0x2a1150, 0x461a84, 0x6f2cc0, 0x9d5cec, 0xcfa6ff, 0xf6eaff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = ShadowTendrilsEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
