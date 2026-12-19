@@ -91,7 +91,7 @@ namespace PixelFx
             Settings.playbackSpeed = Limit(Settings.playbackSpeed, 0.1f, 4, 1);
             Settings.glow = Limit(Settings.glow, 0, 2, 1);
             Settings.bladeWidth = Limit(Settings.bladeWidth, 0.4f, 1.7f, 1);
-            if (id == PixelFxLibrary.WarpIn)
+            if (id == PixelFxLibrary.WarpIn || id == PixelFxLibrary.RespawnBeam)
                 Settings.warpWidth = Limit(Settings.warpWidth, WarpInEffect.MinWidth, WarpInEffect.MaxWidth, WarpInEffect.DefaultWidth);
             Settings.sparks = Limit(Settings.sparks, 0, 2, 1);
             Settings.flightSpeed = Limit(Settings.flightSpeed, 0.25f, 40, defaults.flightSpeed);

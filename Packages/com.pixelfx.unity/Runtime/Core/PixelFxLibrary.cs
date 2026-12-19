@@ -314,6 +314,7 @@ namespace PixelFx
         public const string DissolveBurn = "spawn/dissolve-burn";
         public const string EggHatch = "spawn/egg-hatch";
         public const string Poof = "spawn/poof";
+        public const string RespawnBeam = "spawn/respawn-beam";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1185,6 +1186,18 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = PoofEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(RespawnBeam, "Respawn Beam", "Spawn", 12, 29f / 30, RespawnBeamEffect.Duration,
+                (RespawnBeamEffect.Width, RespawnBeamEffect.Height, RespawnBeamEffect.OriginX, RespawnBeamEffect.OriginY),
+                RespawnBeamEffect.CreateRenderer,
+                0x061e1b, 0x0c3e36, 0x136a5a, 0x1f9c80, 0x45d1a8, 0xa8f5d8, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = RespawnBeamEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                ActorReplacement = ActorReplacementMode.WithEffect,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

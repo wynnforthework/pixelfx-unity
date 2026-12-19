@@ -683,6 +683,7 @@ namespace PixelFx.Editor
                     draft.fringe = EditorGUILayout.ColorField(new GUIContent("Fringe Color"), draft.fringe, true, false, false);
                     break;
                 case PixelFxLibrary.WarpIn:
+                case PixelFxLibrary.RespawnBeam:
                     draft.warpWidth = EditorGUILayout.Slider("Beam Half Width", draft.warpWidth,
                         WarpInEffect.MinWidth, WarpInEffect.MaxWidth);
                     break;

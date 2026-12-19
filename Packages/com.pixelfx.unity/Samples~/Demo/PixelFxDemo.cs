@@ -152,6 +152,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Dissolve Burn")) PlayGroundEffect(PixelFxLibrary.DissolveBurn, groundY: -1f);
             if (GUILayout.Button("Egg Hatch")) PlayGroundEffect(PixelFxLibrary.EggHatch, groundY: -1f);
             if (GUILayout.Button("Poof")) PlayGroundEffect(PixelFxLibrary.Poof, groundY: -1f);
+            if (GUILayout.Button("Respawn Beam")) PlayGroundEffect(PixelFxLibrary.RespawnBeam, groundY: -1f);
             if (GUILayout.Button("Frost Nova")) PlayGroundEffect(PixelFxLibrary.FrostNova, groundY: -1f);
             if (GUILayout.Button("Ice Spikes")) PlayGroundEffect(PixelFxLibrary.IceSpikes, groundY: -1f);
             if (GUILayout.Button("Ice Shatter")) PlayGroundEffect(PixelFxLibrary.IceShatter, groundY: -1f);

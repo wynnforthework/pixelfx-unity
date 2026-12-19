@@ -54,6 +54,7 @@ namespace PixelFx.Editor
             ValidateDissolveBurn();
             ValidateEggHatch();
             ValidatePoof();
+            ValidateRespawnBeam();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -783,6 +784,64 @@ namespace PixelFx.Editor
                 player.Tick(0.8f);
                 active.Stop();
                 Check(actor.forceRenderingOff, "Warp Out respects pre-existing suppression");
+            }
+            finally
+            {
+                Object.DestroyImmediate(obj);
+                Object.DestroyImmediate(actor.gameObject);
+                Object.DestroyImmediate(sprite);
+                Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateRespawnBeam()
+        {
+            var obj = new GameObject("Respawn Beam validation", typeof(PixelFxPlayer));
+            var actor = new GameObject("Respawning actor", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            var texture = new Texture2D(8, 16, TextureFormat.RGBA32, false);
+            texture.SetPixels(Enumerable.Repeat(Color.red, 128).ToArray());
+            texture.Apply();
+            var sprite = Sprite.Create(texture, new Rect(0, 0, 8, 16), new Vector2(0.5f, 0), 32, 0, SpriteMeshType.FullRect);
+            actor.sprite = sprite;
+            var context = new PixelFxContext { Binding = new PixelFxActorBinding(actor, PixelFxLayer.Middle, follow: false) };
+            try
+            {
+                var player = obj.GetComponent<PixelFxPlayer>();
+                foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+                {
+                    context.Quality = quality;
+                    bool off = quality == PixelFxQuality.Off;
+                    var timeline = new PixelFxTimeline(PixelFxLibrary.RespawnBeam, null, context);
+                    var handle = player.Play(PixelFxLibrary.RespawnBeam, context: context);
+                    Check(handle.Duration == 2.5f && timeline.SurfaceCount == (off ? 0 : 1), "Respawn Beam timing and surfaces");
+                    player.Tick(41f / 30);
+                    Check(actor.enabled && actor.forceRenderingOff == !off, "Respawn Beam owns the sprite during the scan");
+                    player.Tick(1f / 30);
+                    Check(!handle.IsDone && !actor.forceRenderingOff, "Respawn Beam hands back the sprite on frame 42");
+                    player.Tick(1.11f);
+                    Check(handle.IsDone && !actor.forceRenderingOff, "Respawn Beam completion");
+                    if (off) continue;
+
+                    using var playback = new PixelFxPlayer.Playback(timeline, null, obj.transform, "Default", 0);
+                    playback.Time = 2;
+                    playback.Draw();
+                    playback.Time = 0.9f;
+                    playback.Draw();
+                    Check(actor.forceRenderingOff, "Respawn Beam rewind reclaims the sprite");
+                    actor.sprite = null;
+                    playback.Draw();
+                    Check(!actor.forceRenderingOff, "Respawn Beam releases a missing sprite");
+                    actor.sprite = sprite;
+                    playback.Draw();
+                    Check(actor.forceRenderingOff, "Respawn Beam resumes on a readable sprite");
+                }
+                context.Quality = PixelFxQuality.Full;
+                var active = player.Play(PixelFxLibrary.RespawnBeam, context: context);
+                active.Stop();
+                Check(active.WasStopped && !actor.forceRenderingOff, "Respawn Beam restores the actor on stop");
+                actor.forceRenderingOff = true;
+                player.Play(PixelFxLibrary.RespawnBeam, context: context).Stop();
+                Check(actor.forceRenderingOff, "Respawn Beam preserves pre-existing suppression");
             }
             finally
             {
