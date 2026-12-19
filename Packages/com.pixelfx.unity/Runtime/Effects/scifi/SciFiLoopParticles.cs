@@ -3,7 +3,7 @@ using static System.Math;
 
 namespace PixelFx
 {
-    // The Spark, Mote, Star and Smoke subset of Patch PixelFX 5294518 scifi/_lib.js Ghosts.
+    // Looping particles from Patch PixelFX 5294518 scifi/_lib.js Ghosts.
     // Motion adapted from Sprite Fusion VFX, MIT, (c) 2026 Hugo Duprez. See NOTICE.txt.
     internal sealed class SciFiLoopParticles : ExplosionParticles
     {
@@ -24,10 +24,17 @@ namespace PixelFx
         internal void Star(double born, double x, double y, double vy, double life, uint ink, double size) =>
             Add(Kind.Star, born, x, y, 0, vy, life, ink, size);
 
-        internal void Smoke(double born, double x, double y, double vx, double vy, double life, uint ink, double size) =>
-            Add(Kind.Smoke, born, x, y, vx, vy, life, ink, size);
+        internal void Smoke(double born, double x, double y, double vx, double vy, double life, uint ink, double size, bool big = false) =>
+            Add(Kind.Smoke, born, x, y, vx, vy, life, ink, size, big ? Flags.Big : Flags.None);
 
-        private void Add(Kind kind, double born, double x, double y, double vx, double vy, double life, uint ink, double size)
+        internal void Fire(double born, double x, double y, double vx, double vy, double life, double size, bool big) =>
+            Add(Kind.Fire, born, x, y, vx, vy, life, 0, size, Flags.Smokes | (big ? Flags.Big : Flags.None));
+
+        internal void Ember(double born, double x, double y, double vx, double vy, double life, uint ink, double size) =>
+            Add(Kind.Ember, born, x, y, vx, vy, life, ink, size);
+
+        private void Add(Kind kind, double born, double x, double y, double vx, double vy, double life, uint ink,
+            double size, Flags flags = Flags.None)
         {
             double particleSeed = PixelFxRandom.At(births.Count, 41) * 100;
             if (kind == Kind.Star)
@@ -38,7 +45,7 @@ namespace PixelFx
             }
             births.Add((Wrap(born), new Particle
             {
-                Kind = kind, Seed = particleSeed, X = x, Y = y, Vx = vx, Vy = vy, Life = life, MaxLife = life, Color = ink, Size = size
+                Kind = kind, Flags = flags, Seed = particleSeed, X = x, Y = y, Vx = vx, Vy = vy, Life = life, MaxLife = life, Color = ink, Size = size
             }));
         }
 
@@ -46,12 +53,19 @@ namespace PixelFx
 
         internal void Draw(PixelPainter painter, double t, int left, int top, int right, int bottom)
         {
+            Sample(t, left, top, right, bottom);
+            DrawParticles(painter);
+        }
+
+        internal void Sample(double t, int left, int top, int right, int bottom)
+        {
             time = t;
             particles.Clear();
             foreach (var birth in births)
             {
-                // A spark from late in the preceding cycle can still be visible at t = 0.
-                for (double age = Wrap(t - birth.Born); age < birth.Initial.MaxLife; age += period)
+                // Smoke can outlive a loop. Keep older copies in birth order for alpha blending.
+                double span = birth.Initial.MaxLife + ((birth.Initial.Flags & Flags.Smokes) != 0 ? 2.4 : 0);
+                for (double age = Wrap(t - birth.Born); age < span; age += period)
                 {
                     var p = birth.Initial;
                     Move(ref p, age);
@@ -59,8 +73,10 @@ namespace PixelFx
                         particles.Add(p);
                 }
             }
-            DrawParticles(painter);
         }
+
+        internal void DrawPass(PixelPainter painter, bool back, uint[] fire) =>
+            DrawParticles(painter, back, fire);
 
         private static void Move(ref Particle p, double age)
         {
@@ -86,9 +102,23 @@ namespace PixelFx
                 }
                 else
                 {
-                    if (p.Kind == Kind.Smoke)
+                    if (p.Kind == Kind.Fire)
                     {
-                        p.Vy -= 16 * dt;
+                        p.Vy -= 95 * dt;
+                        p.Vx += Sin(elapsed * 17 + p.Seed) * 30 * dt;
+                        p.Vx -= p.Vx * 5 * dt;
+                        p.Vy -= p.Vy * 3.2 * dt;
+                    }
+                    else if (p.Kind == Kind.Ember)
+                    {
+                        p.Vy += (-30 + Sin(elapsed * 3 + p.Seed) * 20) * dt;
+                        p.Vx += Cos(elapsed * 2.3 + p.Seed) * 45 * dt;
+                        p.Vx -= p.Vx * 1.6 * dt;
+                        p.Vy -= p.Vy * 1.6 * dt;
+                    }
+                    else if (p.Kind == Kind.Smoke)
+                    {
+                        p.Vy -= ((p.Flags & Flags.Big) != 0 ? 23 : 16) * dt;
                         p.Vx += Sin(elapsed * 1.3 + p.Seed) * 8 * dt;
                         p.Vx -= p.Vx * 1.6 * dt;
                         p.Vy -= p.Vy * 1.2 * dt;
@@ -108,6 +138,18 @@ namespace PixelFx
                 }
                 p.Life -= dt;
                 elapsed += dt;
+                if (p.Life > 0) continue;
+                if (p.Kind != Kind.Fire || (p.Flags & Flags.Smokes) == 0) return;
+
+                // Keep the original age and seed when fire cools into smoke.
+                bool big = (p.Flags & Flags.Big) != 0;
+                double sample = PixelFxRandom.At((int)(p.Seed * 7), 1);
+                p.Kind = Kind.Smoke;
+                p.Flags &= Flags.Big;
+                p.Vx *= 0.6;
+                p.Vy = p.Vy * 0.6 - 6;
+                p.Life = p.MaxLife = big ? 1.3 + sample : 0.8 + sample * 0.6;
+                p.Size *= big ? 0.85 : 0.7;
             }
         }
     }

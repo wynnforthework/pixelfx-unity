@@ -660,6 +660,10 @@ namespace PixelFx.Editor
                     draft.reach = EditorGUILayout.Slider("Reach (px)", draft.reach,
                         MagicMissileEffect.MinReach, MagicMissileEffect.MaxReach);
                     break;
+                case PixelFxLibrary.Jetpack:
+                    draft.jetLength = EditorGUILayout.IntSlider("Flame Length (px)", draft.jetLength,
+                        JetpackEffect.MinLength, JetpackEffect.MaxLength);
+                    break;
                 case PixelFxLibrary.ForceField:
                     draft.fieldRadius = EditorGUILayout.IntSlider("Radius (px)", draft.fieldRadius,
                         ForceFieldEffect.MinRadius, ForceFieldEffect.MaxRadius);

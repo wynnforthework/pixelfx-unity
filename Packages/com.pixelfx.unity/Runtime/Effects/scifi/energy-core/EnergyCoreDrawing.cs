@@ -141,22 +141,9 @@ namespace PixelFx
 
             // Two octaves tile around the circumference and across the loop seam.
             double u = Atan2(y, x) / Tau * 6 + phase * 6 + d * 1.5, v = d * 2.2 - phase * 4;
-            double noise = (2 * TileNoise(u, v, 6, 4, seed) + TileNoise(u * 2, v * 2, 12, 8, unchecked(seed + 101))) / 3;
+            double noise = SciFiNoise.TileFbm(u, v, 6, 4, seed, 2);
             if (Abs(noise) < 0.1 + 0.1 * pulse) return heat > 0.5 ? White : heat > 0.2 ? colors[6] : colors[5];
             return colors[heat > 0.7 ? 6 : heat > 0.42 ? 5 : heat > 0.2 ? 3 : noise > 0 ? 2 : 1];
-        }
-
-        private static double TileNoise(double x, double y, int width, int height, int seed)
-        {
-            int ix = (int)Floor(x), iy = (int)Floor(y);
-            double fx = x - ix, fy = y - iy;
-            double u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-            int x0 = (ix % width + width) % width, x1 = (x0 + 1) % width;
-            int y0 = (iy % height + height) % height, y1 = (y0 + 1) % height;
-            double a = PixelFxRandom.At(x0, y0, seed), b = PixelFxRandom.At(x1, y0, seed);
-            double c = PixelFxRandom.At(x0, y1, seed), d = PixelFxRandom.At(x1, y1, seed);
-            double top = a + (b - a) * u, bottom = c + (d - c) * u;
-            return (top + (bottom - top) * v) * 2 - 1;
         }
     }
 }

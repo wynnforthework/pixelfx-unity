@@ -127,6 +127,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Force Field")) PlayForceField();
             if (GUILayout.Button("Energy Core")) PlayGroundEffect(PixelFxLibrary.EnergyCore, groundY: -1f);
             if (GUILayout.Button("Hologram")) PlayGroundEffect(PixelFxLibrary.Hologram, groundY: -1f);
+            if (GUILayout.Button("Jetpack")) PlayGroundEffect(PixelFxLibrary.Jetpack, groundY: -0.35f, scale: 1.4f);
             if (GUILayout.Button("Frost Nova")) PlayGroundEffect(PixelFxLibrary.FrostNova, groundY: -1f);
             if (GUILayout.Button("Ice Spikes")) PlayGroundEffect(PixelFxLibrary.IceSpikes, groundY: -1f);
             if (GUILayout.Button("Ice Shatter")) PlayGroundEffect(PixelFxLibrary.IceShatter, groundY: -1f);

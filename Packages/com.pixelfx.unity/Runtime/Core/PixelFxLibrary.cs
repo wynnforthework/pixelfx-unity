@@ -71,7 +71,8 @@ namespace PixelFx
                 result.impactPalette = PixelFxLibrary.Get(PixelFxLibrary.HeavyCleave).Defaults().palette;
             }
             if (Id == PixelFxLibrary.ForceField) result.sparkPalette = ForceFieldEffect.SparkPalette();
-            if (Id == PixelFxLibrary.EnergyCore) result.steelPalette = EnergyCoreEffect.MetalPalette();
+            if (Id == PixelFxLibrary.EnergyCore || Id == PixelFxLibrary.Jetpack)
+                result.steelPalette = EnergyCoreEffect.MetalPalette();
             if (Id == PixelFxLibrary.Hologram)
             {
                 result.steelPalette = EnergyCoreEffect.MetalPalette();
@@ -248,6 +249,7 @@ namespace PixelFx
         public const string ForceField = "scifi/force-field";
         public const string Glitch = "scifi/glitch";
         public const string Hologram = "scifi/hologram";
+        public const string Jetpack = "scifi/jetpack";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -871,6 +873,14 @@ namespace PixelFx
                 0x050c1e, 0x0a1f48, 0x123b80, 0x1d64b8, 0x2e98e8, 0x6cd0ff, 0xc8f0ff, 0xffffff)
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Jetpack, "Jetpack", "Sci-Fi", 30, 8f / 30, JetpackEffect.Period,
+                (JetpackEffect.Width, JetpackEffect.Height, JetpackEffect.OriginX, JetpackEffect.OriginY),
+                JetpackEffect.CreateRenderer,
+                0x2a0e12, 0x5c1818, 0xa02818, 0xe0501a, 0xff8a2a, 0xffc23d, 0xfff3a6, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Middle,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

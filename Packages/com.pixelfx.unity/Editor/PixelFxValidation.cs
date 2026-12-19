@@ -30,6 +30,7 @@ namespace PixelFx.Editor
             ValidateEmpBlast();
             ValidateGlitch();
             ValidateHologram();
+            ValidateJetpack();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -519,6 +520,36 @@ namespace PixelFx.Editor
                 Check(Frame(77, PixelFxRenderPass.Front).Any(b => b != 0) == full &&
                     Frame(88, PixelFxRenderPass.Back).Any(b => b != 0) == full, "EMP Blast fragments and smoke");
                 Check(!Frame(96).Any(b => b != 0) && dome.SequenceEqual(Frame(23)), "EMP Blast endpoint and rewind");
+            }
+        }
+
+        private static void ValidateJetpack()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.Jetpack, null, context);
+                Check(timeline.Duration == 2 && timeline.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Jetpack duration and surfaces");
+                if (quality == PixelFxQuality.Off) continue;
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                // Seed 30, upstream coordinates measured from the top left.
+                int Pixel(int x, int y) => 4 * ((115 - y) * 96 + x);
+                var first = Frame(0);
+                Check(first[Pixel(48, 14) + 1] == 194 && first[Pixel(40, 35) + 2] == 255
+                    && first[Pixel(56, 35) + 2] == 255, "Jetpack status light and twin shock diamonds");
+                int smokeAlpha = first[Pixel(56, 85) + 3];
+                Check(quality == PixelFxQuality.Full ? smokeAlpha == 165 : smokeAlpha < 50,
+                    "Jetpack smoke across the loop");
+                var middle = Frame(24);
+                Check(!first.SequenceEqual(Frame(59)) && first.SequenceEqual(Frame(60))
+                    && middle.SequenceEqual(Frame(24)), "Jetpack flicker, loop and rewind");
             }
         }
 
