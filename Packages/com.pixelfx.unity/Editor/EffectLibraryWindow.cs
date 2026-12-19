@@ -617,7 +617,14 @@ namespace PixelFx.Editor
             quality = (PixelFxQuality)EditorGUILayout.EnumPopup("Preview Quality", quality);
             bool combo = selectedId == PixelFxLibrary.SwordCombo;
             bool arrow = selectedId == PixelFxLibrary.Arrow || selectedId == PixelFxLibrary.ArrowShot;
-            DrawPalette(combo ? "Sword Slash Palette" : arrow ? "Fletching Palette" : "Palette", draft.palette);
+            if (selectedId == PixelFxLibrary.SummonRise)
+            {
+                DrawPalette("Rune Palette", draft.palette, 0, SummonRiseEffect.Body);
+                DrawPalette("Body Palette", draft.palette, SummonRiseEffect.Body, SummonRiseEffect.Horn);
+                DrawPalette("Horn Palette", draft.palette, SummonRiseEffect.Horn, SummonRiseEffect.Stone);
+                DrawPalette("Stone Palette", draft.palette, SummonRiseEffect.Stone);
+            }
+            else DrawPalette(combo ? "Sword Slash Palette" : arrow ? "Fletching Palette" : "Palette", draft.palette);
             if (arrow)
             {
                 DrawPalette("Wood Palette", draft.woodPalette);
@@ -852,12 +859,12 @@ namespace PixelFx.Editor
             EditorGUILayout.EndScrollView();
         }
 
-        private static void DrawPalette(string label, Color[] palette)
+        private static void DrawPalette(string label, Color[] palette, int start = 0, int end = -1)
         {
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.Label(label, GUILayout.Width(120));
-                for (int i = 0; i < palette.Length; i++)
+                for (int i = start; i < (end < 0 ? palette.Length : end); i++)
                     palette[i] = EditorGUILayout.ColorField(GUIContent.none, palette[i], false, false, false, GUILayout.MaxWidth(42));
             }
         }

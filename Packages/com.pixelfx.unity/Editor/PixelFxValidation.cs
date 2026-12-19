@@ -58,6 +58,7 @@ namespace PixelFx.Editor
             ValidateShatterDeath();
             ValidateSoulRise();
             ValidateSpawnPortal();
+            ValidateSummonRise();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -794,6 +795,39 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateSummonRise()
+        {
+            byte[] fullBreak = null;
+            foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified, PixelFxQuality.Off })
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.SummonRise, null, context);
+                bool off = quality == PixelFxQuality.Off;
+                Check(timeline.Duration == 4.6f && timeline.SurfaceCount == (off ? 0 : 1), "Summon Rise timing and surfaces");
+                if (off) continue;
+
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                var runes = Frame(24, PixelFxRenderPass.Back);
+                var burst = Frame(35);
+                var back = Frame(70, PixelFxRenderPass.Back);
+                var front = Frame(70, PixelFxRenderPass.Front);
+                int eye = 4 * ((115 - (94 - 34)) * 176 + 88 - 4) + 3;
+                Check(runes.Any(b => b != 0) && back[eye] < 255 && front[eye] == 255,
+                    "Summon Rise floor behind actor and eye flare in front");
+                if (quality == PixelFxQuality.Full) fullBreak = burst;
+                else Check(!burst.SequenceEqual(fullBreak), "Summon Rise Simplified skips rubble and smoke");
+                Check(Frame(116).Any(b => b != 0) && Frame(137).All(b => b == 0) &&
+                    Frame(0).All(b => b == 0) && burst.SequenceEqual(Frame(35)) &&
+                    front.SequenceEqual(Frame(70, PixelFxRenderPass.Front)), "Summon Rise fade and deterministic rewind");
             }
         }
 
