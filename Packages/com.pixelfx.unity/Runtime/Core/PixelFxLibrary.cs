@@ -431,6 +431,7 @@ namespace PixelFx
         public const string ToxicPuddle = "nature/toxic-puddle";
         public const string VineWhip = "nature/vine-whip";
         public const string ChestOpen = "pickups/chest-open";
+        public const string CoinSpin = "pickups/coin-spin";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2300,6 +2301,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = ChestOpenEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(CoinSpin, "Coin Spin", "Pickups", 3, 21f / 30, (float)CoinSpinEffect.Period,
+                (CoinSpinEffect.Width, CoinSpinEffect.Height, CoinSpinEffect.OriginX, CoinSpinEffect.OriginY),
+                CoinSpinEffect.CreateRenderer,
+                0x1e1206, 0x4a2c08, 0x86520c, 0xc48412, 0xf0b424, 0xffe066, 0xfff6c4, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = CoinSpinEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

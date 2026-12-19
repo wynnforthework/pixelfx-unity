@@ -154,6 +154,7 @@ namespace PixelFx.Editor
             ValidateToxicPuddle();
             ValidateVineWhip();
             ValidateChestOpen();
+            ValidateCoinSpin();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -891,6 +892,26 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateCoinSpin()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.CoinSpin, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(21);
+            var rear = Frame(21, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Coin Spin layers");
+            Check(!sample.SequenceEqual(Frame(12)) && sample.SequenceEqual(Frame(21)),
+                "Coin Spin animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(48)), "Coin Spin loop seam");
+            Check(!Frame(0, PixelFxRenderPass.Back).SequenceEqual(Frame(12, PixelFxRenderPass.Back)),
+                "Coin Spin shadow narrows edge-on");
         }
 
         private static void ValidateChestOpen()
