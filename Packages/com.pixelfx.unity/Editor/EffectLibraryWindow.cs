@@ -900,6 +900,10 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.QuestComplete:
                     draft.text = EditorGUILayout.TextField("Title", draft.text ?? defaults.text);
                     break;
+                case PixelFxLibrary.Drip:
+                    draft.height = EditorGUILayout.Slider("Drop Height (px)", draft.height, DripEffect.MinHeight, DripEffect.MaxHeight);
+                    draft.dripSource = EditorGUILayout.Toggle("Show Dripstone", draft.dripSource);
+                    break;
                 case PixelFxLibrary.ComboCounter:
                     draft.comboCount = EditorGUILayout.IntField("Combo Count", draft.comboCount);
                     draft.label = EditorGUILayout.TextField("Label", draft.label ?? defaults.label);

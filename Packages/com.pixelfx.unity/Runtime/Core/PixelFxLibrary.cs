@@ -255,6 +255,7 @@ namespace PixelFx
             if (Id == PixelFxLibrary.BlizzardVortex) result.height = BlizzardVortexEffect.DefaultHeight;
             if (Id == PixelFxLibrary.CartoonPow) result.text = CartoonPowEffect.DefaultText;
             if (Id == PixelFxLibrary.ComboCounter) result.label = "COMBO";
+            if (Id == PixelFxLibrary.Drip) result.height = DripEffect.DefaultHeight;
             if (Id == PixelFxLibrary.QuestComplete) result.text = "QUEST COMPLETE";
             if (Id == PixelFxLibrary.LevelUp) result.text = "LEVEL UP!";
             if (Id == PixelFxLibrary.DamageNumber) result.text = "-27";
@@ -368,6 +369,7 @@ namespace PixelFx
         public const string LevelUp = "ui/level-up";
         public const string QuestComplete = "ui/quest-complete";
         public const string Bubbles = "water/bubbles";
+        public const string Drip = "water/drip";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1653,6 +1655,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = BubblesEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Drip, "Drip", "Water", 1, 32f / 30, (float)DripEffect.Period,
+                (DripEffect.Width, DripEffect.Height, DripEffect.OriginX, DripEffect.OriginY),
+                DripEffect.CreateRenderer,
+                0x0a1630, 0x123063, 0x1b5596, 0x2a7fc4, 0x45a9e3, 0x86d3f5, 0xcdf1ff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = DripEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

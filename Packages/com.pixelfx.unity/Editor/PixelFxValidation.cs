@@ -95,6 +95,7 @@ namespace PixelFx.Editor
             ValidateLevelUp();
             ValidateQuestComplete();
             ValidateBubbles();
+            ValidateDrip();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -832,6 +833,27 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateDrip()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Drip, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(32);
+            var rear = Frame(32, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Drip layers");
+            Check(!sample.SequenceEqual(Frame(47)) && sample.SequenceEqual(Frame(32)),
+                "Drip animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(48)), "Drip loop seam");
+            Check(!Frame(35, PixelFxRenderPass.Back).SequenceEqual(Frame(37, PixelFxRenderPass.Back))
+                && !Frame(43, PixelFxRenderPass.Back).SequenceEqual(Frame(45, PixelFxRenderPass.Back)),
+                "Drip primary and rebound waves");
         }
 
         private static void ValidateBubbles()
