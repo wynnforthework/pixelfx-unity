@@ -80,6 +80,12 @@ namespace PixelFx
             if (Id == PixelFxLibrary.NecroSkulls) result.stonePalette = NecroSkullsEffect.BonePalette();
             if (Id == PixelFxLibrary.Eclipse) result.glowPalette = EclipseEffect.PearlPalette();
             if (Id == PixelFxLibrary.SoulDrain) result.glowPalette = SoulDrainEffect.SoulPalette();
+            if (Id == PixelFxLibrary.DissolveBurn)
+                result.stonePalette = new Color[]
+                {
+                    new Color32(0x2a, 0x24, 0x28, 255), new Color32(0x4a, 0x42, 0x48, 255),
+                    new Color32(0x6e, 0x66, 0x70, 255)
+                };
             if (Id == PixelFxLibrary.Disintegrate)
                 result.glowPalette = new Color[]
                 {
@@ -294,6 +300,7 @@ namespace PixelFx
         public const string VoidOrb = "shadow/void-orb";
         public const string CoinDrop = "spawn/coin-drop";
         public const string Disintegrate = "spawn/disintegrate";
+        public const string DissolveBurn = "spawn/dissolve-burn";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1131,6 +1138,19 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = DisintegrateEffect.CreateLayerRenderer,
                 UsesProjectedActorMask = true,
+                ActorReplacement = ActorReplacementMode.WithEffect,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(DissolveBurn, "Dissolve Burn", "Spawn", 16, 28f / 30, DissolveBurnEffect.Duration,
+                (DissolveBurnEffect.Width, DissolveBurnEffect.Height, DissolveBurnEffect.OriginX, DissolveBurnEffect.OriginY),
+                DissolveBurnEffect.CreateRenderer,
+                0x2a0e08, 0x5a1a0c, 0xa8320f, 0xe8601a, 0xff9a2e, 0xffd25a, 0xfff3c0, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = DissolveBurnEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                UsesBackActorMask = true,
                 ActorReplacement = ActorReplacementMode.WithEffect,
                 KeepUpright = true,
             },

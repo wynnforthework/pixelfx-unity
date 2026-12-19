@@ -648,7 +648,7 @@ namespace PixelFx.Editor
             if (defaults.paintPalette != null) DrawPalette("Paint Palette", draft.paintPalette);
             if (defaults.stonePalette != null)
                 DrawPalette(selectedId == PixelFxLibrary.Curse || selectedId == PixelFxLibrary.NecroSkulls
-                    ? "Bone Palette" : "Stone Palette", draft.stonePalette);
+                    ? "Bone Palette" : selectedId == PixelFxLibrary.DissolveBurn ? "Ash Palette" : "Stone Palette", draft.stonePalette);
             switch (selectedId)
             {
                 case PixelFxLibrary.SmgBurst:

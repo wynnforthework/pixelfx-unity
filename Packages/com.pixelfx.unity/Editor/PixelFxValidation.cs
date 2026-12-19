@@ -51,6 +51,7 @@ namespace PixelFx.Editor
             ValidateVoidOrb();
             ValidateCoinDrop();
             ValidateDisintegrate();
+            ValidateDissolveBurn();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -780,6 +781,69 @@ namespace PixelFx.Editor
                 player.Tick(0.8f);
                 active.Stop();
                 Check(actor.forceRenderingOff, "Warp Out respects pre-existing suppression");
+            }
+            finally
+            {
+                Object.DestroyImmediate(obj);
+                Object.DestroyImmediate(actor.gameObject);
+                Object.DestroyImmediate(sprite);
+                Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateDissolveBurn()
+        {
+            var obj = new GameObject("Dissolve Burn validation", typeof(PixelFxPlayer));
+            var actor = new GameObject("Subject", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            var texture = new Texture2D(8, 16, TextureFormat.RGBA32, false);
+            texture.SetPixels(Enumerable.Repeat(Color.cyan, 128).ToArray());
+            texture.Apply();
+            var sprite = Sprite.Create(texture, new Rect(0, 0, 8, 16), new Vector2(0.5f, 0), 32, 0, SpriteMeshType.FullRect);
+            actor.sprite = sprite;
+            var context = new PixelFxContext { Binding = new PixelFxActorBinding(actor, PixelFxLayer.Middle) };
+            try
+            {
+                var player = obj.GetComponent<PixelFxPlayer>();
+                foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+                {
+                    context.Quality = quality;
+                    bool off = quality == PixelFxQuality.Off;
+                    var tl = new PixelFxTimeline(PixelFxLibrary.DissolveBurn, null, context);
+                    var handle = player.Play(PixelFxLibrary.DissolveBurn, context: context);
+                    Check(handle.Duration == 3.6f && tl.SurfaceCount == (off ? 0 : 1), "Dissolve Burn duration and surfaces");
+                    Check(actor.enabled && actor.forceRenderingOff == !off, "Dissolve Burn takes over at frame zero");
+                    player.Tick(3.5f);
+                    Check(!handle.IsDone && actor.forceRenderingOff == !off, "Dissolve Burn holds source through tail");
+                    player.Tick(0.11f);
+                    Check(handle.IsDone && !actor.forceRenderingOff, "Dissolve Burn restores on completion");
+                    if (off) continue;
+
+                    tl.ActorToSurface = Matrix4x4.identity;
+                    using var surface = new PixelFxSurface(tl, false);
+                    byte[] Frame(int frame, PixelFxRenderPass pass)
+                    {
+                        surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                        return surface.Texture.GetRawTextureData();
+                    }
+                    var first = Frame(0, PixelFxRenderPass.Front);
+                    int crown = 4 * ((111 - 84) * 96 + 48);
+                    Check(first[crown + 1] == 255 && first[crown + 2] == 255 && first[crown + 3] == 255,
+                        "Dissolve Burn preserves custom sprite colors");
+                    var smoke = Frame(75, PixelFxRenderPass.Back);
+                    Check(smoke.Any(b => b != 0) == (quality == PixelFxQuality.Full), "Dissolve Burn rear smoke only in Full");
+                    Check(Frame(0, PixelFxRenderPass.Back).All(b => b == 0) &&
+                        first.SequenceEqual(Frame(0, PixelFxRenderPass.Front)) &&
+                        smoke.SequenceEqual(Frame(75, PixelFxRenderPass.Back)), "Dissolve Burn rewind and layer order");
+                }
+                context.Quality = PixelFxQuality.Full;
+                var active = player.Play(PixelFxLibrary.DissolveBurn, context: context);
+                player.Tick(1);
+                active.Stop();
+                Check(active.WasStopped && !actor.forceRenderingOff, "Dissolve Burn restores on stop");
+                texture.Apply(false, true);
+                active = player.Play(PixelFxLibrary.DissolveBurn, context: context);
+                Check(!actor.forceRenderingOff, "Dissolve Burn keeps unreadable source visible");
+                active.Stop();
             }
             finally
             {
