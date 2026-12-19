@@ -60,8 +60,23 @@ namespace PixelFx.Editor
             ValidateVariantPlacement();
             ValidateActorLayers();
             ValidateActorMask();
+            ValidateLightRemoval();
             ImportSample();
             Debug.Log("PixelFX validation passed");
+        }
+
+        private static void ValidateLightRemoval()
+        {
+            var painter = new PixelPainter(3, 3, 1, 1);
+            var ink = PixelPainter.Hex(0x120d1c);
+            painter.Dot(-1, 0, ink);
+            painter.Light(-1, 0, PixelPainter.White, 1);
+            painter.Light(0, 0, PixelPainter.White, 1);
+            painter.ClearLight(-1, 0);
+            var pixels = new byte[3 * 3 * 4];
+            painter.Composite(pixels, false, false, roundRgb: true);
+            Check(pixels[12] == 0x12 && pixels[13] == 0x0d && pixels[14] == 0x1c && pixels[15] == 255
+                && pixels[16] == 255 && pixels[19] == 255, "ClearLight preserves ink and adjacent light");
         }
 
         private static void ValidateVariants()

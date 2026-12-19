@@ -50,6 +50,13 @@ namespace PixelFx
         internal void BlendPixel(double x, double y, uint ink, double alpha) =>
             Blend((int)Floor(x) + originX, (int)Floor(y) + originY, ink, alpha);
 
+        // Remove accumulated light without touching the ink underneath a shadow.
+        internal void ClearLight(int x, int y)
+        {
+            int col = x + originX, row = y + originY;
+            if ((uint)col < width && (uint)row < height) light[row * width + col] = 0;
+        }
+
         internal void Light(double x, double y, uint ink, double strength)
         {
             int col = (int)Floor(x) + originX, row = (int)Floor(y) + originY;
