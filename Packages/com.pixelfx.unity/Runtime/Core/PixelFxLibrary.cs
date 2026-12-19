@@ -404,6 +404,7 @@ namespace PixelFx
         public const string StarFall = "arcane/star-fall";
         public const string TimeStop = "arcane/time-stop";
         public const string Bat = "critters/bat";
+        public const string Bird = "critters/bird";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2027,6 +2028,15 @@ namespace PixelFx
             {
                 DefaultActorAnchor = PixelFxLayer.Middle,
                 CreateLayerRenderer = BatEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Bird, "Bird", "Critters", 1, 5f / 30, (float)BirdEffect.Period,
+                (BirdEffect.Width, BirdEffect.Height, BirdEffect.OriginX, BirdEffect.OriginY),
+                BirdEffect.CreateRenderer,
+                0x0a0e1e, 0x18244a, 0x24407a, 0x3466aa, 0x5a94d4, 0x9cc8f0, 0xeaf6ff, 0x4a1a0e, 0xa8441c, 0xe8783a, 0xffb070)
+            {
+                DefaultActorAnchor = PixelFxLayer.Middle,
+                CreateLayerRenderer = BirdEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

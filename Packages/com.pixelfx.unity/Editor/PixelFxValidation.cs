@@ -129,6 +129,7 @@ namespace PixelFx.Editor
             ValidateStarFall();
             ValidateTimeStop();
             ValidateBat();
+            ValidateBird();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -866,6 +867,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateBird()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Bird, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(5);
+            var rear = Frame(5, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.All(b => b == 0), "Bird layers");
+            Check(!sample.SequenceEqual(Frame(71)) && sample.SequenceEqual(Frame(5)),
+                "Bird animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(72)), "Bird loop seam");
+            Check(!Frame(1).SequenceEqual(Frame(6)) && !Frame(47).SequenceEqual(Frame(60)), "Bird downstroke and glide");
         }
 
         private static void ValidateBat()
