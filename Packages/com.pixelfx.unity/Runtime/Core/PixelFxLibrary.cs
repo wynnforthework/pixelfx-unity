@@ -398,6 +398,7 @@ namespace PixelFx
         public const string ArcaneOrb = "arcane/arcane-orb";
         public const string BlinkIn = "arcane/blink-in";
         public const string BlinkOut = "arcane/blink-out";
+        public const string ManaBurst = "arcane/mana-burst";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1962,6 +1963,16 @@ namespace PixelFx
                 UsesProjectedActorMask = true,
                 UsesBackActorMask = true,
                 ActorReplacement = ActorReplacementMode.WithEffect,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(ManaBurst, "Mana Burst", "Arcane", 9, 14f / 30, (float)ManaBurstEffect.Period,
+                (ManaBurstEffect.Width, ManaBurstEffect.Height, ManaBurstEffect.OriginX, ManaBurstEffect.OriginY),
+                ManaBurstEffect.CreateRenderer,
+                0x140a26, 0x2b1252, 0x481c88, 0x6b2cc0, 0x9a48ec, 0xc684ff, 0xecc8ff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = ManaBurstEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

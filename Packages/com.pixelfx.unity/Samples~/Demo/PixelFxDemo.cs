@@ -204,6 +204,7 @@ namespace PixelFx.Samples
                 case PixelFxLibrary.ArcaneOrb: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.BlinkIn: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.BlinkOut: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.ManaBurst: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.Blizzard: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.Aurora: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.WaveCrash: PlayGroundEffect(id, groundY: -0.9f); break;

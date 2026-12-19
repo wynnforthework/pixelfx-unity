@@ -123,6 +123,7 @@ namespace PixelFx.Editor
             ValidateArcaneOrb();
             ValidateBlinkIn();
             ValidateBlinkOut();
+            ValidateManaBurst();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -860,6 +861,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateManaBurst()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.ManaBurst, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(14);
+            var rear = Frame(14, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Mana Burst layers");
+            Check(!sample.SequenceEqual(Frame(53)) && sample.SequenceEqual(Frame(14)),
+                "Mana Burst animation and rewind");
+            Check(Frame(35).Any(b => b != 0) && Frame(50).All(b => b == 0), "Mana Burst final rune and fade");
         }
 
         private static void ValidateBlinkOut()
