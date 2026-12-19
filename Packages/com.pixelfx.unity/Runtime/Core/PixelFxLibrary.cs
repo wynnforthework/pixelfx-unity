@@ -429,6 +429,7 @@ namespace PixelFx
         public const string Thorns = "nature/thorns";
         public const string Tornado = "nature/tornado";
         public const string ToxicPuddle = "nature/toxic-puddle";
+        public const string VineWhip = "nature/vine-whip";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2279,6 +2280,16 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = ToxicPuddleEffect.CreateLayerRenderer,
                 KeepUpright = true,
+            },
+            new PixelFxDefinition(VineWhip, "Vine Whip", "Nature", 3, 16f / 30, (float)VineWhipEffect.Period,
+                (VineWhipEffect.Width, VineWhipEffect.Height, VineWhipEffect.OriginX, VineWhipEffect.OriginY),
+                VineWhipEffect.CreateRenderer,
+                0x0c1a10, 0x173a1a, 0x24582a, 0x357a34, 0x52a03e, 0x86c84e, 0xc4ec7a, 0xf4ffd0, 0x2a1410, 0x5e2a1a, 0xa04c2e, 0xe89a6a, 0x120c0c, 0x251917, 0x3b2a24, 0x553d31, 0x715440, 0x8f6e52, 0xb8966e, 0xe6d0a8)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = VineWhipEffect.CreateLayerRenderer,
+                KeepUpright = false,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
                 (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),

@@ -624,7 +624,13 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.ToxicPuddle)
+            if (selectedId == PixelFxLibrary.VineWhip)
+            {
+                DrawPalette("Vine", draft.palette, 0, 8);
+                DrawPalette("Thorns", draft.palette, 8, 12);
+                DrawPalette("Soil", draft.palette, 12, 20);
+            }
+            else if (selectedId == PixelFxLibrary.ToxicPuddle)
             {
                 DrawPalette("Tar and light", draft.palette, 0, 8);
                 DrawPalette("Sheen", draft.palette, 8, 12);

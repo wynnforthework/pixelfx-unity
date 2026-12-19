@@ -152,6 +152,7 @@ namespace PixelFx.Editor
             ValidateThorns();
             ValidateTornado();
             ValidateToxicPuddle();
+            ValidateVineWhip();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -889,6 +890,27 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateVineWhip()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.VineWhip, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(16);
+            var rear = Frame(16, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Vine Whip layers");
+            Check(!sample.SequenceEqual(Frame(41)) && sample.SequenceEqual(Frame(16)),
+                "Vine Whip animation and rewind");
+            Check(Frame(0).All(b => b == 0) && Frame(0, PixelFxRenderPass.Back).Any(b => b != 0),
+                "Vine Whip starts at the ground");
+            Check(!Frame(10).SequenceEqual(Frame(16)) && !Frame(16).SequenceEqual(Frame(17)) &&
+                Frame(41, PixelFxRenderPass.Combined).All(b => b == 0), "Vine Whip coil, lash, crack and withdrawal");
         }
 
         private static void ValidateToxicPuddle()
