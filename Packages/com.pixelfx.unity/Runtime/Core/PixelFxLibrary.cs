@@ -333,6 +333,7 @@ namespace PixelFx
         public const string Sleep = "status/sleep";
         public const string Slowed = "status/slowed";
         public const string Stunned = "status/stunned";
+        public const string Blinds = "transitions/blinds";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1423,6 +1424,14 @@ namespace PixelFx
                 CreateLayerRenderer = StunnedEffect.CreateLayerRenderer,
                 UsesProjectedActorMask = true,
                 UsesBackActorMask = true,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Blinds, "Blinds", "Transitions", 1, 10f / 30, (float)BlindsEffect.Period,
+                (BlindsEffect.Width, BlindsEffect.Height, BlindsEffect.OriginX, BlindsEffect.OriginY),
+                BlindsEffect.CreateRenderer,
+                0x1a120c, 0x33241a, 0x5a4030, 0x8a6848, 0xc09a6a, 0xe8cc98, 0xfff0cc, 0xffffff)
+            {
+                CreateLayerRenderer = BlindsEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

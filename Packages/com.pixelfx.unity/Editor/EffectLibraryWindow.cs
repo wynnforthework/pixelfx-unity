@@ -617,6 +617,8 @@ namespace PixelFx.Editor
             quality = (PixelFxQuality)EditorGUILayout.EnumPopup("Preview Quality", quality);
             bool combo = selectedId == PixelFxLibrary.SwordCombo;
             bool arrow = selectedId == PixelFxLibrary.Arrow || selectedId == PixelFxLibrary.ArrowShot;
+            if (selectedId.StartsWith("transitions/", StringComparison.Ordinal))
+                draft.coverColor = EditorGUILayout.ColorField(new GUIContent("Cover Color"), draft.coverColor, true, false, false);
             if (selectedId == PixelFxLibrary.Stunned)
             {
                 DrawPalette("Star Palette", draft.palette, 0, 7);

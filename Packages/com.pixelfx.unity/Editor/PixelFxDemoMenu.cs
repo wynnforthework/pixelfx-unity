@@ -53,6 +53,7 @@ namespace PixelFx.Editor
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var camera = new GameObject("Main Camera", typeof(Camera)).GetComponent<Camera>();
             camera.transform.position = new Vector3(3.3f, 1.3f, -10);
+            camera.tag = "MainCamera";
             camera.orthographic = true;
             camera.orthographicSize = 4.9f;
             camera.backgroundColor = new Color32(24, 29, 42, 255);

@@ -253,6 +253,24 @@ namespace PixelFx.Samples
         {
             current?.Stop();
             HideActors();
+            if (effect.StartsWith("transitions/", System.StringComparison.Ordinal))
+            {
+                var camera = Camera.main;
+                if (!camera) camera = Object.FindObjectOfType<Camera>();
+                if (camera && camera.orthographic)
+                {
+                    // Uniformly cover the view around its center. The authored pivot is the upper left.
+                    var settings = PixelFxLibrary.Get(effect).Defaults();
+                    float halfHeight = camera.orthographicSize * Mathf.Max(1, camera.aspect * 9f / 16f);
+                    settings.scale = halfHeight * 64f / 180;
+                    var center = camera.transform.position;
+                    current = player.Play(effect, settings, new PixelFxContext
+                    {
+                        Position = new Vector3(center.x - halfHeight * 16f / 9f, center.y + halfHeight, transform.position.z),
+                    });
+                    return;
+                }
+            }
             current = player.Play(effect, context: Context());
         }
 

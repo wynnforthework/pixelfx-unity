@@ -21,6 +21,7 @@ namespace PixelFx
         public Color[] stonePalette;
         public Color[] woodPalette;
         [ColorUsage(false)] public Color wind = new Color32(0xb8, 0xc8, 0xe8, 255);
+        [ColorUsage(false)] public Color coverColor = new Color32(0x0b, 0x0a, 0x10, 255);
         [Range(0.15f, 4)] public float scale = 1;
         [Range(0.1f, 4)] public float playbackSpeed = 1;
         [Range(0, 2)] public float glow = 1;
