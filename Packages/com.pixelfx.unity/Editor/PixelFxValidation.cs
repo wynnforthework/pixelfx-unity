@@ -119,6 +119,7 @@ namespace PixelFx.Editor
             ValidateSnow();
             ValidateStorm();
             ValidateArcaneBeam();
+            ValidateArcaneMissiles();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -856,6 +857,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateArcaneMissiles()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.ArcaneMissiles, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(29);
+            var rear = Frame(29, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Arcane Missiles layers");
+            Check(!sample.SequenceEqual(Frame(52)) && sample.SequenceEqual(Frame(29)),
+                "Arcane Missiles animation and rewind");
+            Check(Frame(12, PixelFxRenderPass.Back).All(b => b == 0) &&
+                Frame(37, PixelFxRenderPass.Back).Any(b => b != 0), "Floor lights begin on impact");
         }
 
         private static void ValidateArcaneBeam()

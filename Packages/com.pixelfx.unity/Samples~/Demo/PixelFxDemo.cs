@@ -200,6 +200,7 @@ namespace PixelFx.Samples
                 case PixelFxLibrary.Snow: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.Storm: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.ArcaneBeam: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.ArcaneMissiles: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.Blizzard: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.Aurora: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.WaveCrash: PlayGroundEffect(id, groundY: -0.9f); break;
@@ -763,6 +764,7 @@ namespace PixelFx.Samples
             caster.enabled = true;
             target.enabled = false;
             float startX = effect == PixelFxLibrary.IceSpikes || effect == PixelFxLibrary.MagicMissile ||
+                effect == PixelFxLibrary.ArcaneMissiles ||
                 effect == PixelFxLibrary.ArcaneBeam ||
                 effect == PixelFxLibrary.SoulDrain || effect == PixelFxLibrary.Disintegrate ? 0 : 3.3f;
             caster.transform.position = transform.position + new Vector3(startX, groundY + 1, 0);
