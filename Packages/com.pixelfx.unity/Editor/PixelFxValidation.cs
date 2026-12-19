@@ -45,6 +45,7 @@ namespace PixelFx.Editor
             ValidateHexSigil();
             ValidateLifeSteal();
             ValidateNecroSkulls();
+            ValidateShadowFlames();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -781,6 +782,41 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateShadowFlames()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.ShadowFlames, null, context);
+                bool off = quality == PixelFxQuality.Off;
+                Check(timeline.Duration == 2.4f && timeline.SurfaceCount == (off ? 0 : 1),
+                    "Shadow Flames timing and surfaces");
+                if (off) continue;
+
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                var start = Frame(0);
+                var back = Frame(0, PixelFxRenderPass.Back);
+                var front = Frame(0, PixelFxRenderPass.Front);
+                int floor = 4 * ((111 - 102) * 104 + 52);
+                Check(back[floor + 3] == 255 && front[floor + 3] < 255, "Shadow Flames scorch behind the actor");
+                int core = 4 * ((111 - 98) * 104 + 52);
+                Check(front[core] == 6 && front[core + 1] == 4 && front[core + 2] == 11 && front[core + 3] == 255 &&
+                    start[core] == 6 && start[core + 1] == 4 && start[core + 2] == 11,
+                    "Shadow Flames dark core excludes ground and flame light");
+                Check(!start.SequenceEqual(Frame(36)), "Shadow Flames moving tongues");
+                Check(back.Skip(4 * 104 * 60).Any(b => b != 0) == (quality == PixelFxQuality.Full),
+                    "Shadow Flames smoke only in Full");
+                Check(start.SequenceEqual(Frame(72)) && back.SequenceEqual(Frame(0, PixelFxRenderPass.Back)),
+                    "Shadow Flames seam and reverse seek");
             }
         }
 
