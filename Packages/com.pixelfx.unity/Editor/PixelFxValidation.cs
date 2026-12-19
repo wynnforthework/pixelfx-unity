@@ -104,6 +104,7 @@ namespace PixelFx.Editor
             ValidateWaterJet();
             ValidateWaterOrb();
             ValidateWaterfall();
+            ValidateWaveCrash();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -841,6 +842,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateWaveCrash()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.WaveCrash, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(33);
+            var rear = Frame(33, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Wave Crash layers");
+            Check(!sample.SequenceEqual(Frame(95)) && sample.SequenceEqual(Frame(33)),
+                "Wave Crash animation and rewind");
+            Check(!Frame(35).SequenceEqual(Frame(36)) && !Frame(36).SequenceEqual(Frame(39))
+                && Frame(95).All(x => x == 0), "Wave Crash curl, contact and fade");
         }
 
         private static void ValidateWaterfall()
