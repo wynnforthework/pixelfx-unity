@@ -115,6 +115,7 @@ namespace PixelFx.Editor
             ValidateFog();
             ValidateGodRays();
             ValidateRain();
+            ValidateShootingStars();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -852,6 +853,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateShootingStars()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.ShootingStars, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(165);
+            var rear = Frame(165, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.All(b => b == 0), "Shooting Stars layers");
+            Check(!sample.SequenceEqual(Frame(299)) && sample.SequenceEqual(Frame(165)),
+                "Shooting Stars animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(300)), "Shooting Stars loop seam");
         }
 
         private static void ValidateRain()

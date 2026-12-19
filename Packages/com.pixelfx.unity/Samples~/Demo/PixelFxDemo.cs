@@ -196,6 +196,7 @@ namespace PixelFx.Samples
                 case PixelFxLibrary.Fog: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.GodRays: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.Rain: PlayGroundEffect(id, groundY: -2.4f); break;
+                case PixelFxLibrary.ShootingStars: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.Blizzard: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.Aurora: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.WaveCrash: PlayGroundEffect(id, groundY: -0.9f); break;
@@ -767,7 +768,8 @@ namespace PixelFx.Samples
             {
                 Binding = new PixelFxActorBinding(caster,
                     effect == PixelFxLibrary.Whirlpool || effect == PixelFxLibrary.Aurora ||
-                    effect == PixelFxLibrary.Clouds ? PixelFxLayer.Lower :
+                    effect == PixelFxLibrary.Clouds ||
+                    effect == PixelFxLibrary.ShootingStars ? PixelFxLayer.Lower :
                     effect == PixelFxLibrary.SnowflakeBurst || effect == PixelFxLibrary.BallLightning ||
                     effect == PixelFxLibrary.PlasmaBall || effect == PixelFxLibrary.SparkArc ||
                     effect == PixelFxLibrary.StormCloud || effect == PixelFxLibrary.TeslaCoil ||
