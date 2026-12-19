@@ -105,6 +105,7 @@ namespace PixelFx.Editor
             ValidateWaterOrb();
             ValidateWaterfall();
             ValidateWaveCrash();
+            ValidateWhirlpool();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -842,6 +843,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateWhirlpool()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Whirlpool, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(21);
+            var rear = Frame(21, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.All(b => b == 0), "Whirlpool layers");
+            Check(!sample.SequenceEqual(Frame(89)) && sample.SequenceEqual(Frame(21)),
+                "Whirlpool animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(90)), "Whirlpool loop seam");
         }
 
         private static void ValidateWaveCrash()

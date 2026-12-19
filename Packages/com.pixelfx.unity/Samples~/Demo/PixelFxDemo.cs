@@ -188,6 +188,7 @@ namespace PixelFx.Samples
                 case PixelFxLibrary.VoidOrb: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.CoinDrop: PlayGroundEffect(id, groundY: -1f); break;
                 case PixelFxLibrary.CoinCollect: PlayGroundEffect(id, groundY: -1f); break;
+                case PixelFxLibrary.Whirlpool: PlayGroundEffect(id, groundY: -0.6f); break;
                 case PixelFxLibrary.WaveCrash: PlayGroundEffect(id, groundY: -0.9f); break;
                 case PixelFxLibrary.Waterfall: PlayGroundEffect(id, groundY: -1.65f); break;
                 case PixelFxLibrary.WaterOrb: PlayGroundEffect(id, groundY: -1.4f); break;
@@ -756,6 +757,7 @@ namespace PixelFx.Samples
             current = player.Play(effect, settings, new PixelFxContext
             {
                 Binding = new PixelFxActorBinding(caster,
+                    effect == PixelFxLibrary.Whirlpool ? PixelFxLayer.Lower :
                     effect == PixelFxLibrary.SnowflakeBurst || effect == PixelFxLibrary.BallLightning ||
                     effect == PixelFxLibrary.PlasmaBall || effect == PixelFxLibrary.SparkArc ||
                     effect == PixelFxLibrary.StormCloud || effect == PixelFxLibrary.TeslaCoil ||
