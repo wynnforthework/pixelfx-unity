@@ -79,6 +79,7 @@ namespace PixelFx.Editor
             ValidateGlitchWipe();
             ValidateIris();
             ValidatePixelDissolve();
+            ValidateShatterWipe();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -816,6 +817,26 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateShatterWipe()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.ShatterWipe, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(46);
+            Check(sample.Any(b => b != 0) && Frame(46, PixelFxRenderPass.Back).All(b => b == 0),
+                "Shatter Wipe draws in front");
+            var covered = Frame(39);
+            for (int i = 3; i < covered.Length; i += 4)
+                if (covered[i] != 255) throw new InvalidOperationException("Shatter Wipe incomplete cover");
+            Check(Frame(83).All(b => b == 0) && sample.SequenceEqual(Frame(46)),
+                "Shatter Wipe clears and rewinds");
         }
 
         private static void ValidatePixelDissolve()
