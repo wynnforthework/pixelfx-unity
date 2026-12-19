@@ -910,6 +910,9 @@ namespace PixelFx.Editor
                     draft.waterJetLength = EditorGUILayout.Slider("Jet Length (px)", draft.waterJetLength,
                         WaterJetEffect.MinLength, WaterJetEffect.MaxLength);
                     break;
+                case PixelFxLibrary.WaterOrb:
+                    draft.waterOrbRadius = EditorGUILayout.Slider("Orb Radius (px)", draft.waterOrbRadius, WaterOrbEffect.MinRadius, WaterOrbEffect.MaxRadius);
+                    break;
                 case PixelFxLibrary.Drip:
                     draft.height = EditorGUILayout.Slider("Drop Height (px)", draft.height, DripEffect.MinHeight, DripEffect.MaxHeight);
                     draft.dripSource = EditorGUILayout.Toggle("Show Dripstone", draft.dripSource);

@@ -200,6 +200,8 @@ namespace PixelFx
             else if (id == PixelFxLibrary.WaterJet)
                 Settings.waterJetLength = Limit(Settings.waterJetLength, WaterJetEffect.MinLength,
                     WaterJetEffect.MaxLength, WaterJetEffect.DefaultLength);
+            else if (id == PixelFxLibrary.WaterOrb)
+                Settings.waterOrbRadius = Limit(Settings.waterOrbRadius, WaterOrbEffect.MinRadius, WaterOrbEffect.MaxRadius, WaterOrbEffect.DefaultRadius);
             else if (id == PixelFxLibrary.Drip)
                 Settings.height = Limit(Settings.height, DripEffect.MinHeight, DripEffect.MaxHeight, DripEffect.DefaultHeight);
             else if (id == PixelFxLibrary.SoulRise)

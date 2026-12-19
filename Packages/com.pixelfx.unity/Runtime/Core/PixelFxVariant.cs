@@ -55,6 +55,7 @@ namespace PixelFx
         public int comboCount = 5;
         public bool dripSource = true;
         public bool splashStone = true;
+        [Range(WaterOrbEffect.MinRadius, WaterOrbEffect.MaxRadius)] public float waterOrbRadius = WaterOrbEffect.DefaultRadius;
         [Range(WaterJetEffect.MinLength, WaterJetEffect.MaxLength)] public float waterJetLength = WaterJetEffect.DefaultLength;
         [Range(0, 1)] public float healthFrom = 0.8f;
         [Range(0, 1)] public float healthTo = 0.45f;

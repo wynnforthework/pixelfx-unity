@@ -102,6 +102,7 @@ namespace PixelFx.Editor
             ValidateRipples();
             ValidateSplash();
             ValidateWaterJet();
+            ValidateWaterOrb();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -839,6 +840,30 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateWaterOrb()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.WaterOrb, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(28);
+            var rear = Frame(28, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Water Orb layers");
+            Check(!sample.SequenceEqual(Frame(89)) && sample.SequenceEqual(Frame(28)),
+                "Water Orb animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(90)), "Water Orb loop seam");
+            var settings = timeline.Settings.Copy();
+            settings.waterOrbRadius = 29;
+            using var larger = new PixelFxSurface(new PixelFxTimeline(PixelFxLibrary.WaterOrb, settings,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }), false);
+            larger.Draw(PixelFxStage.Single, 28 / 30f, 1, PixelFxRenderPass.Front);
+            Check(!sample.SequenceEqual(larger.Texture.GetRawTextureData()), "Water Orb radius and drip");
         }
 
         private static void ValidateWaterJet()
