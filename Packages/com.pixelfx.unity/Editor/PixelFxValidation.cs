@@ -88,6 +88,7 @@ namespace PixelFx.Editor
             ValidateConfetti();
             ValidateCountdown();
             ValidateCritNumber();
+            ValidateDamageNumber();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -825,6 +826,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateDamageNumber()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.DamageNumber, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(7);
+            Check(sample.Any(b => b != 0) && Frame(7, PixelFxRenderPass.Back).All(b => b == 0),
+                "Damage Number foreground");
+            Check(!sample.SequenceEqual(Frame(31)) && sample.SequenceEqual(Frame(7)),
+                "Damage Number animation and rewind");
+            Check(!Frame(11).SequenceEqual(Frame(13)) && !Frame(16).SequenceEqual(Frame(19))
+                && Frame(31).All(b => b == 0), "Damage Number landing, bounce and exit");
         }
 
         private static void ValidateCritNumber()

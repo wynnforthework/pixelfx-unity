@@ -255,6 +255,7 @@ namespace PixelFx
             if (Id == PixelFxLibrary.BlizzardVortex) result.height = BlizzardVortexEffect.DefaultHeight;
             if (Id == PixelFxLibrary.CartoonPow) result.text = CartoonPowEffect.DefaultText;
             if (Id == PixelFxLibrary.ComboCounter) result.label = "COMBO";
+            if (Id == PixelFxLibrary.DamageNumber) result.text = "-27";
             if (Id == PixelFxLibrary.CritNumber) { result.text = "128!"; result.label = "CRIT"; }
             if (Id == PixelFxLibrary.Countdown) result.text = "GO!";
             if (Id == PixelFxLibrary.Achievement)
@@ -358,6 +359,7 @@ namespace PixelFx
         public const string Confetti = "ui/confetti";
         public const string Countdown = "ui/countdown";
         public const string CritNumber = "ui/crit-number";
+        public const string DamageNumber = "ui/damage-number";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1580,6 +1582,14 @@ namespace PixelFx
                 0x2a0710, 0x5e0f16, 0xa3191c, 0xe0401c, 0xff7b22, 0xffb93b, 0xffe68a, 0xffffff)
             {
                 CreateLayerRenderer = CritNumberEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(DamageNumber, "Damage Number", "UI", 2, 7f / 30, (float)DamageNumberEffect.Period,
+                (DamageNumberEffect.Width, DamageNumberEffect.Height, DamageNumberEffect.OriginX, DamageNumberEffect.OriginY),
+                DamageNumberEffect.CreateRenderer,
+                0x1a0508, 0x4a0b12, 0x8c1420, 0xd42a2e, 0xff5a4a, 0xff9a86, 0xffd8cc, 0xffffff)
+            {
+                CreateLayerRenderer = DamageNumberEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
