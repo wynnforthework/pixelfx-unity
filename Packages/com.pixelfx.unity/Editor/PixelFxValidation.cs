@@ -56,6 +56,7 @@ namespace PixelFx.Editor
             ValidatePoof();
             ValidateRespawnBeam();
             ValidateShatterDeath();
+            ValidateSoulRise();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -785,6 +786,59 @@ namespace PixelFx.Editor
                 player.Tick(0.8f);
                 active.Stop();
                 Check(actor.forceRenderingOff, "Warp Out respects pre-existing suppression");
+            }
+            finally
+            {
+                Object.DestroyImmediate(obj);
+                Object.DestroyImmediate(actor.gameObject);
+                Object.DestroyImmediate(sprite);
+                Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateSoulRise()
+        {
+            var obj = new GameObject("Soul Rise validation", typeof(PixelFxPlayer));
+            var actor = new GameObject("Soul source", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            var texture = new Texture2D(8, 16, TextureFormat.RGBA32, false);
+            texture.SetPixels(Enumerable.Repeat(Color.red, 128).ToArray());
+            texture.Apply();
+            var sprite = Sprite.Create(texture, new Rect(0, 0, 8, 16), new Vector2(0.5f, 0), 32, 0, SpriteMeshType.FullRect);
+            actor.sprite = sprite;
+            var context = new PixelFxContext { Binding = new PixelFxActorBinding(actor, PixelFxLayer.Middle, follow: false) };
+            try
+            {
+                var player = obj.GetComponent<PixelFxPlayer>();
+                foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+                {
+                    context.Quality = quality;
+                    bool off = quality == PixelFxQuality.Off;
+                    var timeline = new PixelFxTimeline(PixelFxLibrary.SoulRise, null, context);
+                    var handle = player.Play(PixelFxLibrary.SoulRise, context: context);
+                    Check(handle.Duration == 3.2f && timeline.SurfaceCount == (off ? 0 : 1), "Soul Rise timing and surfaces");
+                    player.Tick(1.8f);
+                    Check(actor.enabled && !actor.forceRenderingOff && !handle.IsDone, "Soul Rise keeps the actor visible");
+                    player.Tick(1.41f);
+                    Check(handle.IsDone && !actor.forceRenderingOff, "Soul Rise completion");
+                    if (off) continue;
+
+                    timeline.ActorToSurface = Matrix4x4.identity;
+                    using var surface = new PixelFxSurface(timeline, false);
+                    byte[] Frame(int frame, PixelFxRenderPass pass)
+                    {
+                        surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                        return surface.Texture.GetRawTextureData();
+                    }
+                    var soul = Frame(54, PixelFxRenderPass.Front);
+                    Check(soul.Any(b => b != 0) && Frame(95, PixelFxRenderPass.Front).All(b => b == 0) &&
+                        soul.SequenceEqual(Frame(54, PixelFxRenderPass.Front)), "Soul Rise fades and rewinds");
+                    actor.sprite = null;
+                    Check(Frame(54, PixelFxRenderPass.Front).All(b => b == 0) &&
+                        Frame(16, PixelFxRenderPass.Back).Any(b => b != 0) && Frame(16, PixelFxRenderPass.Front).Any(b => b != 0),
+                        "Soul Rise keeps both ring arcs without a body mask");
+                    actor.sprite = sprite;
+                    Check(soul.SequenceEqual(Frame(54, PixelFxRenderPass.Front)), "Soul Rise recovers after sprite reassignment");
+                }
             }
             finally
             {

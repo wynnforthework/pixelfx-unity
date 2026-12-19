@@ -185,6 +185,8 @@ namespace PixelFx
                 Settings.whipLength = Limit(Settings.whipLength, WhipCrackEffect.MinLength, WhipCrackEffect.MaxLength, WhipCrackEffect.DefaultLength);
             else if (id == PixelFxLibrary.BlizzardVortex)
                 Settings.height = Limit(Settings.height, BlizzardVortexEffect.MinHeight, BlizzardVortexEffect.MaxHeight, BlizzardVortexEffect.DefaultHeight);
+            else if (id == PixelFxLibrary.SoulRise)
+                Settings.height = Limit(Settings.height, SoulRiseEffect.MinHeight, SoulRiseEffect.MaxHeight, SoulRiseEffect.DefaultHeight);
             else if (id == PixelFxLibrary.IceCrystal)
                 Settings.height = Limit(Settings.height, IceCrystalEffect.MinHeight, IceCrystalEffect.MaxHeight, IceCrystalEffect.DefaultHeight);
             else if (id == PixelFxLibrary.EarthStomp)

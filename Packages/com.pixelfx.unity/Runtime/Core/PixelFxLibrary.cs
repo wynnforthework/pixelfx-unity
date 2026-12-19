@@ -250,6 +250,7 @@ namespace PixelFx
                 result.stone = new Color32(0x4a, 0x3f, 0x69, 255);
             if (Id == PixelFxLibrary.BulletImpact) result.height = BulletImpactEffect.DefaultHeight;
             if (Id == PixelFxLibrary.IceCrystal) result.height = IceCrystalEffect.DefaultHeight;
+            if (Id == PixelFxLibrary.SoulRise) result.height = SoulRiseEffect.DefaultHeight;
             if (Id == PixelFxLibrary.BlizzardVortex) result.height = BlizzardVortexEffect.DefaultHeight;
             if (Id == PixelFxLibrary.CartoonPow) result.text = CartoonPowEffect.DefaultText;
             for (int i = 0; i < palette.Length; i++)
@@ -316,6 +317,7 @@ namespace PixelFx
         public const string Poof = "spawn/poof";
         public const string RespawnBeam = "spawn/respawn-beam";
         public const string ShatterDeath = "spawn/shatter-death";
+        public const string SoulRise = "spawn/soul-rise";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1212,6 +1214,17 @@ namespace PixelFx
                 UsesProjectedActorMask = true,
                 UsesBackActorMask = true,
                 ActorReplacement = ActorReplacementMode.WithEffect,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(SoulRise, "Soul Rise", "Spawn", 27, 45f / 30, SoulRiseEffect.Duration,
+                (SoulRiseEffect.Width, SoulRiseEffect.Height, SoulRiseEffect.OriginX, SoulRiseEffect.OriginY),
+                SoulRiseEffect.CreateRenderer,
+                0x101a33, 0x1f3563, 0x35609e, 0x5c96d4, 0x94c8f0, 0xd2f0ff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = SoulRiseEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
