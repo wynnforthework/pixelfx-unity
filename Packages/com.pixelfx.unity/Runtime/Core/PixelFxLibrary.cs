@@ -320,6 +320,7 @@ namespace PixelFx
         public const string SoulRise = "spawn/soul-rise";
         public const string SpawnPortal = "spawn/spawn-portal";
         public const string SummonRise = "spawn/summon-rise";
+        public const string Bleeding = "status/bleeding";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1250,6 +1251,18 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = SummonRiseEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Bleeding, "Bleeding", "Status", BleedingEffect.DefaultSeed, 2f / 30, (float)BleedingEffect.Period,
+                (BleedingEffect.Width, BleedingEffect.Height, BleedingEffect.OriginX, BleedingEffect.OriginY),
+                BleedingEffect.CreateRenderer,
+                0x350711, 0x5e0c1b, 0x931327, 0xc71e33, 0xf2384a, 0xff8a7a)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = BleedingEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                UsesBackActorMask = true,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

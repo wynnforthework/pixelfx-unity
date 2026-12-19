@@ -59,6 +59,7 @@ namespace PixelFx.Editor
             ValidateSoulRise();
             ValidateSpawnPortal();
             ValidateSummonRise();
+            ValidateBleeding();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -788,6 +789,73 @@ namespace PixelFx.Editor
                 player.Tick(0.8f);
                 active.Stop();
                 Check(actor.forceRenderingOff, "Warp Out respects pre-existing suppression");
+            }
+            finally
+            {
+                Object.DestroyImmediate(obj);
+                Object.DestroyImmediate(actor.gameObject);
+                Object.DestroyImmediate(sprite);
+                Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateBleeding()
+        {
+            var obj = new GameObject("Bleeding validation", typeof(PixelFxPlayer));
+            var actor = new GameObject("Bleeding source", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            var texture = new Texture2D(12, 20, TextureFormat.RGBA32, false);
+            var pixels = new Color[12 * 20];
+            for (int y = 0; y < 20; y++)
+            for (int x = 1; x < 9; x++) pixels[y * 12 + x] = Color.white;
+            texture.SetPixels(pixels);
+            texture.Apply();
+            var sprite = Sprite.Create(texture, new Rect(0, 0, 12, 20), new Vector2(0.5f, 0), 32, 0, SpriteMeshType.FullRect);
+            actor.sprite = sprite;
+            var context = new PixelFxContext { Binding = new PixelFxActorBinding(actor, PixelFxLayer.Middle) };
+            try
+            {
+                var player = obj.GetComponent<PixelFxPlayer>();
+                byte[] spray = null;
+                foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified, PixelFxQuality.Off })
+                {
+                    context.Quality = quality;
+                    var timeline = new PixelFxTimeline(PixelFxLibrary.Bleeding, null, context);
+                    var handle = player.Play(PixelFxLibrary.Bleeding, context: context);
+                    bool off = quality == PixelFxQuality.Off;
+                    Check(handle.Duration == 2.4f && timeline.SurfaceCount == (off ? 0 : 1), "Bleeding one cycle");
+                    player.Tick(1.2f);
+                    Check(!handle.IsDone && actor.enabled && !actor.forceRenderingOff, "Bleeding keeps the actor visible");
+                    player.Tick(1.2f);
+                    Check(handle.IsDone && !handle.WasStopped, "Bleeding completion");
+                    if (off) continue;
+
+                    timeline.ActorToSurface = Matrix4x4.identity;
+                    using var surface = new PixelFxSurface(timeline, false);
+                    byte[] Frame(int i, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+                    {
+                        surface.Draw(PixelFxStage.Single, i / 30f, 1, pass);
+                        return surface.Texture.GetRawTextureData();
+                    }
+
+                    var first = Frame(0);
+                    int head = 4 * ((55 - (46 - 19)) * 60 + 30) + 3;
+                    Check(first[head] > 0 && Frame(6)[head] == 0 && Frame(36)[head] == first[head],
+                        "Bleeding flashes twice on the silhouette");
+                    var early = Frame(4);
+                    if (quality == PixelFxQuality.Full) spray = early;
+                    else Check(!spray.SequenceEqual(early), "Bleeding Simplified omits spray");
+                    Check(first.SequenceEqual(Frame(72)) && early.SequenceEqual(Frame(4)), "Bleeding loop and rewind");
+                    var pool = Frame(4, PixelFxRenderPass.Back);
+                    actor.flipX = true;
+                    Check(!pool.SequenceEqual(Frame(4, PixelFxRenderPass.Back)) && !early.SequenceEqual(Frame(4)),
+                        "Bleeding follows flipped wound edges and pool");
+                    actor.flipX = false;
+                    actor.sprite = null;
+                    Check(Frame(4).All(b => b == 0) && Frame(4, PixelFxRenderPass.Back).Any(b => b != 0),
+                        "Bleeding keeps only the pool without a mask");
+                    actor.sprite = sprite;
+                    Check(early.SequenceEqual(Frame(4)), "Bleeding restores the sprite on the same frame");
+                }
             }
             finally
             {
