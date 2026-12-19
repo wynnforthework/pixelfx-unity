@@ -388,6 +388,7 @@ namespace PixelFx
         public const string FallingLeaves = "weather/falling-leaves";
         public const string Fireflies = "weather/fireflies";
         public const string Fog = "weather/fog";
+        public const string GodRays = "weather/god-rays";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1848,6 +1849,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = FogEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(GodRays, "God Rays", "Weather", 3, 124f / 30, (float)GodRaysEffect.Period,
+                (GodRaysEffect.Width, GodRaysEffect.Height, GodRaysEffect.OriginX, GodRaysEffect.OriginY),
+                GodRaysEffect.CreateRenderer,
+                0x1a1208, 0x3a2810, 0x7a5a24, 0xc89a44, 0xf2d27a, 0xfff2c4, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = GodRaysEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

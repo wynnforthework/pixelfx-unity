@@ -113,6 +113,7 @@ namespace PixelFx.Editor
             ValidateFallingLeaves();
             ValidateFireflies();
             ValidateFog();
+            ValidateGodRays();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -850,6 +851,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateGodRays()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.GodRays, null,
+                new PixelFxContext { Quality = PixelFxQuality.Full }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(124);
+            var rear = Frame(124, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "God Rays layers");
+            Check(!sample.SequenceEqual(Frame(299)) && sample.SequenceEqual(Frame(124)),
+                "God Rays animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(300)), "God Rays loop seam");
         }
 
         private static void ValidateFog()
