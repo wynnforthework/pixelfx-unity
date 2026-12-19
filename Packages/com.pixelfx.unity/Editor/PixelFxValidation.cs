@@ -39,6 +39,7 @@ namespace PixelFx.Editor
             ValidateWarpOut();
             ValidateBlackHole();
             ValidateCurse();
+            ValidateDarkExplosion();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -775,6 +776,37 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateDarkExplosion()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.DarkExplosion, null, context);
+                bool off = quality == PixelFxQuality.Off;
+                Check(timeline.Duration == 3.8f && timeline.SurfaceCount == (off ? 0 : 1),
+                    "Dark Explosion duration and surfaces");
+                if (off) continue;
+
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                int center = 4 * ((247 - 152) * 280 + 140);
+                var flash = Frame(15);
+                var star = Frame(16, PixelFxRenderPass.Front);
+                Check(flash[center] == 255 && star[center] == 6 && star[center + 1] == 4 &&
+                    star[center + 2] == 11 && star[center + 3] == 255, "Dark Explosion star cuts through the flash");
+                var burn = Frame(32);
+                Check(burn[center] == 6 && Frame(56)[center] == 255, "Dark Explosion collapse and final glint");
+                Check(Frame(113, PixelFxRenderPass.Back).Any(b => b != 0) == (quality == PixelFxQuality.Full) &&
+                    Frame(113, PixelFxRenderPass.Front).All(b => b == 0), "Dark Explosion residual smoke");
+                Check(burn.SequenceEqual(Frame(32)), "Dark Explosion rewind");
             }
         }
 

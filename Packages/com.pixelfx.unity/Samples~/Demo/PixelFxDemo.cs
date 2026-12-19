@@ -137,6 +137,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Warp Out")) PlayGroundEffect(PixelFxLibrary.WarpOut, groundY: -1f);
             if (GUILayout.Button("Black Hole")) PlayGroundEffect(PixelFxLibrary.BlackHole, groundY: -1f);
             if (GUILayout.Button("Curse")) PlayGroundEffect(PixelFxLibrary.Curse, groundY: -1f);
+            if (GUILayout.Button("Dark Explosion")) PlayGroundEffect(PixelFxLibrary.DarkExplosion, groundY: -1f);
             if (GUILayout.Button("Frost Nova")) PlayGroundEffect(PixelFxLibrary.FrostNova, groundY: -1f);
             if (GUILayout.Button("Ice Spikes")) PlayGroundEffect(PixelFxLibrary.IceSpikes, groundY: -1f);
             if (GUILayout.Button("Ice Shatter")) PlayGroundEffect(PixelFxLibrary.IceShatter, groundY: -1f);
