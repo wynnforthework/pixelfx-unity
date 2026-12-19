@@ -929,6 +929,9 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.WaterOrb:
                     draft.waterOrbRadius = EditorGUILayout.Slider("Orb Radius (px)", draft.waterOrbRadius, WaterOrbEffect.MinRadius, WaterOrbEffect.MaxRadius);
                     break;
+                case PixelFxLibrary.Rain:
+                    draft.rainDensity = EditorGUILayout.Slider("Rain Density", draft.rainDensity, 0, RainEffect.MaxDensity);
+                    break;
                 case PixelFxLibrary.Waterfall:
                     draft.waterfallHeight = EditorGUILayout.IntSlider("Fall Height (px)", draft.waterfallHeight,
                         WaterfallEffect.MinHeight, WaterfallEffect.MaxHeight);

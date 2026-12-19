@@ -114,6 +114,7 @@ namespace PixelFx.Editor
             ValidateFireflies();
             ValidateFog();
             ValidateGodRays();
+            ValidateRain();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -851,6 +852,32 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateRain()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Rain, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(71);
+            var rear = Frame(71, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Rain layers");
+            Check(!sample.SequenceEqual(Frame(239)) && sample.SequenceEqual(Frame(71)),
+                "Rain animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(240)), "Rain loop seam");
+            var settings = timeline.Settings.Copy();
+            settings.rainDensity = 0;
+            using var dry = new PixelFxSurface(new PixelFxTimeline(PixelFxLibrary.Rain, settings,
+                new PixelFxContext { Quality = PixelFxQuality.Full }), false);
+            dry.Draw(PixelFxStage.Single, 71 / 30f, 1, PixelFxRenderPass.Front);
+            Check(dry.Texture.GetRawTextureData().All(b => b == 0), "Rain zero density suppresses drops");
+            dry.Draw(PixelFxStage.Single, 71 / 30f, 1, PixelFxRenderPass.Back);
+            Check(dry.Texture.GetRawTextureData().Any(b => b != 0), "Rain zero density keeps the wet floor");
         }
 
         private static void ValidateGodRays()
