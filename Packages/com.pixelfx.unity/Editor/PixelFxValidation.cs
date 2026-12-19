@@ -155,6 +155,7 @@ namespace PixelFx.Editor
             ValidateVineWhip();
             ValidateChestOpen();
             ValidateCoinSpin();
+            ValidateCollectBurst();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -892,6 +893,28 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateCollectBurst()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.CollectBurst, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(4);
+            var rear = Frame(4, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.All(b => b == 0), "Collect Burst layers");
+            Check(!sample.SequenceEqual(Frame(40)) && sample.SequenceEqual(Frame(4)),
+                "Collect Burst animation and rewind");
+            Check(Frame(0).Any(b => b != 0) && Frame(18).All(b => b == 0), "Collect Burst simplified rings fade");
+            using var detailed = new PixelFxSurface(new PixelFxTimeline(PixelFxLibrary.CollectBurst, null,
+                new PixelFxContext { Quality = PixelFxQuality.Full }), false);
+            detailed.Draw(PixelFxStage.Single, 0.6f, 1, PixelFxRenderPass.Front);
+            Check(detailed.Texture.GetRawTextureData().Any(b => b != 0), "Collect Burst twinkles outlive the rings");
         }
 
         private static void ValidateCoinSpin()

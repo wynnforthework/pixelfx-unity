@@ -432,6 +432,7 @@ namespace PixelFx
         public const string VineWhip = "nature/vine-whip";
         public const string ChestOpen = "pickups/chest-open";
         public const string CoinSpin = "pickups/coin-spin";
+        public const string CollectBurst = "pickups/collect-burst";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2311,6 +2312,15 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = CoinSpinEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(CollectBurst, "Collect Burst", "Pickups", 3, 4f / 30, (float)CollectBurstEffect.Period,
+                (CollectBurstEffect.Width, CollectBurstEffect.Height, CollectBurstEffect.OriginX, CollectBurstEffect.OriginY),
+                CollectBurstEffect.CreateRenderer,
+                0x1a0516, 0x3d0a33, 0x701560, 0xb0228f, 0xf53cd1, 0xff86e6, 0xffd2f6, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = CollectBurstEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
