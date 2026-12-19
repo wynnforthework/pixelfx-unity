@@ -439,6 +439,7 @@ namespace PixelFx
         public const string KeyGlint = "pickups/key-glint";
         public const string LootBeam = "pickups/loot-beam";
         public const string Potion = "pickups/potion";
+        public const string PowerStar = "pickups/power-star";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2387,6 +2388,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = PotionEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(PowerStar, "Power Star", "Pickups", 9, 14f / 30, (float)PowerStarEffect.Period,
+                (PowerStarEffect.Width, PowerStarEffect.Height, PowerStarEffect.OriginX, PowerStarEffect.OriginY),
+                PowerStarEffect.CreateRenderer,
+                0x2a1604, 0x5e3208, 0xa05c0c, 0xe09414, 0xffc626, 0xffe866, 0xfff8c4, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = PowerStarEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

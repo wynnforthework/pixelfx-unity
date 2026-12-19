@@ -162,6 +162,7 @@ namespace PixelFx.Editor
             ValidateKeyGlint();
             ValidateLootBeam();
             ValidatePotion();
+            ValidatePowerStar();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -899,6 +900,26 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidatePowerStar()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.PowerStar, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(14);
+            var rear = Frame(14, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Power Star layers");
+            Check(!sample.SequenceEqual(Frame(47)) && sample.SequenceEqual(Frame(14)),
+                "Power Star animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(48)), "Power Star loop seam");
+            Check(!rear.SequenceEqual(Frame(12, PixelFxRenderPass.Back)) && !Frame(12).SequenceEqual(Frame(36)),
+                "Power Star ray rotation and rocking at both beats");
         }
 
         private static void ValidatePotion()
