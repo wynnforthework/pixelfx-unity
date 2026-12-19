@@ -255,6 +255,7 @@ namespace PixelFx
             if (Id == PixelFxLibrary.BlizzardVortex) result.height = BlizzardVortexEffect.DefaultHeight;
             if (Id == PixelFxLibrary.CartoonPow) result.text = CartoonPowEffect.DefaultText;
             if (Id == PixelFxLibrary.ComboCounter) result.label = "COMBO";
+            if (Id == PixelFxLibrary.QuestComplete) result.text = "QUEST COMPLETE";
             if (Id == PixelFxLibrary.LevelUp) result.text = "LEVEL UP!";
             if (Id == PixelFxLibrary.DamageNumber) result.text = "-27";
             if (Id == PixelFxLibrary.CritNumber) { result.text = "128!"; result.label = "CRIT"; }
@@ -365,6 +366,7 @@ namespace PixelFx
         public const string HealthBarHit = "ui/health-bar-hit";
         public const string HeartLost = "ui/heart-lost";
         public const string LevelUp = "ui/level-up";
+        public const string QuestComplete = "ui/quest-complete";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1632,6 +1634,14 @@ namespace PixelFx
                 CreateLayerRenderer = LevelUpEffect.CreateLayerRenderer,
                 UsesProjectedActorMask = true,
                 UsesBackActorMask = true,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(QuestComplete, "Quest Complete", "UI", 8, 39f / 30, (float)QuestCompleteEffect.Period,
+                (QuestCompleteEffect.Width, QuestCompleteEffect.Height, QuestCompleteEffect.OriginX, QuestCompleteEffect.OriginY),
+                QuestCompleteEffect.CreateRenderer,
+                0x2a1405, 0x5c3008, 0x9a5a0e, 0xd48e18, 0xf5b92c, 0xffde5e, 0xfff4bc, 0xffffff, 0x1e0608, 0x45101a, 0x7a1a26, 0xad2632, 0xd8433f, 0xf27a5e, 0xffb79a)
+            {
+                CreateLayerRenderer = QuestCompleteEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

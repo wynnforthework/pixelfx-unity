@@ -624,7 +624,12 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.Countdown)
+            if (selectedId == PixelFxLibrary.QuestComplete)
+            {
+                DrawPalette("Gold", draft.palette, 0, 8);
+                DrawPalette("Ribbon", draft.palette, 8, 15);
+            }
+            else if (selectedId == PixelFxLibrary.Countdown)
             {
                 DrawPalette("Digits", draft.palette, 0, 8);
                 DrawPalette("Start Word", draft.palette, 8, 16);
@@ -890,6 +895,9 @@ namespace PixelFx.Editor
                     draft.healthTo = EditorGUILayout.Slider("Final Health", draft.healthTo, 0, draft.healthFrom);
                     break;
                 case PixelFxLibrary.LevelUp:
+                    draft.text = EditorGUILayout.TextField("Title", draft.text ?? defaults.text);
+                    break;
+                case PixelFxLibrary.QuestComplete:
                     draft.text = EditorGUILayout.TextField("Title", draft.text ?? defaults.text);
                     break;
                 case PixelFxLibrary.ComboCounter:

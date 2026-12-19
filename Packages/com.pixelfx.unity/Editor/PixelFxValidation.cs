@@ -93,6 +93,7 @@ namespace PixelFx.Editor
             ValidateHealthBarHit();
             ValidateHeartLost();
             ValidateLevelUp();
+            ValidateQuestComplete();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -830,6 +831,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateQuestComplete()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.QuestComplete, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(39);
+            Check(sample.Any(b => b != 0) && Frame(39, PixelFxRenderPass.Back).All(b => b == 0),
+                "Quest Complete foreground");
+            Check(!sample.SequenceEqual(Frame(77)) && sample.SequenceEqual(Frame(39)),
+                "Quest Complete animation and rewind");
+            Check(!Frame(30).SequenceEqual(Frame(36)) && Frame(0).All(b => b == 0)
+                && Frame(77).All(b => b == 0), "Quest Complete seal, check and roll");
         }
 
         private static void ValidateLevelUp()
