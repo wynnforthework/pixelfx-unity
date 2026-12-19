@@ -122,6 +122,7 @@ namespace PixelFx.Editor
             ValidateArcaneMissiles();
             ValidateArcaneOrb();
             ValidateBlinkIn();
+            ValidateBlinkOut();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -859,6 +860,29 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateBlinkOut()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.BlinkOut, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: true);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(16);
+            var rear = Frame(16, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Blink Out layers");
+            Check(!sample.SequenceEqual(Frame(47)) && sample.SequenceEqual(Frame(16)),
+                "Blink Out animation and rewind");
+            Frame(9);
+            Check(!timeline.HasReplacement, "Blink Out caster before flash");
+            Frame(10);
+            Check(timeline.HasReplacement, "Blink Out takes over at flash");
+            Check(Frame(30, PixelFxRenderPass.Back).Any(b => b != 0) &&
+                Frame(34, PixelFxRenderPass.Back).All(b => b == 0), "Blink Out afterimage fades");
         }
 
         private static void ValidateBlinkIn()
