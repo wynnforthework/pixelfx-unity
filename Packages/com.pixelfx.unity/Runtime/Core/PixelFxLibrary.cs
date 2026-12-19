@@ -330,6 +330,7 @@ namespace PixelFx
         public const string Petrified = "status/petrified";
         public const string Poisoned = "status/poisoned";
         public const string Rage = "status/rage";
+        public const string Sleep = "status/sleep";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1386,6 +1387,16 @@ namespace PixelFx
                 UsesProjectedActorMask = true,
                 UsesBackActorMask = true,
                 ActorReplacement = ActorReplacementMode.WithEffect,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Sleep, "Sleep", "Status", 3, 12f / 30, (float)SleepEffect.Period,
+                (SleepEffect.Width, SleepEffect.Height, SleepEffect.OriginX, SleepEffect.OriginY),
+                SleepEffect.CreateRenderer,
+                0x1a1636, 0x3c3a7a, 0x6f78c8, 0xa9b8f0, 0xdfe6ff, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = SleepEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

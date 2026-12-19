@@ -167,6 +167,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Petrified")) PlayGroundEffect(PixelFxLibrary.Petrified, groundY: -1f, scale: 32f / 18f);
             if (GUILayout.Button("Poisoned")) PlayGroundEffect(PixelFxLibrary.Poisoned, groundY: -1f, scale: 32f / 18f);
             if (GUILayout.Button("Rage")) PlayGroundEffect(PixelFxLibrary.Rage, groundY: -1f, scale: 32f / 18f);
+            if (GUILayout.Button("Sleep")) PlayGroundEffect(PixelFxLibrary.Sleep, groundY: -1f, scale: 32f / 18f);
             if (GUILayout.Button("Frost Nova")) PlayGroundEffect(PixelFxLibrary.FrostNova, groundY: -1f);
             if (GUILayout.Button("Ice Spikes")) PlayGroundEffect(PixelFxLibrary.IceSpikes, groundY: -1f);
             if (GUILayout.Button("Ice Shatter")) PlayGroundEffect(PixelFxLibrary.IceShatter, groundY: -1f);
@@ -700,6 +701,7 @@ namespace PixelFx.Samples
                     effect == PixelFxLibrary.SignalFlare || effect == PixelFxLibrary.MagicMissile ||
                     effect == PixelFxLibrary.PistolShot || effect == PixelFxLibrary.ShotgunBlast ||
                     effect == PixelFxLibrary.SmgBurst ||
+                    effect == PixelFxLibrary.Sleep ||
                     effect == PixelFxLibrary.Thrust || effect == PixelFxLibrary.Uppercut || effect == PixelFxLibrary.WhipCrack
                         ? PixelFxLayer.Upper : PixelFxLayer.Middle, follow: false)
             });

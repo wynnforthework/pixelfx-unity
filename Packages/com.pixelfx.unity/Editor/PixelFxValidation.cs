@@ -69,6 +69,7 @@ namespace PixelFx.Editor
             ValidatePetrified();
             ValidatePoisoned();
             ValidateRage();
+            ValidateSleep();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -806,6 +807,23 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateSleep()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Sleep, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: true);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var opening = Frame(0);
+            Check(!timeline.IsLayered(PixelFxStage.Single) && Frame(12, PixelFxRenderPass.Back).All(b => b == 0),
+                "Sleep uses only the foreground");
+            Check(!opening.SequenceEqual(Frame(12)) && opening.SequenceEqual(Frame(72)),
+                "Sleep letters grow and loop");
         }
 
         private static void ValidateRage()
