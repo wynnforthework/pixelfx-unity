@@ -163,6 +163,7 @@ namespace PixelFx.Editor
             ValidateLootBeam();
             ValidatePotion();
             ValidatePowerStar();
+            ValidateXpOrb();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -900,6 +901,26 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateXpOrb()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.XpOrb, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(7);
+            var rear = Frame(7, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "XP Orb layers");
+            Check(!sample.SequenceEqual(Frame(53)) && sample.SequenceEqual(Frame(7)),
+                "XP Orb animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(54)), "XP Orb loop seam");
+            Check(!Frame(0).SequenceEqual(Frame(27)), "XP Orb opposite tail directions at the crossing");
+            Check(!rear.SequenceEqual(Frame(34, PixelFxRenderPass.Back)), "XP Orb moving pool and shadow");
         }
 
         private static void ValidatePowerStar()
