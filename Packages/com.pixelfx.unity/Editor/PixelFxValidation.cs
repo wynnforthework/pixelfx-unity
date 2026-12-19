@@ -91,6 +91,7 @@ namespace PixelFx.Editor
             ValidateDamageNumber();
             ValidateExclamation();
             ValidateHealthBarHit();
+            ValidateHeartLost();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -828,6 +829,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateHeartLost()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.HeartLost, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(19);
+            Check(sample.Any(b => b != 0) && Frame(19, PixelFxRenderPass.Back).All(b => b == 0),
+                "Heart Lost foreground");
+            Check(!sample.SequenceEqual(Frame(44)) && sample.SequenceEqual(Frame(19)),
+                "Heart Lost animation and rewind");
+            Check(!Frame(0).SequenceEqual(Frame(12)) && Frame(34).Any(b => b != 0)
+                && Frame(44).All(b => b == 0), "Heart Lost crack, empty socket and fade");
         }
 
         private static void ValidateHealthBarHit()

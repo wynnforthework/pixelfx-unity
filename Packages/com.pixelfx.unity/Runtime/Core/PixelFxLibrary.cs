@@ -362,6 +362,7 @@ namespace PixelFx
         public const string DamageNumber = "ui/damage-number";
         public const string Exclamation = "ui/exclamation";
         public const string HealthBarHit = "ui/health-bar-hit";
+        public const string HeartLost = "ui/heart-lost";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1609,6 +1610,14 @@ namespace PixelFx
                 0x1a0508, 0x4a0b12, 0x8c1420, 0xd42a2e, 0xff5a4a, 0xff9a86, 0xffd8cc, 0xffffff)
             {
                 CreateLayerRenderer = HealthBarHitEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(HeartLost, "Heart Lost", "UI", 5, 19f / 30, (float)HeartLostEffect.Period,
+                (HeartLostEffect.Width, HeartLostEffect.Height, HeartLostEffect.OriginX, HeartLostEffect.OriginY),
+                HeartLostEffect.CreateRenderer,
+                0x1a0508, 0x4a0b12, 0x8c1420, 0xd42a2e, 0xff5a4a, 0xff9a86, 0xffd8cc, 0xffffff)
+            {
+                CreateLayerRenderer = HeartLostEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
