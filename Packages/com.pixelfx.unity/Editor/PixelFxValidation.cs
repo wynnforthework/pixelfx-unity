@@ -32,6 +32,7 @@ namespace PixelFx.Editor
             ValidateHologram();
             ValidateJetpack();
             ValidateLaserGrid();
+            ValidateScanner();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -611,6 +612,29 @@ namespace PixelFx.Editor
                     "Hologram split bands");
                 Check(!start.SequenceEqual(Frame(119)) && start.SequenceEqual(Frame(120))
                     && first.SequenceEqual(Frame(28)), "Hologram rotation, loop and rewind");
+            }
+        }
+
+        private static void ValidateScanner()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.Scanner, null, context, previewActor: true);
+                Check(timeline.Duration == 3.2f && timeline.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Scanner duration and surfaces");
+                if (quality == PixelFxQuality.Off) continue;
+                using var surface = new PixelFxSurface(timeline, false);
+                Color32 Pixel(int frame, int x, int y)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1);
+                    return surface.Texture.GetPixels32()[(77 - y) * 112 + x];
+                }
+
+                // Reference samples at seed 22, using the stock actor and top-left coordinates.
+                Check(Pixel(9, 26, 16).r == 255 && Pixel(30, 42, 37).r == 255, "Scanner lock and scan line");
+                Check(Pixel(53, 67, 18).r == 255 && Pixel(53, 92, 31).g == 255, "Scanner OK readout");
+                Check(Pixel(95, 67, 18).a == 0 && Pixel(30, 65, 31).g == 240, "Scanner release and rewind");
             }
         }
 

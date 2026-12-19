@@ -14,6 +14,7 @@ namespace PixelFx
             : base(1, default, 0, sparks) => this.period = period;
 
         protected override void ResetEmission() => births.Clear();
+        internal void ClearBirths() => births.Clear();
 
         internal void Spark(double born, double x, double y, double vx, double vy, double life) =>
             Add(Kind.Spark, born, x, y, vx, vy, life, 0, 1);

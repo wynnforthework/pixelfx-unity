@@ -18,6 +18,7 @@ namespace PixelFx.Samples
         private Texture2D actorTexture;
         private float layeredTime;
         private bool animateGlitch;
+        private bool animateScanner;
         private bool animateField;
         private bool animateFireballActors;
         private bool animateDash;
@@ -109,6 +110,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Implosion")) Play(PixelFxLibrary.Implosion);
             if (GUILayout.Button("Cartoon POW")) Play(PixelFxLibrary.CartoonPow);
             if (GUILayout.Button("Glitch")) PlayGlitch();
+            if (GUILayout.Button("Scanner")) PlayScanner();
             if (GUILayout.Button("Hit Flash")) PlayHitFlash();
             if (GUILayout.Button("Divine Shield")) PlayActorBuff(PixelFxLibrary.DivineShield);
             if (GUILayout.Button("Blessing")) PlayActorBuff(PixelFxLibrary.Blessing);
@@ -657,6 +659,35 @@ namespace PixelFx.Samples
             current.Completed += _ => HideActors();
         }
 
+        private void PlayScanner()
+        {
+            current?.Stop();
+            HideActors();
+            EnsureActors();
+            caster.enabled = true;
+            animateScanner = true;
+            layeredTime = 0;
+            MoveScannerActor();
+            var settings = PixelFxLibrary.Get(PixelFxLibrary.Scanner).Defaults();
+            settings.scale = 32f / 18;
+            current = player.Play(PixelFxLibrary.Scanner, settings, new PixelFxContext
+            {
+                Binding = new PixelFxActorBinding(caster, PixelFxLayer.Upper)
+            });
+            current.Completed += _ => HideActors();
+        }
+
+        private void MoveScannerActor()
+        {
+            // The rigid Demo sprite straightens at lock and tilts at OK.
+            float t = layeredTime;
+            float release = Mathf.Clamp01((2.8f - t) / 0.3f);
+            float stretch = t >= 0.3f && t < 1.85f ? 1f / 36 : 0;
+            caster.transform.localScale = new Vector3(1, 1 + stretch, 1);
+            caster.transform.localRotation = Quaternion.Euler(0, 0, t >= 1.85f ? 5 * release : 0);
+            caster.transform.position = transform.position + new Vector3(3.3f, stretch, 0);
+        }
+
         private void PlayGlitch()
         {
             current?.Stop();
@@ -739,6 +770,12 @@ namespace PixelFx.Samples
                 projectileAnchor.position = transform.position + Vector3.right * (6 * Mathf.Clamp01(projectileTime / current.Duration));
                 return;
             }
+            if (animateScanner)
+            {
+                layeredTime += Time.deltaTime;
+                MoveScannerActor();
+                return;
+            }
             if (animateGlitch)
             {
                 layeredTime += Time.deltaTime;
@@ -804,12 +841,13 @@ namespace PixelFx.Samples
 
         private void HideActors()
         {
-            if ((animateField || animateGlitch) && caster != null)
+            if ((animateField || animateGlitch || animateScanner) && caster != null)
             {
                 caster.transform.localScale = Vector3.one;
                 caster.transform.localRotation = Quaternion.identity;
             }
             animateGlitch = false;
+            animateScanner = false;
             animateField = false;
             animateFireballActors = false;
             animateDash = false;

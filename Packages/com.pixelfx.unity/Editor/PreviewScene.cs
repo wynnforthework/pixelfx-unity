@@ -162,7 +162,7 @@ namespace PixelFx.Editor
                         if (actorIsTarget) context.Hits = new[] { new PixelFxHit(destination, 1, middle) };
                         else context.Binding = upper;
                     }
-                    else if (id == PixelFxLibrary.Glitch)
+                    else if (id == PixelFxLibrary.Glitch || id == PixelFxLibrary.Scanner)
                         context.Binding = new PixelFxActorBinding(actorRenderer, PixelFxLayer.Upper);
                     else if (!staged)
                         context.Binding = hitFlash || id == PixelFxLibrary.DashStrike || id == PixelFxLibrary.PistolShots

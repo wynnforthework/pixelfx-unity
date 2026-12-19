@@ -251,6 +251,7 @@ namespace PixelFx
         public const string Hologram = "scifi/hologram";
         public const string Jetpack = "scifi/jetpack";
         public const string LaserGrid = "scifi/laser-grid";
+        public const string Scanner = "scifi/scanner";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -890,6 +891,15 @@ namespace PixelFx
                 0x1a0408, 0x4a0a12, 0x8a1020, 0xd01c2a, 0xff4a4a, 0xff9a90, 0xffe4e0, 0xffffff)
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Scanner, "Scanner", "Sci-Fi", 22, 1f, ScannerEffect.Period,
+                (ScannerEffect.Width, ScannerEffect.Height, ScannerEffect.OriginX, ScannerEffect.OriginY),
+                ScannerEffect.CreateRenderer,
+                0x03140a, 0x06301a, 0x0c5a2c, 0x16893e, 0x2cc256, 0x7cf08c, 0xd0ffd4, 0xffffff)
+            {
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                UsesProjectedActorMask = true,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
