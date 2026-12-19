@@ -391,6 +391,7 @@ namespace PixelFx
         public const string GodRays = "weather/god-rays";
         public const string Rain = "weather/rain";
         public const string ShootingStars = "weather/shooting-stars";
+        public const string Snow = "weather/snow";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1880,6 +1881,16 @@ namespace PixelFx
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = ShootingStarsEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Snow, "Snow", "Weather", 6, 117f / 30, (float)SnowEffect.Period,
+                (SnowEffect.Width, SnowEffect.Height, SnowEffect.OriginX, SnowEffect.OriginY),
+                SnowEffect.CreateRenderer,
+                0x0c1020, 0x161d36, 0x24304f, 0x3a4a72, 0x5f74a3, 0x93abd6, 0xcfe0fa, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = SnowEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

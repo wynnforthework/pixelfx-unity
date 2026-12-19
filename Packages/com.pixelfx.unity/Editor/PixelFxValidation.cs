@@ -116,6 +116,7 @@ namespace PixelFx.Editor
             ValidateGodRays();
             ValidateRain();
             ValidateShootingStars();
+            ValidateSnow();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -853,6 +854,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateSnow()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Snow, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(117);
+            var rear = Frame(117, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Snow layers");
+            Check(!sample.SequenceEqual(Frame(359)) && sample.SequenceEqual(Frame(117)),
+                "Snow animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(360)), "Snow loop seam");
         }
 
         private static void ValidateShootingStars()
