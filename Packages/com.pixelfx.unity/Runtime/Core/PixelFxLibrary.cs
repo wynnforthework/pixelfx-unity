@@ -336,6 +336,7 @@ namespace PixelFx
         public const string Blinds = "transitions/blinds";
         public const string BurnAway = "transitions/burn-away";
         public const string CrtOff = "transitions/crt-off";
+        public const string DiamondWipe = "transitions/diamond-wipe";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1450,6 +1451,14 @@ namespace PixelFx
                 0x060a14, 0x0e1a33, 0x1a3360, 0x2a5a9a, 0x4a8fd0, 0x8cc4f0, 0xd4ecff, 0xffffff)
             {
                 CreateLayerRenderer = CrtOffEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(DiamondWipe, "Diamond Wipe", "Transitions", 1, 13f / 30, (float)DiamondWipeEffect.Period,
+                (DiamondWipeEffect.Width, DiamondWipeEffect.Height, DiamondWipeEffect.OriginX, DiamondWipeEffect.OriginY),
+                DiamondWipeEffect.CreateRenderer,
+                0x140a26, 0x2b1252, 0x481c88, 0x6b2cc0, 0x9a48ec, 0xc684ff, 0xecc8ff, 0xffffff)
+            {
+                CreateLayerRenderer = DiamondWipeEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
