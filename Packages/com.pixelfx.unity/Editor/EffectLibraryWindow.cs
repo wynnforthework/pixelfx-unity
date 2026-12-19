@@ -624,7 +624,12 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.Bird)
+            if (selectedId == PixelFxLibrary.Butterfly)
+            {
+                DrawPalette("Wings", draft.palette, 0, 7);
+                DrawPalette("Spots", draft.palette, 7, 11);
+            }
+            else if (selectedId == PixelFxLibrary.Bird)
             {
                 DrawPalette("Plumage", draft.palette, 0, 7);
                 DrawPalette("Breast", draft.palette, 7, 11);

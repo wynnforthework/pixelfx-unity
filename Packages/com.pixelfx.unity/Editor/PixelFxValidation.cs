@@ -130,6 +130,7 @@ namespace PixelFx.Editor
             ValidateTimeStop();
             ValidateBat();
             ValidateBird();
+            ValidateButterfly();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -867,6 +868,26 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateButterfly()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Butterfly, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(35);
+            var rear = Frame(35, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.All(b => b == 0), "Butterfly layers");
+            Check(!sample.SequenceEqual(Frame(95)) && sample.SequenceEqual(Frame(35)),
+                "Butterfly animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(96)), "Butterfly loop seam");
+            Check(!Frame(0).SequenceEqual(Frame(2)) && !Frame(35).SequenceEqual(Frame(60)),
+                "Butterfly folded wings and flight");
         }
 
         private static void ValidateBird()
