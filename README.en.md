@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · **English**
 
-Procedural pixel art for Unity with **244 upstream effects** and one original effect, **Shuriken**. Preview and tune effects in the Effect Library, then play the same assets at runtime.
+Procedural pixel art for Unity with **244 upstream effects**. Preview effects, save variants or [create original effects](#create-an-original-effect) in the Effect Library, then play the same assets at runtime. Your scripts and assets stay in your game’s `Assets` folder across package upgrades.
 
 The sample project uses **Unity 2022.3.62f3**, which was used to verify installation, compilation, and editor preview.
 
@@ -10,12 +10,12 @@ The sample project uses **Unity 2022.3.62f3**, which was used to verify installa
 
 ![Heavy Cleave in upstream PixelFX and Unity](docs/media/heavy-cleave-unity-comparison.gif)
 
-| Heavy Cleave | Fireball Throw | Shuriken |
+| Heavy Cleave | Fireball Throw | Thunderclap |
 | --- | --- | --- |
-| ![Heavy Cleave slash and ground impact](docs/media/heavy-cleave.gif) | ![Fireball charge, flight, and impact](docs/media/fireball-throw.gif) | ![Spinning Shuriken with a particle trail](docs/media/shuriken.gif) |
+| ![Heavy Cleave slash and ground impact](docs/media/heavy-cleave.gif) | ![Fireball charge, flight, and impact](docs/media/fireball-throw.gif) | ![Lightning radiating from a shock ring](docs/media/thunderclap.gif) |
 
 <details>
-<summary>Browse all 245 built-in effects by category</summary>
+<summary>Browse all 244 built-in effects by category</summary>
 
 | Category | Count | Select a name to view its GIF |
 | --- | ---: | --- |
@@ -40,33 +40,42 @@ The sample project uses **Unity 2022.3.62f3**, which was used to verify installa
 | UI | 12 | [Achievement](docs/media/achievement.gif) · [Coin Collect](docs/media/coin-collect.gif) · [Combo Counter](docs/media/combo-counter.gif) · [Confetti](docs/media/confetti.gif) · [Countdown](docs/media/countdown.gif) · [Crit Number](docs/media/crit-number.gif) · [Damage Number](docs/media/damage-number.gif) · [Exclamation](docs/media/exclamation.gif) · [Health Bar Hit](docs/media/health-bar-hit.gif) · [Heart Lost](docs/media/heart-lost.gif) · [Level Up](docs/media/level-up.gif) · [Quest Complete](docs/media/quest-complete.gif) |
 | Water | 12 | [Bubbles](docs/media/bubbles.gif) · [Drip](docs/media/drip.gif) · [Fountain](docs/media/fountain.gif) · [Geyser](docs/media/geyser.gif) · [Rain Splash](docs/media/rain-splash.gif) · [Ripples](docs/media/ripples.gif) · [Splash](docs/media/splash.gif) · [Water Jet](docs/media/water-jet.gif) · [Water Orb](docs/media/water-orb.gif) · [Waterfall](docs/media/waterfall.gif) · [Wave Crash](docs/media/wave-crash.gif) · [Whirlpool](docs/media/whirlpool.gif) |
 | Weather | 12 | [Aurora](docs/media/aurora.gif) · [Blizzard](docs/media/blizzard.gif) · [Cherry Blossoms](docs/media/cherry-blossoms.gif) · [Clouds](docs/media/clouds.gif) · [Falling Leaves](docs/media/falling-leaves.gif) · [Fireflies](docs/media/fireflies.gif) · [Fog](docs/media/fog.gif) · [God Rays](docs/media/god-rays.gif) · [Rain](docs/media/rain.gif) · [Shooting Stars](docs/media/shooting-stars.gif) · [Snow](docs/media/snow.gif) · [Storm](docs/media/storm.gif) |
-| Original | 1 | [Shuriken](docs/media/shuriken.gif) |
 
 </details>
 
-## Open the demo
+## Install and run the demo
 
-Open the repository root in Unity and choose **Tools > PixelFX > Open Demo**. The menu imports the sample and offers **Update Demo Script** when the imported script differs from the package. After Unity compiles the script, open the menu again, enter Play Mode, and use the buttons to switch effects. The original **Open Heavy Cleave Demo** also remains available.
-
-**Install the full catalog**
-
-In an existing project, open **Window > Package Manager > + > Add package from disk** and select `Packages/com.pixelfx.unity/package.json` in this checkout. Import **PixelFX Demo** from the package’s **Samples** tab or open it from the Tools menu.
-
-**Install the original release**
-
-This Git URL targets the smaller `v0.1.0` release. To reproduce that version, choose **Add package from git URL**.
+In Unity, choose **Window > Package Manager > + > Add package from git URL** and paste the URL for the full catalog.
 
 ```text
-https://github.com/wynnforthework/pixelfx-unity.git?path=/Packages/com.pixelfx.unity#v0.1.0
+https://github.com/wynnforthework/pixelfx-unity.git?path=/Packages/com.pixelfx.unity#v1.0.0
 ```
 
-See the [migration checklist and validation records](docs/migration.md#latest-checkpoint) for the coverage of this checkout.
+- **Offline installation.** Download the `.tgz` attachment from [GitHub Releases](https://github.com/wynnforthework/pixelfx-unity/releases) and select **Add package from tarball**. To use a local checkout, choose **Add package from disk** and select `Packages/com.pixelfx.unity/package.json`.
+- **Upgrades.** For Git installs, change the tag at the end of the `com.pixelfx.unity` URL in `Packages/manifest.json`. Use `#v0.1.0` to reproduce the early, smaller catalog. If your project uses Shuriken, [read the migration notes](docs/authoring.md#upgrading-a-project-that-used-shuriken) and back up the scripts, assets and their `.meta` files before upgrading. If an old imported Demo still calls `PixelFxLibrary.Shuriken`, back it up and remove the old button or replace the sample script before upgrading to avoid a compile error.
+- **Demo.** Import **PixelFX Demo** from the package’s **Samples** tab or open the repository root in Unity. Choose **Tools > PixelFX > Open Demo**. If prompted to import or **Update Demo Script**, reopen the menu after compilation. Enter Play Mode to switch effects. **Open Heavy Cleave Demo** also shows Heavy Cleave on its own.
+
+GitHub Actions publishes one release per push to `main` that changes `Packages/com.pixelfx.unity/`, incrementing the patch number by default. Changes confined to docs or project `Assets` skip publication. Projects pinned to a tag stay on that version until you upgrade.
+
+## Create an original effect
+
+Use **Save As Variant** to change colors, speed or placement. For a new shape, motion or particle behavior, start with the basic template.
+
+1. Open **Tools > PixelFX > Effect Library** and click **+ New Effect**. Try the name `Storm Pulse` and ID `original/storm-pulse`. Set the category, canvas, pivot and duration.
+2. After Unity compiles, preview the glowing dot and expanding particles under **Originals**. Find `StormPulseEffect.cs` and `storm-pulse.asset` in `Assets/PixelFX/Originals/StormPulse/`. A fresh package install starts with an empty **Originals** list.
+3. Edit the generated C# file directly or select the original and click **Copy for AI**. Paste the result into Codex with a request like this one.
+
+   > Edit only the C# in this original’s folder. Shrink the dot for 0.2 seconds, then burst into a ring of blue arcs. Expose radius and particle count. Keep the arcs in Simplified. Scrubbing back to the same time with the same seed should give the same frame.
+
+4. After compilation, check the start, burst and final frame on the timeline. Save variations under `Assets/PixelFX/Variants/` to keep several looks.
+
+This repository ignores the Originals folder. Keep your own backup or version the originals, variants and corresponding `.meta` files in your game’s repository. Copy them together when moving between projects. The release package includes only official effects. [Authoring guide](docs/authoring.md#project-originals)
 
 ## Preview and author variants
 
 ![Unity Effect Library with the effect grid, playback timeline, and parameter controls](docs/media/effect-library.png)
 
-Open **Tools > PixelFX > Effect Library**. The dropdown beside the search box offers **All**, **Built-in** for upstream ports, **Variants** for saved variants, and **Originals** for effects authored in this package. Search the selected category by effect name, ID, category or variant name. Select a tile to play, pause, step or scrub its animation in Edit Mode. Tweaks affect the preview draft. **Save As Variant** creates an asset under `Assets`, switches to the **Variants** filter, and selects the new asset. **Update Variant** writes the draft back to the selected user asset and supports Undo. Distance, secondary target and quality are preview controls.
+Open **Tools > PixelFX > Effect Library**. The dropdown beside the search box offers **All**, **Built-in** for upstream ports, **Variants** for saved variants, and **Originals** for effects authored in your project. Search the selected category by effect name, ID, category or variant name. Select a tile to play, pause, step or scrub its animation in Edit Mode. Tweaks affect the preview draft. **Save As Variant** creates an asset under `Assets`, switches to the **Variants** filter, and selects the new asset. **Update Variant** writes the draft back to the selected user asset and supports Undo. Distance, secondary target and quality are preview controls.
 
 <details>
 <summary>Effect parameters, actor layers and demo notes</summary>
@@ -500,7 +509,7 @@ Click **Copy for AI** in the preview toolbar to copy the selected effect ID, ass
 
 ## Play from code
 
-Built-in effects and user variants both use `PixelFxVariant` assets. Select a card and click **Ping Asset** to locate its `.asset` in the Project window, then drag it into an Inspector field on a scene object or prefab. Built-in assets read the C# library defaults. User variants read their saved settings. Add a `PixelFxPlayer` and call `player.Play(effect, context)` for either asset. Playback by effect ID is also supported.
+Built-in effects, project originals and variants all use `PixelFxVariant` assets. Select a card and click **Ping Asset** to locate its `.asset` in the Project window, then drag it into an Inspector field on a scene object or prefab. Built-in effects and originals read the C# defaults. Variants read their saved settings. Add a `PixelFxPlayer` and call `player.Play(effect, context)`. You can also play a definition by ID, for example `player.Play("original/storm-pulse")`.
 
 ```csharp
 using PixelFx;
@@ -537,7 +546,19 @@ Click **Hit Flash** to see the actor flash white and red with an outline. Bind t
 
 Bind a character's `SpriteRenderer` with `PixelFxActorBinding`. Use `PixelFxContext.Binding` for a one-shot, `CastBinding` for the cast and each `PixelFxHit.Binding` for its impact. `Lower` defaults to the feet and draws behind the actor. `Middle` defaults to the body center and uses the effect's authored back and front passes. `Upper` defaults to the head and draws in front of the actor. Supply an anchor `Transform` to place a foreground impact at the body. Bindings follow the actor by default. Set `follow: false` to use the position at playback start. See the [authoring guide](docs/authoring.md#actor-relative-effect-layers).
 
-## Migration progress
+## Editor and runtime performance
+
+**Effect Library** requests visible tiles first. After scrolling pauses for 80 ms it processes up to two thumbnails per update. The 4 ms budget is soft because an individual simulation can take longer. It keeps up to 96 textures in memory and caches pixels under `Library/PixelFX/Thumbnails/`.
+
+| Initial grid preparation | Previous | v1.0.0 |
+| --- | ---: | ---: |
+| Built-in, 244 entries, first open | 3,254 ms | 67 ms |
+| Built-in, 244 entries, reopen | 1,876 ms | 3.31 ms |
+| All, 1,000 entries, reopen | 7,564 ms | 2.71 ms |
+
+Windows, Unity 2022.3.62f3 without graphics, Ryzen 5 5600, 16 GB RAM. The fixture had 244 built-ins and 756 synthetic variants. Timings cover window initialization through the first thumbnail requests, excluding IMGUI drawing, actor rendering and deferred loading. The two-column view requested 16 thumbnails including prefetch, about 1.13 MiB of raw pixels. All 16 came from disk on reopen.
+
+**Runtime playback**
 
 On Unity 2022.3.62f3 Windows editor in headless batch mode, Heavy Cleave averaged the following CPU work per 30 FPS effect sample. Texture submission measures the CPU call without a graphics device.
 
@@ -552,12 +573,12 @@ On Unity 2022.3.62f3 Windows editor in headless batch mode, Heavy Cleave average
 
 The measured playback samples allocated 0 managed bytes after initialization. The editor command **Tools > PixelFX > Measure Quality (1, 10, 30)** repeats this benchmark.
 
-### Upstream checklist
+## Migration progress
 
-All **244 / 244** effects from `patch-gg/pixelfx@5294518` across 21 categories passed the repository’s migration checks. The original Shuriken is counted separately. See the [evidence, visual differences and follow-up checks](docs/migration.md#latest-checkpoint).
+All **244 / 244** effects from `patch-gg/pixelfx@5294518` across 21 categories passed the repository’s migration checks. The 245th entry in the historical tests was a project original. See the [evidence, visual differences and follow-up checks](docs/migration.md#latest-checkpoint).
 
 - [x] Runtime playback, library preview, serialized variants, and quality levels
-- [x] Heavy Cleave and original Shuriken
+- [x] Heavy Cleave and its standalone demo
 - [x] Fireball Throw with spatial cast, travel, and multiple impacts
 - [x] Reuse the upstream charge, projectile, and blast in Fireball Throw and compare all three stages
 - [x] Port melee, impacts and chained moves
@@ -569,6 +590,6 @@ All **244 / 244** effects from `patch-gg/pixelfx@5294518` across 21 categories p
 
 ## Authoring and license
 
-Find each effect by its ID under `Packages/com.pixelfx.unity/Runtime/`. For example, `moves/fireball-throw` maps to [Effects/moves/fireball-throw](Packages/com.pixelfx.unity/Runtime/Effects/moves/fireball-throw). Each effect keeps its drawing code, particles, dedicated stages, and helpers in its own folder. Shared playback, variants, and the registry live in `Core/`. Painter and texture code live in `Rendering/`.
+Keep project originals under `Assets/PixelFX/Originals/`. Find each official effect by its ID under `Packages/com.pixelfx.unity/Runtime/Effects/`. For example, `moves/fireball-throw` maps to [Effects/moves/fireball-throw](Packages/com.pixelfx.unity/Runtime/Effects/moves/fireball-throw). Each effect keeps its drawing code, particles, dedicated stages, and helpers in its own folder. Shared playback, variants, and the registry live in `Core/`. Painter and texture code live in `Rendering/`.
 
 Runtime and editor code are MIT licensed. Credits for the upstream recipes are included in the package's license and notices. [Authoring guide](docs/authoring.md) · [Codex skill](skills/pixelfx-unity/SKILL.md)

@@ -16,7 +16,7 @@ The next maintenance step is an interactive review of the actor and motion notes
 2. Use a checkout of the pinned upstream revision. The source for each ID is `src/fx/<effect-id>.js`. Follow the [authoring guide](authoring.md) and [repository skill](../skills/pixelfx-unity/SKILL.md). Record the effect's layering requirements in the active queue entry before coding.
 3. Set the queue status to **In progress** before starting. After implementation, record any unfinished step, dependency, or validation failure directly in the queue before stopping.
 4. Run `PixelFx.Editor.PixelFxValidation.Run` in Unity 2022.3 and compare representative Full frames against the pinned JavaScript source at the same seed and 30 FPS. Check anchor, duration, the library preview, asset playback, and the Simplified and Off quality levels.
-5. Check a catalog entry when it passes. Store the seed, comparison frames and any intentional differences in the completed entry or a linked evidence file. Update both README totals to match the checked entries. The original Shuriken belongs outside the upstream count.
+5. Check a catalog entry when it passes. Store the seed, comparison frames and any intentional differences in the completed entry or a linked evidence file. Update both README totals to match the checked entries. Keep project originals and saved variants outside the upstream count.
 6. Follow [the commit rules](../skills/pixelfx-unity/SKILL.md#commit-each-verified-step). Commit the verified port, its evidence and the updated queue together before starting the next effect. Review the staged diff and check `git status --short` after committing.
 
 An unchecked entry without a queue note is pending. Keep upcoming batches small enough to leave a verified checkpoint between them.
@@ -270,12 +270,18 @@ Use the [Lower, Middle and Upper authoring convention](authoring.md#actor-relati
 
 ## Latest checkpoint
 
-**244 / 244 verified** (100%) in Unity 2022.3.62f3 on Windows. All 21 upstream categories are complete. The original Shuriken brings the library to 245 built-in assets. No upstream ID is pending or blocked.
+**244 / 244 verified** (100%) in Unity 2022.3.62f3 on Windows. All 21 upstream categories are complete. No upstream ID is pending or blocked.
+
+The v1.0.0 package contains the 244 upstream definitions. [Project originals](authoring.md#project-originals) live under `Assets/PixelFX/Originals/` and register separately. Check the official count using **Built-in**. **All** also includes project originals and variants.
+
+### Historical migration validation at 23bef62
+
+The following results and CSV describe the catalog at the end of the upstream port. That checkout contained **245 assets** including the original Shuriken. This accounts for the extra row in the historical results. For projects that used it, see [upgrade instructions](authoring.md#upgrading-a-project-that-used-shuriken).
 
 | Check | Result |
 | --- | --- |
-| Implemented | The 244 checked IDs exactly match the category effect files at the pinned revision. The registry and default assets match those IDs plus `original/shuriken`. |
-| Compiled | The isolated project compiled the package and imported Demo. The package source and built-in assets in the test copy matched this checkout. |
+| Implemented | The 244 checked IDs exactly matched the category effect files at the pinned revision. The registry and default assets matched those IDs plus `original/shuriken`. |
+| Compiled | The isolated project compiled the package and imported Demo. The package source and built-in assets in the test copy matched that checkout. |
 | Editor and runtime | `PixelFx.Editor.PixelFxValidation.Run` passed, including thumbnails, backwards seeking, built-in asset vs. ID playback and variant persistence. |
 | Play Mode | [245 assets × 3 qualities](validation/catalog-play-mode.csv) passed 735 natural completions and 735 explicit stops. |
 | Visual acceptance | 243 individual records below and [Fireball Throw](#fireball-throw-comparison) document seeded comparisons, adaptations and any remaining differences. See the [Chinese](../README.md) and [English](../README.en.md) GIF indexes. |

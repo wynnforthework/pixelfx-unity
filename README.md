@@ -2,7 +2,7 @@
 
 **简体中文** · [English](README.en.md)
 
-Unity 程序化像素特效包，包含 **244 个上游移植特效**和原创手里剑 **Shuriken**。在 Effect Library 中预览、调参和保存变体，运行时用同一套资产播放。
+Unity 程序化像素特效包，包含 **244 个上游移植特效**。在 Effect Library 中预览、调参、保存变体或[创建原创特效](#创建原创特效)，运行时用同一套资产播放。原创脚本和资产保存在游戏项目的 `Assets` 下，升级包时可以继续使用。
 
 样例工程使用 **Unity 2022.3.62f3**，安装、编译和编辑器预览均在此版本验证。
 
@@ -10,13 +10,12 @@ Unity 程序化像素特效包，包含 **244 个上游移植特效**和原创�
 
 ![重劈的上游与 Unity 画面对照](docs/media/heavy-cleave-unity-comparison.gif)
 
-
-| Heavy Cleave（重劈） | Fireball Throw（火球投掷） | Shuriken（手里剑） |
+| Heavy Cleave（重劈） | Fireball Throw（火球投掷） | Thunderclap（雷霆冲击） |
 | --- | --- | --- |
-| ![重劈斩击与地面冲击](docs/media/heavy-cleave.gif) | ![火球蓄力、飞行与爆炸](docs/media/fireball-throw.gif) | ![旋转飞行的手里剑与粒子拖尾](docs/media/shuriken.gif) |
+| ![重劈斩击与地面冲击](docs/media/heavy-cleave.gif) | ![火球蓄力、飞行与爆炸](docs/media/fireball-throw.gif) | ![电弧从冲击环向外迸发](docs/media/thunderclap.gif) |
 
 <details>
-<summary>按类别查看 245 个内置特效动图</summary>
+<summary>按类别查看 244 个内置特效动图</summary>
 
 | 类别 | 数量 | 点击名称查看 GIF |
 | --- | ---: | --- |
@@ -41,27 +40,36 @@ Unity 程序化像素特效包，包含 **244 个上游移植特效**和原创�
 | 界面 | 12 | [Achievement（成就解锁）](docs/media/achievement.gif) · [Coin Collect（金币收集）](docs/media/coin-collect.gif) · [Combo Counter（连击计数）](docs/media/combo-counter.gif) · [Confetti（礼花彩纸）](docs/media/confetti.gif) · [Countdown（起跑倒计时）](docs/media/countdown.gif) · [Crit Number（暴击数字）](docs/media/crit-number.gif) · [Damage Number（伤害数字）](docs/media/damage-number.gif) · [Exclamation（惊叹号）](docs/media/exclamation.gif) · [Health Bar Hit（血条受击）](docs/media/health-bar-hit.gif) · [Heart Lost（心形碎裂）](docs/media/heart-lost.gif) · [Level Up（升级）](docs/media/level-up.gif) · [Quest Complete（任务完成）](docs/media/quest-complete.gif) |
 | 水 | 12 | [Bubbles（水下气泡）](docs/media/bubbles.gif) · [Drip（岩尖滴水）](docs/media/drip.gif) · [Fountain（石池喷泉）](docs/media/fountain.gif) · [Geyser（间歇泉）](docs/media/geyser.gif) · [Rain Splash（雨滴溅水）](docs/media/rain-splash.gif) · [Ripples（涟漪）](docs/media/ripples.gif) · [Splash（落水飞溅）](docs/media/splash.gif) · [Water Jet（高压水流）](docs/media/water-jet.gif) · [Water Orb（悬浮水球）](docs/media/water-orb.gif) · [Waterfall（瀑布）](docs/media/waterfall.gif) · [Wave Crash（浪花拍岸）](docs/media/wave-crash.gif) · [Whirlpool（漩涡）](docs/media/whirlpool.gif) |
 | 天气 | 12 | [Aurora（极光）](docs/media/aurora.gif) · [Blizzard（暴风雪）](docs/media/blizzard.gif) · [Cherry Blossoms（樱花飘落）](docs/media/cherry-blossoms.gif) · [Clouds（月夜云层）](docs/media/clouds.gif) · [Falling Leaves（秋叶飘落）](docs/media/falling-leaves.gif) · [Fireflies（萤火虫）](docs/media/fireflies.gif) · [Fog（月夜薄雾）](docs/media/fog.gif) · [God Rays（斜射光束）](docs/media/god-rays.gif) · [Rain（斜雨）](docs/media/rain.gif) · [Shooting Stars（流星雨）](docs/media/shooting-stars.gif) · [Snow（飘雪）](docs/media/snow.gif) · [Storm（雷暴）](docs/media/storm.gif) |
-| 原创 | 1 | [Shuriken（手里剑）](docs/media/shuriken.gif) |
 
 </details>
 
 ## 安装与运行样例
 
-克隆仓库后，用 Unity 打开仓库根目录，选择 **Tools > PixelFX > Open Demo**。菜单会导入样例，并在已导入的脚本与包内版本不同时提供 **Update Demo Script**。等 Unity 编译完成后再打开菜单，进入 Play Mode 即可用按钮切换特效。也可以通过 **Open Heavy Cleave Demo** 打开原有的重劈样例。
-
-**安装完整特效库**
-
-在已有的 Unity 项目中，打开 **Window > Package Manager > + > Add package from disk**，选择当前检出目录下的 `Packages/com.pixelfx.unity/package.json`。在该包的 **Samples** 标签页导入 **PixelFX Demo**，或从 Tools 菜单打开样例。
-
-**安装历史版本**
-
-下面的 Git URL 固定到早期版本 `v0.1.0`，只包含首版内容。要复现该版本，请选择 **Add package from git URL**。
+在 Unity 中打开 **Window > Package Manager > + > Add package from git URL**，粘贴完整库的安装地址。
 
 ```text
-https://github.com/wynnforthework/pixelfx-unity.git?path=/Packages/com.pixelfx.unity#v0.1.0
+https://github.com/wynnforthework/pixelfx-unity.git?path=/Packages/com.pixelfx.unity#v1.0.0
 ```
 
-当前检出版本的覆盖范围见[移植清单与验收记录](docs/migration.md#latest-checkpoint)。
+- **离线安装**　从 [GitHub Releases](https://github.com/wynnforthework/pixelfx-unity/releases) 下载版本附件中的 `.tgz`，在 Package Manager 选择 **Add package from tarball**。从本地源码安装时，选择 **Add package from disk** 并指定 `Packages/com.pixelfx.unity/package.json`。
+- **升级**　Git 安装的项目可在 `Packages/manifest.json` 中把 `com.pixelfx.unity` 地址末尾的版本标签换成目标版本。需要复现早期小型库时用 `#v0.1.0`。旧项目用过手里剑的，请先阅读[迁移说明](docs/authoring.md#upgrading-a-project-that-used-shuriken)，备份脚本、资产与对应的 `.meta`。旧 Demo 如果仍在使用 `PixelFxLibrary.Shuriken`，升级前请备份并移除旧按钮或替换为当前样例脚本，以免编译报错。
+- **运行样例**　在包的 **Samples** 页导入 **PixelFX Demo**，或用 Unity 打开仓库根目录。选择 **Tools > PixelFX > Open Demo**，如果菜单提示导入或 **Update Demo Script**，完成编译后再次打开，进入 Play Mode 切换特效。**Open Heavy Cleave Demo** 可单独演示重劈。
+
+向 `main` 推送 `Packages/com.pixelfx.unity/` 的变更时，GitHub Actions 每次推送发布一个版本，默认递增补丁号。只改文档或项目 `Assets` 时跳过发布。已固定版本的项目可自行选择升级时间。
+
+## 创建原创特效
+
+调整已有特效的颜色、播放速度或摆放时，直接用 **Save As Variant**。需要自己定义形状、运动和粒子时，从基础模板开始。
+
+1. 打开 **Tools > PixelFX > Effect Library**，点击 **+ New Effect**。例如名称填 `Storm Pulse`，ID 用 `original/storm-pulse`，选择类别，设置画布、锚点和时长。
+2. Unity 编译后，在 **Originals** 中预览模板的光点与扩散粒子。脚本 `StormPulseEffect.cs` 和默认资产 `storm-pulse.asset` 位于 `Assets/PixelFX/Originals/StormPulse/`。首次安装时 **Originals** 为空。
+3. 选中原创并点 **Copy for AI**，将复制的内容和下方这类需求一起粘贴到 Codex。也可以直接编辑生成的 C# 脚本。
+
+   > 只修改这个原创目录中的 C#。让光点先收缩 0.2 秒，再炸开成一圈蓝色电弧。开放半径和粒子数量两个参数，简化档保留电弧。固定种子时，来回拖动时间轴应看到相同画面。
+
+4. 回到 Unity 等待编译，在时间轴上检查起始、爆发与结束画面。要保留多种调参结果，可以将变体保存到 `Assets/PixelFX/Variants/`。
+
+本仓库默认忽略原创目录。请在自己的游戏项目中备份或提交原创、变体和对应的 `.meta`，跨项目复用时一起复制。发布包仅包含官方特效。[原创制作规范](docs/authoring.md#project-originals)
 
 ## 预览与保存变体
 
@@ -501,7 +509,7 @@ player.Play(PixelFxLibrary.Glitch, context: new PixelFxContext
 
 ## 在代码中播放特效
 
-内置特效和用户变体都可以作为 `PixelFxVariant` 资产使用。选中卡片后点 **Ping Asset**，在 Project 窗口定位对应的 `.asset`，再拖到场景或 Prefab 的 Inspector 字段。内置资产读取 C# 注册表中的默认参数，变体资产读取保存的参数。添加 `PixelFxPlayer` 后，两者都用 `player.Play(effect, context)`。也支持用特效 ID 播放。
+内置特效、项目原创和变体都使用 `PixelFxVariant` 资产。选中卡片后点 **Ping Asset**，在 Project 窗口定位对应的 `.asset`，再拖到场景或 Prefab 的 Inspector 字段。本体读取 C# 定义的默认参数，变体读取保存的参数。添加 `PixelFxPlayer` 后，统一调用 `player.Play(effect, context)`。也可以按 ID 播放本体，例如 `player.Play("original/storm-pulse")`。
 
 ```csharp
 using PixelFx;
@@ -542,10 +550,10 @@ public sealed class FireballExample : MonoBehaviour
 
 ## 移植进度
 
-以 `patch-gg/pixelfx@5294518` 为基准，21 个类别的 **244 / 244** 个上游特效均已通过仓库约定的移植验收。原创手里剑单独计数。[查看逐项验收证据、画面差异与待复看事项](docs/migration.md#latest-checkpoint)。
+以 `patch-gg/pixelfx@5294518` 为基准，21 个类别的 **244 / 244** 个上游特效均已通过仓库约定的移植验收。历史测试中的第 245 项是项目原创，单独计数。[查看逐项验收证据、画面差异与待复看事项](docs/migration.md#latest-checkpoint)。
 
 - [x] 运行时播放、特效库预览、变体持久化和质量档
-- [x] 移植 Heavy Cleave，制作原创 Shuriken
+- [x] 移植 Heavy Cleave 并提供单段播放样例
 - [x] 实现 Fireball Throw 的施法、按距离飞行与多目标命中
 - [x] 复用上游蓄力、弹体和爆炸实现 Fireball Throw，并完成三阶段画面对照
 - [x] 移植近战、命中和组合动作特效
@@ -556,6 +564,18 @@ public sealed class FireballExample : MonoBehaviour
 - [ ] 添加可复用的动作时序
 
 ## 性能数据
+
+**Effect Library** 在窗口打开时优先准备可见卡片。停止滚动 80 毫秒后分批补图，每次最多两张，4 毫秒为调度预算，单张复杂特效可能超时。最近 96 张缩略图缓存在内存中，磁盘缓存位于 `Library/PixelFX/Thumbnails/`。
+
+| 首屏数据准备 | 优化前 | v1.0.0 |
+| --- | ---: | ---: |
+| Built-in，244 项首次打开 | 3,254 ms | 67 ms |
+| Built-in，244 项再次打开 | 1,876 ms | 3.31 ms |
+| All，1,000 项再次打开 | 7,564 ms | 2.71 ms |
+
+Windows，Unity 2022.3.62f3 无图形编辑器，Ryzen 5 5600，16 GB 内存。测试工程包含 244 个官方效果和 756 个模拟变体。计时范围从创建窗口到发出首屏缩略图请求，未包含 IMGUI 绘制、角色渲染及异步加载。双列视口含预取共 16 张图，约 1.13 MiB 原始像素。再次打开时 16 张均命中磁盘缓存。
+
+**运行时播放**
 
 在 Windows 上使用 Unity 2022.3.62f3 无图形批处理模式测试 Heavy Cleave。下表为特效以 30 FPS 采样时，每次采样的平均 CPU 耗时。纹理提交列记录无图形设备时提交调用的 CPU 耗时。
 
@@ -572,6 +592,6 @@ public sealed class FireballExample : MonoBehaviour
 
 ## 制作规范与许可
 
-在 `Packages/com.pixelfx.unity/Runtime/` 下按特效 ID 找实现。例如 `moves/fireball-throw` 对应 [Effects/moves/fireball-throw](Packages/com.pixelfx.unity/Runtime/Effects/moves/fireball-throw)。每个特效的绘制代码、粒子、专用阶段和辅助代码集中在自己的目录。共用的播放、变体和注册表位于 `Core/`，画笔和纹理处理位于 `Rendering/`。
+项目原创在 `Assets/PixelFX/Originals/` 中维护。官方特效按 ID 存放在 `Packages/com.pixelfx.unity/Runtime/Effects/` 中。例如 `moves/fireball-throw` 对应 [Effects/moves/fireball-throw](Packages/com.pixelfx.unity/Runtime/Effects/moves/fireball-throw)。每个特效的绘制代码、粒子、专用阶段和辅助代码集中在自己的目录。共用的播放、变体和注册表位于 `Core/`，画笔和纹理处理位于 `Rendering/`。
 
 运行时和编辑器代码采用 MIT 许可。包内的许可和署名文件记录了上游特效代码的归属。[特效制作规范](docs/authoring.md) · [Codex 技能](skills/pixelfx-unity/SKILL.md)
