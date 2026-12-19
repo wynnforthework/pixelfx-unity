@@ -717,6 +717,9 @@ namespace PixelFx.Editor
                     draft.height = EditorGUILayout.Slider("Muzzle Height (px)", draft.height,
                         CannonShotEffect.MinHeight, CannonShotEffect.MaxHeight);
                     break;
+                case PixelFxLibrary.CoinDrop:
+                    draft.coinCount = EditorGUILayout.IntSlider("Coins", draft.coinCount, 1, CoinDropEffect.MaxCount);
+                    break;
                 case PixelFxLibrary.BulletTracer:
                     draft.tracerLength = EditorGUILayout.Slider("Trail Length (px)", draft.tracerLength,
                         BulletTracerEffect.MinLength, BulletTracerEffect.MaxLength);

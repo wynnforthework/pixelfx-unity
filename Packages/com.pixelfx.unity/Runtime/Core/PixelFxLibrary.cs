@@ -80,6 +80,12 @@ namespace PixelFx
             if (Id == PixelFxLibrary.NecroSkulls) result.stonePalette = NecroSkullsEffect.BonePalette();
             if (Id == PixelFxLibrary.Eclipse) result.glowPalette = EclipseEffect.PearlPalette();
             if (Id == PixelFxLibrary.SoulDrain) result.glowPalette = SoulDrainEffect.SoulPalette();
+            if (Id == PixelFxLibrary.CoinDrop)
+                result.cloudPalette = new Color[]
+                {
+                    new Color32(0x3a, 0x34, 0x50, 255), new Color32(0x6c, 0x66, 0x88, 255),
+                    new Color32(0xa8, 0xa2, 0xc0, 255), new Color32(0xdc, 0xd8, 0xea, 255),
+                };
             if (Id == PixelFxLibrary.TractorBeam)
             {
                 result.steelPalette = TractorBeamEffect.HullPalette();
@@ -280,6 +286,7 @@ namespace PixelFx
         public const string ShadowTendrils = "shadow/shadow-tendrils";
         public const string SoulDrain = "shadow/soul-drain";
         public const string VoidOrb = "shadow/void-orb";
+        public const string CoinDrop = "spawn/coin-drop";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1096,6 +1103,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = VoidOrbEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(CoinDrop, "Coin Drop", "Spawn", 23, 11f / 30, CoinDropEffect.Duration,
+                (CoinDropEffect.Width, CoinDropEffect.Height, CoinDropEffect.OriginX, CoinDropEffect.OriginY),
+                CoinDropEffect.CreateRenderer,
+                0x2a1606, 0x5c3208, 0x9a5a0c, 0xd48c14, 0xf5b82a, 0xffe066, 0xfff6c4, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = CoinDropEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

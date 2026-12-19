@@ -49,6 +49,7 @@ namespace PixelFx.Editor
             ValidateShadowTendrils();
             ValidateSoulDrain();
             ValidateVoidOrb();
+            ValidateCoinDrop();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -785,6 +786,41 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateCoinDrop()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.CoinDrop, null, context);
+                bool off = quality == PixelFxQuality.Off;
+                Check(timeline.Duration == 3 && timeline.SurfaceCount == (off ? 0 : 1), "Coin Drop timing and surfaces");
+                Check(timeline.Settings.coinCount == 7 && timeline.Settings.cloudPalette.Length == 4, "Coin Drop defaults");
+                if (off) continue;
+
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                var launch = Frame(11);
+                var bounce = Frame(23);
+                var floor = Frame(45, PixelFxRenderPass.Back);
+                var settled = Frame(45, PixelFxRenderPass.Front);
+                Check(launch.Skip(4 * 160 * 48).Any(b => b != 0) && !launch.SequenceEqual(bounce),
+                    "Coin Drop flight and bounce");
+                Check(floor.Any(b => b != 0) && settled.Any(b => b != 0) &&
+                    Frame(11, PixelFxRenderPass.Back).All(b => b == 0), "Coin Drop floor light after landing");
+                Check(Frame(18, PixelFxRenderPass.Back).Any(b => b != 0) == (quality == PixelFxQuality.Full),
+                    "Coin Drop first landing dust only in Full");
+                Check(Frame(80, PixelFxRenderPass.Back).All(b => b == 0) &&
+                    Frame(89).Any(b => b != 0) == (quality == PixelFxQuality.Full), "Coin Drop exit and residual stars");
+                Check(bounce.SequenceEqual(Frame(23)) && launch.SequenceEqual(Frame(11)) &&
+                    settled.SequenceEqual(Frame(45, PixelFxRenderPass.Front)), "Coin Drop deterministic replay");
             }
         }
 
