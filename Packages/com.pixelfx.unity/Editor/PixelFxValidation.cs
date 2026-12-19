@@ -65,6 +65,7 @@ namespace PixelFx.Editor
             ValidateConfused();
             ValidateCursed();
             ValidateFrozen();
+            ValidateHaste();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -802,6 +803,28 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateHaste()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Haste, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: true);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var echoes = Frame(0, PixelFxRenderPass.Back);
+            bool FarContour(byte[] data)
+            {
+                for (int i = 3; i < data.Length; i += 4)
+                    if (i / 4 % 100 < 32 && data[i] == 255) return true;
+                return false;
+            }
+            Check(FarContour(echoes) && !FarContour(Frame(0)), "Haste silhouettes behind the actor");
+            Check(!echoes.SequenceEqual(Frame(1, PixelFxRenderPass.Back)) &&
+                echoes.SequenceEqual(Frame(36, PixelFxRenderPass.Back)), "Haste scrolling bands and seam");
         }
 
         private static void ValidateFrozen()

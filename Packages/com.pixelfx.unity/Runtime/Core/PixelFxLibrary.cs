@@ -326,6 +326,7 @@ namespace PixelFx
         public const string Confused = "status/confused";
         public const string Cursed = "status/cursed";
         public const string Frozen = "status/frozen";
+        public const string Haste = "status/haste";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1331,6 +1332,18 @@ namespace PixelFx
                 UsesProjectedActorMask = true,
                 UsesBackActorMask = true,
                 ActorReplacement = ActorReplacementMode.WithEffect,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Haste, "Haste", "Status", 4, 7f / 30, (float)HasteEffect.Period,
+                (HasteEffect.Width, HasteEffect.Height, HasteEffect.OriginX, HasteEffect.OriginY),
+                HasteEffect.CreateRenderer,
+                0x4c25ab, 0x773ae4, 0x5b6cff, 0x5eb0ff, 0xa3dcff, 0xccf6ff, 0xffffff, 0x8a8090)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = HasteEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                UsesBackActorMask = true,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
