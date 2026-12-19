@@ -98,6 +98,7 @@ namespace PixelFx.Editor
             ValidateDrip();
             ValidateFountain();
             ValidateGeyser();
+            ValidateRainSplash();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -835,6 +836,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateRainSplash()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.RainSplash, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(23);
+            var rear = Frame(23, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Rain Splash layers");
+            Check(!sample.SequenceEqual(Frame(71)) && sample.SequenceEqual(Frame(23)),
+                "Rain Splash animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(72)), "Rain Splash loop seam");
+            Check(!rear.SequenceEqual(Frame(31, PixelFxRenderPass.Back)), "Rain Splash moving reflection");
         }
 
         private static void ValidateGeyser()
