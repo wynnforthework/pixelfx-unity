@@ -323,6 +323,7 @@ namespace PixelFx
         public const string Bleeding = "status/bleeding";
         public const string Burning = "status/burning";
         public const string Charmed = "status/charmed";
+        public const string Confused = "status/confused";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1289,6 +1290,18 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = CharmedEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                UsesBackActorMask = true,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Confused, "Confused", "Status", 6, 3f / 30, (float)ConfusedEffect.Period,
+                (ConfusedEffect.Width, ConfusedEffect.Height, ConfusedEffect.OriginX, ConfusedEffect.OriginY),
+                ConfusedEffect.CreateRenderer,
+                0x1e0f2e, 0x4b2070, 0x8a3ab0, 0xc66ae0, 0xf0a8ff, 0xffffff, 0x2a1608, 0xb0701a, 0xffd84a, 0xfff4b8)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = ConfusedEffect.CreateLayerRenderer,
                 UsesProjectedActorMask = true,
                 UsesBackActorMask = true,
                 KeepUpright = true,

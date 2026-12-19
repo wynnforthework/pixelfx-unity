@@ -62,6 +62,7 @@ namespace PixelFx.Editor
             ValidateBleeding();
             ValidateBurning();
             ValidateCharmed();
+            ValidateConfused();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -799,6 +800,23 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateConfused()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Confused, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: true);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var opening = Frame(0);
+            int pupil = 4 * ((77 - 35) * 60 + 31);
+            Check(opening[pupil] == 255 && opening[pupil + 1] == 255 &&
+                Frame(0, PixelFxRenderPass.Back)[pupil + 3] < 255, "Confused foreground gaze");
+            Check(!opening.SequenceEqual(Frame(3)) && opening.SequenceEqual(Frame(72)), "Confused pop and loop");
         }
 
         private static void ValidateCharmed()

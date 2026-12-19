@@ -617,7 +617,12 @@ namespace PixelFx.Editor
             quality = (PixelFxQuality)EditorGUILayout.EnumPopup("Preview Quality", quality);
             bool combo = selectedId == PixelFxLibrary.SwordCombo;
             bool arrow = selectedId == PixelFxLibrary.Arrow || selectedId == PixelFxLibrary.ArrowShot;
-            if (selectedId == PixelFxLibrary.Burning)
+            if (selectedId == PixelFxLibrary.Confused)
+            {
+                DrawPalette("Spiral Palette", draft.palette, 0, 6);
+                DrawPalette("Marks Palette", draft.palette, 6, 10);
+            }
+            else if (selectedId == PixelFxLibrary.Burning)
             {
                 DrawPalette("Fire Palette", draft.palette, 0, 9);
                 DrawPalette("Char Palette", draft.palette, 9, 12);
