@@ -885,6 +885,10 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.DamageNumber:
                     draft.text = EditorGUILayout.TextField("Value", draft.text ?? defaults.text);
                     break;
+                case PixelFxLibrary.HealthBarHit:
+                    draft.healthFrom = EditorGUILayout.Slider("Initial Health", draft.healthFrom, 0, 1);
+                    draft.healthTo = EditorGUILayout.Slider("Final Health", draft.healthTo, 0, draft.healthFrom);
+                    break;
                 case PixelFxLibrary.ComboCounter:
                     draft.comboCount = EditorGUILayout.IntField("Combo Count", draft.comboCount);
                     draft.label = EditorGUILayout.TextField("Label", draft.label ?? defaults.label);

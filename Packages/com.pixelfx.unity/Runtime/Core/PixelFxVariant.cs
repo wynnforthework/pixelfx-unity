@@ -53,6 +53,8 @@ namespace PixelFx
         public string title;
         public string label;
         public int comboCount = 5;
+        [Range(0, 1)] public float healthFrom = 0.8f;
+        [Range(0, 1)] public float healthTo = 0.45f;
         [Range(1, 3)] public int countdownFrom = 3;
         [Range(ThunderclapEffect.MinReach, IceSpikesEffect.MaxReach)] public float reach = FrostNovaEffect.DefaultReach;
         [ColorUsage(false)] public Color stone = new Color32(0x5b, 0x50, 0x79, 255);

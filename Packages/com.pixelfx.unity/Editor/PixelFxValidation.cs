@@ -90,6 +90,7 @@ namespace PixelFx.Editor
             ValidateCritNumber();
             ValidateDamageNumber();
             ValidateExclamation();
+            ValidateHealthBarHit();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -827,6 +828,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateHealthBarHit()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.HealthBarHit, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(22);
+            Check(sample.Any(b => b != 0) && Frame(22, PixelFxRenderPass.Back).All(b => b == 0),
+                "Health Bar Hit foreground");
+            Check(!sample.SequenceEqual(Frame(59)) && sample.SequenceEqual(Frame(22)),
+                "Health Bar Hit animation and rewind");
+            Check(!Frame(5).SequenceEqual(Frame(8)) && !Frame(17).SequenceEqual(Frame(33))
+                && Frame(59).All(b => b == 0), "Health Bar Hit impact, delayed drain and exit");
         }
 
         private static void ValidateExclamation()

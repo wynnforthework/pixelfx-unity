@@ -361,6 +361,7 @@ namespace PixelFx
         public const string CritNumber = "ui/crit-number";
         public const string DamageNumber = "ui/damage-number";
         public const string Exclamation = "ui/exclamation";
+        public const string HealthBarHit = "ui/health-bar-hit";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1600,6 +1601,14 @@ namespace PixelFx
             {
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = ExclamationEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(HealthBarHit, "Health Bar Hit", "UI", 3, 22f / 30, (float)HealthBarHitEffect.Period,
+                (HealthBarHitEffect.Width, HealthBarHitEffect.Height, HealthBarHitEffect.OriginX, HealthBarHitEffect.OriginY),
+                HealthBarHitEffect.CreateRenderer,
+                0x1a0508, 0x4a0b12, 0x8c1420, 0xd42a2e, 0xff5a4a, 0xff9a86, 0xffd8cc, 0xffffff)
+            {
+                CreateLayerRenderer = HealthBarHitEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
