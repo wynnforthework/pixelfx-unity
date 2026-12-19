@@ -63,7 +63,17 @@ namespace PixelFx.Editor
         [SerializeField, HideInInspector, FormerlySerializedAs("previewEffectScale")]
         private float legacyPreviewEffectScale;
         [SerializeField] private PreviewCamera previewCamera = new PreviewCamera();
-        private readonly Dictionary<string, Texture2D> thumbnails = new Dictionary<string, Texture2D>();
+        private readonly EffectThumbnailCache thumbnails = new();
+        private readonly List<EffectTile> matches = new();
+        private string lastSearch;
+        private LibraryFilter lastFilter;
+        private bool resultsDirty = true;
+        private string[] pendingVariants;
+        private int variantCursor;
+        private int revealIndex = -1;
+        private int previousRow = -1;
+        private double resumeThumbnails;
+        private readonly List<PixelFxVariant> loadingVariants = new();
         private readonly List<PixelFxVariant> variants = new List<PixelFxVariant>();
         private PixelFxSettings draft;
         private EffectPreviewScene preview;
@@ -82,10 +92,11 @@ namespace PixelFx.Editor
             var window = GetWindow<EffectLibraryWindow>("PixelFX Library");
             window.libraryFilter = LibraryFilter.Originals;
             window.search = "";
-            window.RefreshVariants();
+            window.resultsDirty = true;
             window.Select(id, null);
-            int index = window.CollectMatches().FindIndex(entry => entry.Definition.Id == id);
-            window.gridScroll = new Vector2(0, (TileHeight + TileGap) * (Mathf.Max(0, index) / window.GridColumns));
+            // The creator can run after an assembly reload, outside OnGUI.
+            // Wait for a valid GUI skin before measuring the scrollbar.
+            window.revealIndex = window.CollectMatches().FindIndex(entry => entry.Definition.Id == id);
             window.Focus();
         }
 
@@ -99,7 +110,7 @@ namespace PixelFx.Editor
             minSize = new Vector2(700, 420);
             wantsMouseMove = true;
             wantsMouseEnterLeaveWindow = true;
-            RefreshVariants();
+            BeginVariantScan();
             Select(selectedId, selectedVariant, keepBuiltinPreview: true);
             EditorApplication.update += Tick;
             EditorApplication.projectChanged += OnProjectChanged;
@@ -120,27 +131,49 @@ namespace PixelFx.Editor
             preview?.Dispose();
             preview = null;
             loadedActor = null;
-            ClearThumbnails();
+            thumbnails.Dispose();
+            matches.Clear();
+            variants.Clear();
+            loadingVariants.Clear();
+            pendingVariants = null;
         }
 
-        private void ClearThumbnails()
+        private void BeginVariantScan()
         {
-            foreach (var texture in thumbnails.Values) DestroyImmediate(texture);
-            thumbnails.Clear();
+            pendingVariants = AssetDatabase.FindAssets("t:PixelFxVariant", new[] { "Assets" });
+            loadingVariants.Clear();
+            variantCursor = 0;
+            if (matches.Count == 0) resultsDirty = true;
+            thumbnails.ResetQueue();
+            Repaint();
         }
 
+        // Saving from this window needs the sorted index immediately. Other scans
+        // publish the new list only when complete to keep scrolling stable.
         private void RefreshVariants()
         {
-            variants.Clear();
-            foreach (string guid in AssetDatabase.FindAssets("t:PixelFxVariant"))
+            BeginVariantScan();
+            ReadVariants(double.PositiveInfinity);
+        }
+
+        private void ReadVariants(double deadline)
+        {
+            if (pendingVariants == null) return;
+            while (variantCursor < pendingVariants.Length)
             {
-                var asset = AssetDatabase.LoadAssetAtPath<PixelFxVariant>(AssetDatabase.GUIDToAssetPath(guid));
-                if (asset != null && PixelFxLibrary.Contains(asset.EffectId)
-                    && AssetDatabase.GetAssetPath(asset) != DefaultAssetPath(PixelFxLibrary.Get(asset.EffectId)))
-                    variants.Add(asset);
+                var path = AssetDatabase.GUIDToAssetPath(pendingVariants[variantCursor++]);
+                var asset = AssetDatabase.LoadAssetAtPath<PixelFxVariant>(path);
+                if (asset != null && !asset.UseLibraryDefaults && PixelFxLibrary.Contains(asset.EffectId))
+                    loadingVariants.Add(asset);
+                if (EditorApplication.timeSinceStartup >= deadline) return;
             }
+            pendingVariants = null;
+            variants.Clear();
+            variants.AddRange(loadingVariants);
+            loadingVariants.Clear();
+            variants.RemoveAll(item => item == null);
             variants.Sort((a, b) => string.Compare(a.name, b.name, StringComparison.OrdinalIgnoreCase));
-            ClearThumbnails();
+            if (libraryFilter == LibraryFilter.All || libraryFilter == LibraryFilter.Variants) resultsDirty = true;
             Repaint();
         }
 
@@ -154,13 +187,13 @@ namespace PixelFx.Editor
 
         private void Reload()
         {
-            RefreshVariants();
+            BeginVariantScan();
             Select(selectedId, selectedVariant);
         }
 
         private void OnProjectChanged()
         {
-            RefreshVariants();
+            BeginVariantScan();
             refreshActor |= !ReferenceEquals(previewActor, null);
         }
 
@@ -283,6 +316,8 @@ namespace PixelFx.Editor
         private void Tick()
         {
             if (refreshActor) Rebuild();
+            ReadVariants(EditorApplication.timeSinceStartup + 0.002);
+            if (EditorApplication.timeSinceStartup >= resumeThumbnails && thumbnails.Process()) Repaint();
             double now = EditorApplication.timeSinceStartup;
             float dt = (float)(now - previous);
             previous = now;
@@ -347,32 +382,69 @@ namespace PixelFx.Editor
                 }
                 GUILayout.Space(TileGap);
                 var matches = CollectMatches();
-                gridScroll = EditorGUILayout.BeginScrollView(gridScroll, false, true);
                 int columns = GridColumns;
-                float contentWidth = GridContentWidth;
-                float tileWidth = (contentWidth - (columns - 1) * TileGap) / columns;
-                for (int i = 0; i < matches.Count; i += columns)
+                float width = GridContentWidth;
+                float pitch = TileHeight + TileGap;
+                var viewport = GUILayoutUtility.GetRect(GridWidth - 2 * GridPadding, 0, GUILayout.ExpandHeight(true));
+                if (revealIndex >= 0 && Event.current.type != EventType.Layout)
                 {
-                    Rect row = GUILayoutUtility.GetRect(contentWidth, TileHeight, GUILayout.Width(contentWidth));
-                    for (int j = i; j < Mathf.Min(i + columns, matches.Count); j++)
-                    {
-                        var (effect, variant) = matches[j];
-                        var tile = new Rect(row.x + (j - i) * (tileWidth + TileGap), row.y, tileWidth, TileHeight);
-                        bool selected = selectedId == effect.Id && selectedVariant == variant;
-                        string name = variant == null ? effect.Name : variant.name;
-                        if (GUI.Button(tile, new GUIContent("", name + " / " + effect.Category)))
-                            Select(effect.Id, variant);
-                        if (Event.current.type == EventType.Repaint)
-                            DrawTileArtwork(tile, Thumbnail(effect, variant), name, selected);
-                    }
-                    GUILayout.Space(TileGap);
+                    gridScroll = new Vector2(0, pitch * (revealIndex / columns));
+                    revealIndex = -1;
                 }
+                int rowCount = (matches.Count + columns - 1) / columns;
+                var content = new Rect(0, 0, width, rowCount * pitch);
+                gridScroll = GUI.BeginScrollView(viewport, gridScroll, content, false, true);
                 if (matches.Count == 0)
-                    GUILayout.Label(libraryFilter == LibraryFilter.Variants ? "No matching variants" : "No matching effects",
+                {
+                    string empty = libraryFilter == LibraryFilter.Variants ? "No matching variants" : "No matching effects";
+                    GUI.Label(new Rect(0, 0, width, 24), pendingVariants == null ? empty : "Loading…",
                         EditorStyles.centeredGreyMiniLabel);
-                EditorGUILayout.EndScrollView();
+                }
+                else
+                {
+                    float tileWidth = (width - (columns - 1) * TileGap) / columns;
+                    int firstRow = Mathf.Max(0, Mathf.FloorToInt(gridScroll.y / pitch));
+                    int endRow = Mathf.Min(rowCount, Mathf.CeilToInt((gridScroll.y + viewport.height) / pitch));
+                    bool repaint = Event.current.type == EventType.Repaint;
+                    if (repaint) BeginThumbnailFrame(firstRow);
+                    for (int i = firstRow * columns; i < Mathf.Min(matches.Count, endRow * columns); i++)
+                    {
+                        var item = matches[i];
+                        var tile = new Rect(i % columns * (tileWidth + TileGap), i / columns * pitch, tileWidth, TileHeight);
+                        if (GUI.Button(tile, item.Button))
+                            Select(item.Definition.Id, item.Variant);
+                        if (repaint)
+                        {
+                            bool selected = selectedId == item.Definition.Id && selectedVariant == item.Variant;
+                            DrawTileArtwork(tile, thumbnails.Request(item), item.Name, selected);
+                        }
+                    }
+                    // Prefetch only after requesting all visible rows.
+                    if (repaint)
+                    {
+                        if (firstRow > 0) PrefetchRow(firstRow - 1, columns);
+                        if (endRow < rowCount) PrefetchRow(endRow, columns);
+                    }
+                }
+                GUI.EndScrollView();
                 GUILayout.Space(GridPadding);
             }
+        }
+
+        private void BeginThumbnailFrame(int firstRow)
+        {
+            // Individual simulations cannot be interrupted midway. Let fast
+            // scrolling settle before starting another one.
+            if (previousRow >= 0 && firstRow != previousRow)
+                resumeThumbnails = EditorApplication.timeSinceStartup + 0.08;
+            previousRow = firstRow;
+            thumbnails.ResetQueue();
+        }
+
+        private void PrefetchRow(int row, int columns)
+        {
+            int end = Mathf.Min(matches.Count, (row + 1) * columns);
+            for (int i = row * columns; i < end; i++) thumbnails.Request(matches[i]);
         }
 
         private static void DrawTileArtwork(Rect tile, Texture2D thumbnail, string name, bool selected)
@@ -383,7 +455,7 @@ namespace PixelFx.Editor
                     new Color(1, 1, 1, dark ? 0.06f : 0.18f));
 
             Rect image = new Rect(tile.x + 3, tile.y + 3, tile.width - 6, 67);
-            GUI.DrawTexture(image, thumbnail, ScaleMode.ScaleToFit);
+            if (thumbnail != null) GUI.DrawTexture(image, thumbnail, ScaleMode.ScaleToFit);
             var label = new Rect(tile.x + 6, tile.y + 72, tile.width - 12, 18);
             if (selected)
             {
@@ -399,9 +471,14 @@ namespace PixelFx.Editor
             GUI.Label(label, name, EditorStyles.miniLabel);
         }
 
-        private List<(PixelFxDefinition Definition, PixelFxVariant Variant)> CollectMatches()
+        private List<EffectTile> CollectMatches()
         {
-            var matches = new List<(PixelFxDefinition, PixelFxVariant)>();
+            if (!resultsDirty && lastSearch == search && lastFilter == libraryFilter) return matches;
+            lastSearch = search;
+            lastFilter = libraryFilter;
+            resultsDirty = false;
+            matches.Clear();
+            thumbnails.ResetQueue();
             if (libraryFilter != LibraryFilter.Variants)
             {
                 foreach (var effect in PixelFxLibrary.Effects)
@@ -409,36 +486,24 @@ namespace PixelFx.Editor
                     bool original = effect.IsOriginal;
                     if ((libraryFilter == LibraryFilter.All || original == (libraryFilter == LibraryFilter.Originals))
                         && Matches(effect, effect.Name))
-                        matches.Add((effect, null));
+                        matches.Add(new EffectTile(effect, null));
                 }
             }
             if (libraryFilter == LibraryFilter.All || libraryFilter == LibraryFilter.Variants)
             {
                 foreach (var variant in variants)
                 {
-                    if (variant == null) continue;
+                    if (variant == null || !PixelFxLibrary.Contains(variant.EffectId)) continue;
                     var effect = PixelFxLibrary.Get(variant.EffectId);
-                    if (Matches(effect, variant.name)) matches.Add((effect, variant));
+                    if (Matches(effect, variant.name)) matches.Add(new EffectTile(effect, variant));
                 }
             }
             return matches;
         }
 
         private bool Matches(PixelFxDefinition effect, string name) =>
-            (effect.Name + " " + effect.Id + " " + effect.Category + " " + name)
-                .IndexOf(search ?? "", StringComparison.OrdinalIgnoreCase) >= 0;
-
-        private Texture2D Thumbnail(PixelFxDefinition effect, PixelFxVariant variant)
-        {
-            string key = variant == null ? effect.Id : AssetDatabase.GetAssetPath(variant);
-            if (thumbnails.TryGetValue(key, out var cached)) return cached;
-            float distance = effect.Id == PixelFxLibrary.IceLanceThrow ? IceLanceThrowTimeline.Distance
-                : effect.Id == PixelFxLibrary.ArrowShot ? ArrowShotTimeline.Distance : 156.4f / 32;
-            using var source = new Preview(effect.Id, variant == null ? null : variant.Settings, distance, false, PixelFxQuality.Full);
-            var texture = source.CaptureThumbnail(effect.ThumbnailTime);
-            thumbnails[key] = texture;
-            return texture;
-        }
+            string.IsNullOrEmpty(search) || (effect.Name + " " + effect.Id + " " + effect.Category + " " + name)
+                .IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
 
         private void DrawPreview()
         {
@@ -1281,8 +1346,7 @@ namespace PixelFx.Editor
             {
                 libraryFilter = LibraryFilter.Variants;
                 search = "";
-                int index = variants.IndexOf(selectedVariant);
-                gridScroll = new Vector2(0, (TileHeight + TileGap) * (Mathf.Max(0, index) / GridColumns));
+                revealIndex = variants.IndexOf(selectedVariant);
             }
         }
     }

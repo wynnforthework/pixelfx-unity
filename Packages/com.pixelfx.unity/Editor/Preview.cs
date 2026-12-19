@@ -24,7 +24,9 @@ namespace PixelFx.Editor
             for (int i = 0; i < surfaces.Length; i++) surfaces[i] = new PixelFxSurface(timeline, false);
         }
 
-        internal Texture2D CaptureThumbnail(float thumbnailTime)
+        internal Texture2D CaptureThumbnail(float thumbnailTime) => CaptureThumbnail(thumbnailTime, out _);
+
+        internal Texture2D CaptureThumbnail(float thumbnailTime, out byte[] pixels)
         {
             if (timeline.Id == PixelFxLibrary.FireballThrow)
                 thumbnailTime = timeline.CastTime + timeline.FlightTime + 0.16f;
@@ -40,12 +42,18 @@ namespace PixelFx.Editor
             if (!timeline.Sample(Mathf.Min(time, Duration - 0.0001f), 0, out var stage, out float localTime, out _, out _, out float strength))
                 timeline.Sample(0, 0, out stage, out localTime, out _, out _, out strength);
             surface.Draw(stage, localTime, strength);
-            var texture = new Texture2D(surface.Width, surface.Height, TextureFormat.RGBA32, false)
+            pixels = surface.Texture.GetRawTextureData();
+            return ThumbnailTexture(surface.Width, surface.Height, pixels);
+        }
+
+        internal static Texture2D ThumbnailTexture(int width, int height, byte[] pixels)
+        {
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Point,
                 hideFlags = HideFlags.HideAndDontSave,
             };
-            texture.LoadRawTextureData(surface.Texture.GetRawTextureData());
+            texture.LoadRawTextureData(pixels);
             texture.Apply(false, true);
             return texture;
         }
