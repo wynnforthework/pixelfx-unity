@@ -624,7 +624,12 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.Jellyfish)
+            if (selectedId == PixelFxLibrary.Snake)
+            {
+                DrawPalette("Scales", draft.palette, 0, 7);
+                DrawPalette("Belly", draft.palette, 7, 10);
+            }
+            else if (selectedId == PixelFxLibrary.Jellyfish)
             {
                 DrawPalette("Bell", draft.palette, 0, 8);
                 DrawPalette("Glow Colors", draft.palette, 8, 12);

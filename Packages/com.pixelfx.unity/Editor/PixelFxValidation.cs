@@ -138,6 +138,7 @@ namespace PixelFx.Editor
             ValidateGhost();
             ValidateJellyfish();
             ValidateSlime();
+            ValidateSnake();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -875,6 +876,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateSnake()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Snake, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(12);
+            var rear = Frame(12, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Snake layers");
+            Check(!sample.SequenceEqual(Frame(71)) && sample.SequenceEqual(Frame(12)),
+                "Snake animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(72)), "Snake loop seam");
+            Check(!rear.SequenceEqual(Frame(23, PixelFxRenderPass.Back)), "Snake shadow responds to moving humps");
         }
 
         private static void ValidateSlime()

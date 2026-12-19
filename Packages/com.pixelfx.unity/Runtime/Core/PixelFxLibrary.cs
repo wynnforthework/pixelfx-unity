@@ -413,6 +413,7 @@ namespace PixelFx
         public const string Ghost = "critters/ghost";
         public const string Jellyfish = "critters/jellyfish";
         public const string Slime = "critters/slime";
+        public const string Snake = "critters/snake";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2122,6 +2123,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = SlimeEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Snake, "Snake", "Critters", 1, 12f / 30, (float)SnakeEffect.Period,
+                (SnakeEffect.Width, SnakeEffect.Height, SnakeEffect.OriginX, SnakeEffect.OriginY),
+                SnakeEffect.CreateRenderer,
+                0x081410, 0x123a1e, 0x1d5e2a, 0x2f8a36, 0x5cb848, 0xa8e070, 0xe8ffc0, 0x4a3a14, 0xb08a34, 0xf0d878)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = SnakeEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
