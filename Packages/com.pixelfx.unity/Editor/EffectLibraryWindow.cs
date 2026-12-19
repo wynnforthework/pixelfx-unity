@@ -869,6 +869,10 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.FrostNova:
                     draft.reach = EditorGUILayout.Slider("Reach (px)", draft.reach, FrostNovaEffect.MinReach, FrostNovaEffect.MaxReach);
                     break;
+                case PixelFxLibrary.ComboCounter:
+                    draft.comboCount = EditorGUILayout.IntField("Combo Count", draft.comboCount);
+                    draft.label = EditorGUILayout.TextField("Label", draft.label ?? defaults.label);
+                    break;
                 case PixelFxLibrary.Achievement:
                     draft.title = EditorGUILayout.TextField("Title", draft.title ?? defaults.title);
                     goto case PixelFxLibrary.CartoonPow;

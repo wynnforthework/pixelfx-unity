@@ -264,7 +264,7 @@ namespace PixelFx
                     if (border < 2 || Abs(dx) + Abs(dy) < 4) neighbor = At(x + dx, y + dy);
                 if (neighbor != 0)
                 {
-                    painter.Dot(x, y, outline, Letters[neighbor - 1].Alpha);
+                    if (outline != 0) painter.Dot(x, y, outline, Letters[neighbor - 1].Alpha);
                     continue;
                 }
                 if (shadow == 0) continue;

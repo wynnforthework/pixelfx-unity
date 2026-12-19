@@ -51,6 +51,8 @@ namespace PixelFx
         [Range(0, 180)] public int trailRate = 68;
         public string text;
         public string title;
+        public string label;
+        public int comboCount = 5;
         [Range(ThunderclapEffect.MinReach, IceSpikesEffect.MaxReach)] public float reach = FrostNovaEffect.DefaultReach;
         [ColorUsage(false)] public Color stone = new Color32(0x5b, 0x50, 0x79, 255);
         [ColorUsage(false)] public Color speckle = new Color32(0x9a, 0x6a, 0x52, 255);

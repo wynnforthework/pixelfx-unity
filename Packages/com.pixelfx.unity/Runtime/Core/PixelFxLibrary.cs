@@ -254,6 +254,7 @@ namespace PixelFx
             if (Id == PixelFxLibrary.SoulRise) result.height = SoulRiseEffect.DefaultHeight;
             if (Id == PixelFxLibrary.BlizzardVortex) result.height = BlizzardVortexEffect.DefaultHeight;
             if (Id == PixelFxLibrary.CartoonPow) result.text = CartoonPowEffect.DefaultText;
+            if (Id == PixelFxLibrary.ComboCounter) result.label = "COMBO";
             if (Id == PixelFxLibrary.Achievement)
             {
                 result.title = "ACHIEVEMENT";
@@ -351,6 +352,7 @@ namespace PixelFx
         public const string StarIris = "transitions/star-iris";
         public const string Achievement = "ui/achievement";
         public const string CoinCollect = "ui/coin-collect";
+        public const string ComboCounter = "ui/combo-counter";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1539,6 +1541,14 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = CoinCollectEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(ComboCounter, "Combo Counter", "UI", 6, 12f / 30, (float)ComboCounterEffect.Period,
+                (ComboCounterEffect.Width, ComboCounterEffect.Height, ComboCounterEffect.OriginX, ComboCounterEffect.OriginY),
+                ComboCounterEffect.CreateRenderer,
+                0x1a0516, 0x3d0a33, 0x701560, 0xb0228f, 0xf53cd1, 0xff86e6, 0xffd2f6, 0xffffff)
+            {
+                CreateLayerRenderer = ComboCounterEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

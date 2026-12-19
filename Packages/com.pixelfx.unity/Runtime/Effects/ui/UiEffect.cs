@@ -27,6 +27,21 @@ namespace PixelFx
         protected static int RoundPixel(double v) => (int)Floor(v + 0.5);
         protected abstract void Draw(double seconds);
 
+        protected static (int X, int Y) Shake(double t, double amplitude, double start, double duration, int seed, int hz = 32)
+        {
+            if (t < start || t > start + duration) return default;
+            double k = 1 - (t - start) / duration;
+            return (RoundPixel(FireDrawing.Noise(t * hz, seed) * amplitude * k * 1.7),
+                RoundPixel(FireDrawing.Noise(t * hz, seed + 7) * amplitude * k * 1.3));
+        }
+
+        protected void Rect(double x, double y, double width, double height, uint color, double alpha = 1)
+        {
+            int right = RoundPixel(x + width), bottom = RoundPixel(y + height);
+            for (int row = RoundPixel(y); row < bottom; row++)
+            for (int col = RoundPixel(x); col < right; col++) painter.Dot(col, row, color, alpha);
+        }
+
         protected void Ring(double x, double y, double radius, double width, uint ink, double alpha)
         {
             double inner = Max(0, radius - width);

@@ -84,6 +84,7 @@ namespace PixelFx.Editor
             ValidateStarIris();
             ValidateAchievement();
             ValidateCoinCollect();
+            ValidateComboCounter();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -821,6 +822,23 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateComboCounter()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.ComboCounter, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(12);
+            Check(sample.Any(b => b != 0) && Frame(12, PixelFxRenderPass.Back).All(b => b == 0),
+                "Combo Counter foreground");
+            Check(!sample.SequenceEqual(Frame(43)) && sample.SequenceEqual(Frame(12)),
+                "Combo Counter animation and rewind");
         }
 
         private static void ValidateCoinCollect()
