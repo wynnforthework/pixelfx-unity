@@ -624,7 +624,14 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.Thorns)
+            if (selectedId == PixelFxLibrary.Tornado)
+            {
+                DrawPalette("Wind", draft.palette, 0, 8);
+                DrawPalette("Dust", draft.palette, 8, 13);
+                DrawPalette("Autumn leaves", draft.palette, 13, 17);
+                DrawPalette("Green leaves", draft.palette, 17, 21);
+            }
+            else if (selectedId == PixelFxLibrary.Thorns)
             {
                 DrawPalette("Thorns", draft.palette, 0, 8);
                 DrawPalette("Leaves and light", draft.palette, 8, 12);
@@ -1068,6 +1075,10 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.Thorns:
                     draft.thornCount = EditorGUILayout.IntSlider("Thorns", draft.thornCount,
                         ThornsEffect.MinCount, ThornsEffect.MaxCount);
+                    break;
+                case PixelFxLibrary.Tornado:
+                    draft.height = EditorGUILayout.Slider("Height (px)", draft.height,
+                        TornadoEffect.MinHeight, TornadoEffect.MaxHeight);
                     break;
                 case PixelFxLibrary.Rain:
                     draft.rainDensity = EditorGUILayout.Slider("Rain Density", draft.rainDensity, 0, RainEffect.MaxDensity);

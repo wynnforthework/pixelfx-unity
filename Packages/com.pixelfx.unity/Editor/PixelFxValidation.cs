@@ -150,6 +150,7 @@ namespace PixelFx.Editor
             ValidateRootSnare();
             ValidateSporeBurst();
             ValidateThorns();
+            ValidateTornado();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -887,6 +888,35 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateTornado()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Tornado, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(37);
+            var rear = Frame(37, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Tornado layers");
+            Check(!sample.SequenceEqual(Frame(59)) && sample.SequenceEqual(Frame(37)),
+                "Tornado animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(60)), "Tornado loop seam");
+            var settings = timeline.Settings.Copy();
+            PixelFxTimeline Adjust(float value)
+            {
+                settings.height = value;
+                return new PixelFxTimeline(PixelFxLibrary.Tornado, settings, new PixelFxContext { Quality = PixelFxQuality.Simplified });
+            }
+            Check(Adjust(float.NaN).Settings.height == 112 && Adjust(-100).Settings.height == 48 &&
+                Adjust(1000).Settings.height == 120, "Tornado height bounds");
+            using var adjusted = new PixelFxSurface(Adjust(80), false);
+            adjusted.Draw(PixelFxStage.Single, 37 / 30f, 1, PixelFxRenderPass.Front);
+            Check(!sample.SequenceEqual(adjusted.Texture.GetRawTextureData()), "Tornado height changes foreground");
         }
 
         private static void ValidateThorns()

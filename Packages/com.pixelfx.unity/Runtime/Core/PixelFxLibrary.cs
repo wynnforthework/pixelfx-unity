@@ -258,6 +258,7 @@ namespace PixelFx
             if (Id == PixelFxLibrary.ComboCounter) result.label = "COMBO";
             if (Id == PixelFxLibrary.Drip) result.height = DripEffect.DefaultHeight;
             if (Id == PixelFxLibrary.Geyser) result.height = GeyserEffect.DefaultHeight;
+            if (Id == PixelFxLibrary.Tornado) result.height = TornadoEffect.DefaultHeight;
             if (Id == PixelFxLibrary.QuestComplete) result.text = "QUEST COMPLETE";
             if (Id == PixelFxLibrary.LevelUp) result.text = "LEVEL UP!";
             if (Id == PixelFxLibrary.DamageNumber) result.text = "-27";
@@ -426,6 +427,7 @@ namespace PixelFx
         public const string RootSnare = "nature/root-snare";
         public const string SporeBurst = "nature/spore-burst";
         public const string Thorns = "nature/thorns";
+        public const string Tornado = "nature/tornado";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2256,6 +2258,16 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = ThornsEffect.CreateLayerRenderer,
                 KeepUpright = false,
+            },
+            new PixelFxDefinition(Tornado, "Tornado", "Nature", 4, 37f / 30, (float)TornadoEffect.Period,
+                (TornadoEffect.Width, TornadoEffect.Height, TornadoEffect.OriginX, TornadoEffect.OriginY),
+                TornadoEffect.CreateRenderer,
+                0x141221, 0x231f33, 0x36314a, 0x4d4762, 0x68617d, 0x8a839e, 0xb3adc4, 0xe2def0, 0x2a2018, 0x4e3e2e, 0x76624a, 0xa08a6a, 0xcbb894, 0x4a200c, 0xa8541c, 0xe8962e, 0xffd27a, 0x123818, 0x2f7a2a, 0x6cb83a, 0xc8f070)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = TornadoEffect.CreateLayerRenderer,
+                KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
                 (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),
