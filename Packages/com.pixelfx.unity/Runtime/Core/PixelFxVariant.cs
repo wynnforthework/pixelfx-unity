@@ -55,6 +55,8 @@ namespace PixelFx
         public int comboCount = 5;
         public bool dripSource = true;
         public bool splashStone = true;
+        [Range(PortalEffect.MinWidth, PortalEffect.MaxWidth)] public float arcanePortalWidth = PortalEffect.DefaultWidth;
+        [Range(PortalEffect.MinHeight, PortalEffect.MaxHeight)] public float arcanePortalHeight = PortalEffect.DefaultHeight;
         [Range(0, RainEffect.MaxDensity)] public float rainDensity = RainEffect.DefaultDensity;
         [Range(WaterfallEffect.MinHeight, WaterfallEffect.MaxHeight)] public int waterfallHeight = WaterfallEffect.DefaultHeight;
         [Range(WaterfallEffect.MinHalfWidth, WaterfallEffect.MaxHalfWidth)] public int waterfallHalfWidth = WaterfallEffect.DefaultHalfWidth;

@@ -939,6 +939,12 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.WaterOrb:
                     draft.waterOrbRadius = EditorGUILayout.Slider("Orb Radius (px)", draft.waterOrbRadius, WaterOrbEffect.MinRadius, WaterOrbEffect.MaxRadius);
                     break;
+                case PixelFxLibrary.Portal:
+                    draft.arcanePortalWidth = EditorGUILayout.Slider("Horizontal Radius (px)", draft.arcanePortalWidth,
+                        PortalEffect.MinWidth, PortalEffect.MaxWidth);
+                    draft.arcanePortalHeight = EditorGUILayout.Slider("Vertical Radius (px)", draft.arcanePortalHeight,
+                        PortalEffect.MinHeight, PortalEffect.MaxHeight);
+                    break;
                 case PixelFxLibrary.Rain:
                     draft.rainDensity = EditorGUILayout.Slider("Rain Density", draft.rainDensity, 0, RainEffect.MaxDensity);
                     break;

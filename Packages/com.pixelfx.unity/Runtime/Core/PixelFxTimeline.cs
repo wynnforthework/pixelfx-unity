@@ -202,6 +202,13 @@ namespace PixelFx
                     WaterJetEffect.MaxLength, WaterJetEffect.DefaultLength);
             else if (id == PixelFxLibrary.WaterOrb)
                 Settings.waterOrbRadius = Limit(Settings.waterOrbRadius, WaterOrbEffect.MinRadius, WaterOrbEffect.MaxRadius, WaterOrbEffect.DefaultRadius);
+            else if (id == PixelFxLibrary.Portal)
+            {
+                Settings.arcanePortalWidth = Limit(Settings.arcanePortalWidth, PortalEffect.MinWidth, PortalEffect.MaxWidth,
+                    PortalEffect.DefaultWidth);
+                Settings.arcanePortalHeight = Limit(Settings.arcanePortalHeight, PortalEffect.MinHeight, PortalEffect.MaxHeight,
+                    PortalEffect.DefaultHeight);
+            }
             else if (id == PixelFxLibrary.Rain)
                 Settings.rainDensity = Limit(Settings.rainDensity, 0, RainEffect.MaxDensity, RainEffect.DefaultDensity);
             else if (id == PixelFxLibrary.Waterfall)

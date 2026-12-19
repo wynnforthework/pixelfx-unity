@@ -124,6 +124,7 @@ namespace PixelFx.Editor
             ValidateBlinkIn();
             ValidateBlinkOut();
             ValidateManaBurst();
+            ValidatePortal();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -861,6 +862,33 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidatePortal()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Portal, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(26);
+            var rear = Frame(26, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Portal layers");
+            Check(!sample.SequenceEqual(Frame(71)) && sample.SequenceEqual(Frame(26)),
+                "Portal animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(72)), "Portal loop seam");
+            var settings = timeline.Settings.Copy();
+            settings.arcanePortalWidth = 21;
+            settings.arcanePortalHeight = 25;
+            using var changed = new PixelFxSurface(new PixelFxTimeline(PixelFxLibrary.Portal, settings,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }), false);
+            changed.Draw(PixelFxStage.Single, 26 / 30f, 1, PixelFxRenderPass.Front);
+            Check(!sample.SequenceEqual(changed.Texture.GetRawTextureData()), "Portal radii change the well");
+            changed.Draw(PixelFxStage.Single, 26 / 30f, 1, PixelFxRenderPass.Back);
+            Check(rear.SequenceEqual(changed.Texture.GetRawTextureData()), "Portal radii keep floor placement");
         }
 
         private static void ValidateManaBurst()
