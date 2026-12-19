@@ -125,6 +125,7 @@ namespace PixelFx.Editor
             ValidateBlinkOut();
             ValidateManaBurst();
             ValidatePortal();
+            ValidateRuneCircle();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -862,6 +863,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateRuneCircle()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.RuneCircle, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(27);
+            var rear = Frame(27, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Rune Circle layers");
+            Check(!sample.SequenceEqual(Frame(119)) && sample.SequenceEqual(Frame(27)),
+                "Rune Circle animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(120)), "Rune Circle loop seam");
         }
 
         private static void ValidatePortal()

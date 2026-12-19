@@ -400,6 +400,7 @@ namespace PixelFx
         public const string BlinkOut = "arcane/blink-out";
         public const string ManaBurst = "arcane/mana-burst";
         public const string Portal = "arcane/portal";
+        public const string RuneCircle = "arcane/rune-circle";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1984,6 +1985,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = PortalEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(RuneCircle, "Rune Circle", "Arcane", 8, 27f / 30, (float)RuneCircleEffect.Period,
+                (RuneCircleEffect.Width, RuneCircleEffect.Height, RuneCircleEffect.OriginX, RuneCircleEffect.OriginY),
+                RuneCircleEffect.CreateRenderer,
+                0x140a26, 0x2b1252, 0x481c88, 0x6b2cc0, 0x9a48ec, 0xc684ff, 0xecc8ff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = RuneCircleEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
