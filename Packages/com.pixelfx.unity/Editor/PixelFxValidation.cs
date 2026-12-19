@@ -99,6 +99,7 @@ namespace PixelFx.Editor
             ValidateFountain();
             ValidateGeyser();
             ValidateRainSplash();
+            ValidateRipples();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -836,6 +837,26 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateRipples()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Ripples, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(19);
+            var rear = Frame(19, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Ripples layers");
+            Check(!sample.SequenceEqual(Frame(59)) && sample.SequenceEqual(Frame(19)),
+                "Ripples animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(60)), "Ripples loop seam");
+            Check(!Frame(0).SequenceEqual(Frame(4)) && !Frame(4).SequenceEqual(Frame(10)),
+                "Ripples contact, rebound and spreading front crest");
         }
 
         private static void ValidateRainSplash()
