@@ -19,6 +19,12 @@ namespace PixelFx
         internal void Spark(double born, double x, double y, double vx, double vy, double life) =>
             Add(Kind.Spark, born, x, y, vx, vy, life, 0, 1);
 
+        internal void Dust(double born, double x, double y, double vx, double vy, double life, uint ink, double size) =>
+            Add(Kind.Dust, born, x, y, vx, vy, life, ink, size);
+
+        internal void Grit(double born, double x, double y, double vx, double vy, double life, uint ink, double size) =>
+            Add(Kind.Grit, born, x, y, vx, vy, life, ink, size);
+
         internal void Mote(double born, double x, double y, double vx, double vy, double life, uint ink, double size) =>
             Add(Kind.Mote, born, x, y, vx, vy, life, ink, size);
 
@@ -85,11 +91,34 @@ namespace PixelFx
         private static void Move(ref Particle p, double age)
         {
             // Ghosts integrates from birth at 240 Hz, including a fractional final step.
+            int hops = 0;
             double elapsed = 0;
             while (elapsed < age - 1e-9)
             {
                 double dt = Min(1.0 / 240, age - elapsed);
-                if (p.Kind == Kind.Spark)
+                if (p.Kind == Kind.Grit)
+                {
+                    p.Vy += Gravity * dt;
+                    p.Vx -= p.Vx * 0.8 * dt;
+                    double nextY = p.Y + p.Vy * dt;
+                    p.X += p.Vx * dt;
+                    if (p.Vy > 0 && p.Y <= 0 && nextY >= 0)
+                    {
+                        p.Y = -0.25;
+                        if (p.Vy > 130 && PixelFxRandom.At((int)(p.Seed * 1000), hops++) < 0.4)
+                        {
+                            p.Vy *= -0.25;
+                            p.Vx *= 0.5;
+                        }
+                        else
+                        {
+                            p.Vx = p.Vy = 0;
+                            p.Life = Min(p.Life, 0.5);
+                        }
+                    }
+                    else p.Y = nextY;
+                }
+                else if (p.Kind == Kind.Spark)
                 {
                     p.Vy += Gravity * 0.45 * dt;
                     p.Vx -= p.Vx * 2.2 * dt;
@@ -127,10 +156,11 @@ namespace PixelFx
                         p.Vx -= p.Vx * 1.6 * dt;
                         p.Vy -= p.Vy * 1.2 * dt;
                     }
-                    else if (p.Kind == Kind.Star)
+                    else if (p.Kind == Kind.Star || p.Kind == Kind.Dust)
                     {
-                        p.Vx -= p.Vx * 1.6 * dt;
-                        p.Vy -= p.Vy * 1.6 * dt + 5 * dt;
+                        double drag = p.Kind == Kind.Dust ? 4 : 1.6;
+                        p.Vx -= p.Vx * drag * dt;
+                        p.Vy -= p.Vy * drag * dt + 5 * dt;
                     }
                     else
                     {

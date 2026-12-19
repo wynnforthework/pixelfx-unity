@@ -83,6 +83,8 @@ namespace PixelFx
                 Settings.steelPalette = defaults.steelPalette;
             if (defaults.paintPalette != null && Settings.paintPalette?.Length != defaults.paintPalette.Length)
                 Settings.paintPalette = defaults.paintPalette;
+            if (defaults.stonePalette != null && Settings.stonePalette?.Length != defaults.stonePalette.Length)
+                Settings.stonePalette = defaults.stonePalette;
             if (defaults.woodPalette != null && Settings.woodPalette?.Length != defaults.woodPalette.Length)
                 Settings.woodPalette = defaults.woodPalette;
             Settings.scale = Limit(Settings.scale, 0.15f, 4, 1);

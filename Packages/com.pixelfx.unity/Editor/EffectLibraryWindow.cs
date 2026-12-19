@@ -592,6 +592,8 @@ namespace PixelFx.Editor
                 draft.steelPalette = defaults.steelPalette;
             if (defaults.paintPalette != null && draft.paintPalette?.Length != defaults.paintPalette.Length)
                 draft.paintPalette = defaults.paintPalette;
+            if (defaults.stonePalette != null && draft.stonePalette?.Length != defaults.stonePalette.Length)
+                draft.stonePalette = defaults.stonePalette;
             if (defaults.woodPalette != null && draft.woodPalette?.Length != defaults.woodPalette.Length)
                 draft.woodPalette = defaults.woodPalette;
             using (new EditorGUILayout.HorizontalScope())
@@ -638,8 +640,10 @@ namespace PixelFx.Editor
                 DrawPalette(label, draft.copperPalette);
             }
             if (defaults.steelPalette != null)
-                DrawPalette(selectedId == PixelFxLibrary.CannonShot ? "Iron Palette" : "Steel Palette", draft.steelPalette);
+                DrawPalette(selectedId == PixelFxLibrary.TractorBeam ? "Hull Palette" :
+                    selectedId == PixelFxLibrary.CannonShot ? "Iron Palette" : "Steel Palette", draft.steelPalette);
             if (defaults.paintPalette != null) DrawPalette("Paint Palette", draft.paintPalette);
+            if (defaults.stonePalette != null) DrawPalette("Stone Palette", draft.stonePalette);
             switch (selectedId)
             {
                 case PixelFxLibrary.SmgBurst:

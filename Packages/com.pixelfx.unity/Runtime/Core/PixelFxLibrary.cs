@@ -74,6 +74,11 @@ namespace PixelFx
             if (Id == PixelFxLibrary.EnergyCore || Id == PixelFxLibrary.Jetpack ||
                 Id == PixelFxLibrary.LaserGrid || Id == PixelFxLibrary.TeleporterPad)
                 result.steelPalette = EnergyCoreEffect.MetalPalette();
+            if (Id == PixelFxLibrary.TractorBeam)
+            {
+                result.steelPalette = TractorBeamEffect.HullPalette();
+                result.stonePalette = TractorBeamEffect.StonePalette();
+            }
             if (Id == PixelFxLibrary.Hologram)
             {
                 result.steelPalette = EnergyCoreEffect.MetalPalette();
@@ -254,6 +259,7 @@ namespace PixelFx
         public const string LaserGrid = "scifi/laser-grid";
         public const string Scanner = "scifi/scanner";
         public const string TeleporterPad = "scifi/teleporter-pad";
+        public const string TractorBeam = "scifi/tractor-beam";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -912,6 +918,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = TeleporterPadEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(TractorBeam, "Tractor Beam", "Sci-Fi", 9, 30f / 30, (float)TractorBeamEffect.Period,
+                (TractorBeamEffect.Width, TractorBeamEffect.Height, TractorBeamEffect.OriginX, TractorBeamEffect.OriginY),
+                TractorBeamEffect.CreateRenderer,
+                0x06161a, 0x0b2e33, 0x11505a, 0x1a7f84, 0x2bb5a8, 0x7ef0c8, 0xd6fff0, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = TractorBeamEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

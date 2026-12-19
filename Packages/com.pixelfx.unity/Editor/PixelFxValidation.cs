@@ -34,6 +34,7 @@ namespace PixelFx.Editor
             ValidateLaserGrid();
             ValidateScanner();
             ValidateTeleporterPad();
+            ValidateTractorBeam();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -613,6 +614,35 @@ namespace PixelFx.Editor
                     "Hologram split bands");
                 Check(!start.SequenceEqual(Frame(119)) && start.SequenceEqual(Frame(120))
                     && first.SequenceEqual(Frame(28)), "Hologram rotation, loop and rewind");
+            }
+        }
+
+        private static void ValidateTractorBeam()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.TractorBeam, null, context);
+                Check(timeline.Duration == 3f && timeline.SurfaceCount == (quality == PixelFxQuality.Off ? 0 : 1),
+                    "Tractor Beam duration and surfaces");
+                if (quality == PixelFxQuality.Off) continue;
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                var first = Frame(0);
+                // In the stock actor silhouette a rock is behind at frame 30 and another is in front at 45.
+                int Alpha(byte[] data, int x, int y) => data[4 * ((131 - y) * 120 + x) + 3];
+                Check(Alpha(Frame(30, PixelFxRenderPass.Back), 57, 94) == 255 &&
+                    Alpha(Frame(30, PixelFxRenderPass.Front), 57, 94) < 255 &&
+                    Alpha(Frame(45, PixelFxRenderPass.Back), 58, 96) == 0 &&
+                    Alpha(Frame(45, PixelFxRenderPass.Front), 58, 96) == 255, "Tractor Beam rock depth");
+                var lift = Frame(12);
+                Check(!first.SequenceEqual(lift) && first.SequenceEqual(Frame(90))
+                    && lift.SequenceEqual(Frame(12)), "Tractor Beam lift, wrap and rewind");
             }
         }
 
