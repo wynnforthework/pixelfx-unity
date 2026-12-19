@@ -55,6 +55,7 @@ namespace PixelFx.Editor
             ValidateEggHatch();
             ValidatePoof();
             ValidateRespawnBeam();
+            ValidateShatterDeath();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -784,6 +785,68 @@ namespace PixelFx.Editor
                 player.Tick(0.8f);
                 active.Stop();
                 Check(actor.forceRenderingOff, "Warp Out respects pre-existing suppression");
+            }
+            finally
+            {
+                Object.DestroyImmediate(obj);
+                Object.DestroyImmediate(actor.gameObject);
+                Object.DestroyImmediate(sprite);
+                Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateShatterDeath()
+        {
+            var obj = new GameObject("Shatter Death validation", typeof(PixelFxPlayer));
+            var actor = new GameObject("Frozen actor", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            var texture = new Texture2D(8, 16, TextureFormat.RGBA32, false);
+            texture.SetPixels(Enumerable.Repeat(Color.red, 128).ToArray());
+            texture.Apply();
+            var sprite = Sprite.Create(texture, new Rect(0, 0, 8, 16), new Vector2(0.5f, 0), 32, 0, SpriteMeshType.FullRect);
+            actor.sprite = sprite;
+            var context = new PixelFxContext { Binding = new PixelFxActorBinding(actor, PixelFxLayer.Middle, follow: false) };
+            try
+            {
+                var player = obj.GetComponent<PixelFxPlayer>();
+                foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+                {
+                    context.Quality = quality;
+                    bool off = quality == PixelFxQuality.Off;
+                    var timeline = new PixelFxTimeline(PixelFxLibrary.ShatterDeath, null, context);
+                    var handle = player.Play(PixelFxLibrary.ShatterDeath, context: context);
+                    Check(handle.Duration == 3.3f && timeline.SurfaceCount == (off ? 0 : 1), "Shatter Death timing and surfaces");
+                    player.Tick(41f / 30);
+                    Check(!actor.forceRenderingOff, "Shatter Death keeps the actor visible during freezing");
+                    player.Tick(1f / 30);
+                    Check(actor.enabled && actor.forceRenderingOff == !off, "Shatter Death actor handoff at frame 42");
+                    player.Tick(1.91f);
+                    Check(handle.IsDone && !actor.forceRenderingOff, "Shatter Death completion restores the actor");
+                    if (off) continue;
+
+                    timeline.ActorToSurface = Matrix4x4.identity;
+                    using var surface = new PixelFxSurface(timeline, false);
+                    byte[] Front(int frame)
+                    {
+                        surface.Draw(PixelFxStage.Single, frame / 30f, 1, PixelFxRenderPass.Front);
+                        return surface.Texture.GetRawTextureData();
+                    }
+                    var frozen = Front(27);
+                    var pieces = Front(55);
+                    Check(!frozen.SequenceEqual(pieces) && frozen.SequenceEqual(Front(27)) && pieces.SequenceEqual(Front(55)),
+                        "Shatter Death reproduces the shell and flying facets on rewind");
+                    using var playback = new PixelFxPlayer.Playback(timeline, null, obj.transform, "Default", 0);
+                    playback.Time = 2;
+                    playback.Draw();
+                    Check(actor.forceRenderingOff, "Shatter Death hides the source after breakup");
+                    playback.Time = 1;
+                    playback.Draw();
+                    Check(!actor.forceRenderingOff, "Shatter Death rewind releases the source");
+                    actor.sprite = null;
+                    playback.Time = 2;
+                    playback.Draw();
+                    Check(!actor.forceRenderingOff, "Shatter Death leaves missing sprites alone");
+                    actor.sprite = sprite;
+                }
             }
             finally
             {

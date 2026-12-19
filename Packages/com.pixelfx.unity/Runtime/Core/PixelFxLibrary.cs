@@ -315,6 +315,7 @@ namespace PixelFx
         public const string EggHatch = "spawn/egg-hatch";
         public const string Poof = "spawn/poof";
         public const string RespawnBeam = "spawn/respawn-beam";
+        public const string ShatterDeath = "spawn/shatter-death";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1197,6 +1198,19 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = RespawnBeamEffect.CreateLayerRenderer,
                 UsesProjectedActorMask = true,
+                ActorReplacement = ActorReplacementMode.WithEffect,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(ShatterDeath, "Shatter Death", "Spawn", 14, 27f / 30, ShatterDeathEffect.Duration,
+                (ShatterDeathEffect.Width, ShatterDeathEffect.Height, ShatterDeathEffect.OriginX, ShatterDeathEffect.OriginY),
+                ShatterDeathEffect.CreateRenderer,
+                0x0e1636, 0x1a2f66, 0x2557a3, 0x3488d6, 0x5fc0f0, 0xa2e6ff, 0xdcf8ff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = ShatterDeathEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                UsesBackActorMask = true,
                 ActorReplacement = ActorReplacementMode.WithEffect,
                 KeepUpright = true,
             },

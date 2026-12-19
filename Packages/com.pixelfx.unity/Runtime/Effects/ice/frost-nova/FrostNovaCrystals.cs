@@ -77,13 +77,13 @@ namespace PixelFx
                 for (int i = site.First + site.Count - 1; i >= site.First; i--)
                 {
                     var s = spikes[i];
-                    DrawSpike(site.X + s.Offset, back ? -1 : 0, s.Height * scale, s.Width * (1 - 0.3 * melt),
+                    DrawSpike(painter, site.X + s.Offset, back ? -1 : 0, s.Height * scale, s.Width * (1 - 0.3 * melt),
                         s.Lean * scale, back ? dim : colors, age < 0.03, glint <= 1 ? glint : -1);
                 }
             }
         }
 
-        private void DrawSpike(double x, int bottom, double height, double width, double lean, uint[] ramp, bool flash, double glint)
+        internal static void DrawSpike(PixelPainter painter, double x, int bottom, double height, double width, double lean, uint[] ramp, bool flash, double glint)
         {
             if (height < 1.5) return;
             double ridgeBase = x - width * 0.14;
