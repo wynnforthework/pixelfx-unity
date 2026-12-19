@@ -419,6 +419,7 @@ namespace PixelFx
         public const string Boulder = "nature/boulder";
         public const string EarthSpike = "nature/earth-spike";
         public const string HealingBloom = "nature/healing-bloom";
+        public const string LeafStorm = "nature/leaf-storm";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2188,6 +2189,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = HealingBloomEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(LeafStorm, "Leaf Storm", "Nature", 5, 22f / 30, (float)LeafStormEffect.Period,
+                (LeafStormEffect.Width, LeafStormEffect.Height, LeafStormEffect.OriginX, LeafStormEffect.OriginY),
+                LeafStormEffect.CreateRenderer,
+                0x1a2420, 0x2e4038, 0x4a6656, 0x7a9a84, 0xb4d0b8, 0xeef8e8, 0x123818, 0x2f7a2a, 0x6cb83a, 0xc8f070, 0x4a2a08, 0xa8701c, 0xe8b42e, 0xfff09a, 0x3a1010, 0x9a2e1c, 0xe0642a, 0xffb070)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = LeafStormEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

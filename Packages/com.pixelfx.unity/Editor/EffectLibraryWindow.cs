@@ -624,7 +624,14 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.HealingBloom)
+            if (selectedId == PixelFxLibrary.LeafStorm)
+            {
+                DrawPalette("Wind", draft.palette, 0, 6);
+                DrawPalette("Green leaves", draft.palette, 6, 10);
+                DrawPalette("Gold leaves", draft.palette, 10, 14);
+                DrawPalette("Red leaves", draft.palette, 14, 18);
+            }
+            else if (selectedId == PixelFxLibrary.HealingBloom)
             {
                 DrawPalette("Stem and light", draft.palette, 0, 8);
                 DrawPalette("Petals", draft.palette, 8, 12);

@@ -144,6 +144,7 @@ namespace PixelFx.Editor
             ValidateBoulder();
             ValidateEarthSpike();
             ValidateHealingBloom();
+            ValidateLeafStorm();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -881,6 +882,30 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateLeafStorm()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.LeafStorm, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(22);
+            var rear = Frame(22, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Leaf Storm layers");
+            Check(!sample.SequenceEqual(Frame(71)) && sample.SequenceEqual(Frame(22)),
+                "Leaf Storm animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(72)), "Leaf Storm loop seam");
+            var preview = new PixelFxTimeline(PixelFxLibrary.LeafStorm, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: true);
+            using var actor = new PixelFxSurface(preview, false);
+            actor.Draw(PixelFxStage.Single, 22 / 30f, 1);
+            Check(!Frame(22, PixelFxRenderPass.Combined).SequenceEqual(actor.Texture.GetRawTextureData()),
+                "Leaf Storm inserts the preview actor between the leaves");
         }
 
         private static void ValidateHealingBloom()
