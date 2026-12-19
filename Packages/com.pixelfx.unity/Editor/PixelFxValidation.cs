@@ -161,6 +161,7 @@ namespace PixelFx.Editor
             ValidateHeartPickup();
             ValidateKeyGlint();
             ValidateLootBeam();
+            ValidatePotion();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -898,6 +899,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidatePotion()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Potion, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(24);
+            var rear = Frame(24, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Potion layers");
+            Check(!sample.SequenceEqual(Frame(71)) && sample.SequenceEqual(Frame(24)),
+                "Potion animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(72)), "Potion loop seam");
+            Check(!Frame(18).SequenceEqual(Frame(54)), "Potion opposite tilts");
         }
 
         private static void ValidateLootBeam()

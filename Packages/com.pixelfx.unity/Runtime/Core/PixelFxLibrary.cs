@@ -438,6 +438,7 @@ namespace PixelFx
         public const string HeartPickup = "pickups/heart-pickup";
         public const string KeyGlint = "pickups/key-glint";
         public const string LootBeam = "pickups/loot-beam";
+        public const string Potion = "pickups/potion";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2376,6 +2377,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = LootBeamEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Potion, "Potion", "Pickups", 5, 24f / 30, (float)PotionEffect.Period,
+                (PotionEffect.Width, PotionEffect.Height, PotionEffect.OriginX, PotionEffect.OriginY),
+                PotionEffect.CreateRenderer,
+                0x1a0516, 0x3d0a33, 0x701560, 0xb0228f, 0xf53cd1, 0xff86e6, 0xffd2f6, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = PotionEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
