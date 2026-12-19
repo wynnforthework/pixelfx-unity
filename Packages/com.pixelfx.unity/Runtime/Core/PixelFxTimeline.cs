@@ -88,6 +88,11 @@ namespace PixelFx
             if (defaults.woodPalette != null && Settings.woodPalette?.Length != defaults.woodPalette.Length)
                 Settings.woodPalette = defaults.woodPalette;
             Settings.scale = Limit(Settings.scale, 0.15f, 4, 1);
+            if (id == PixelFxLibrary.Iris)
+            {
+                Settings.focus.x = Limit(Settings.focus.x, 0, ScreenTransition.Width, defaults.focus.x);
+                Settings.focus.y = Limit(Settings.focus.y, 0, ScreenTransition.Height, defaults.focus.y);
+            }
             Settings.playbackSpeed = Limit(Settings.playbackSpeed, 0.1f, 4, 1);
             Settings.glow = Limit(Settings.glow, 0, 2, 1);
             Settings.bladeWidth = Limit(Settings.bladeWidth, 0.4f, 1.7f, 1);
