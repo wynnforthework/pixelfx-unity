@@ -48,6 +48,7 @@ namespace PixelFx.Editor
             ValidateShadowFlames();
             ValidateShadowTendrils();
             ValidateSoulDrain();
+            ValidateVoidOrb();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -784,6 +785,41 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateVoidOrb()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.VoidOrb, null, context);
+                bool off = quality == PixelFxQuality.Off;
+                Check(timeline.Duration == 3.2f && timeline.SurfaceCount == (off ? 0 : 1),
+                    "Void Orb timing and surfaces");
+                if (off) continue;
+
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int frame, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, frame / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                int core = 4 * ((159 - 88) * 168 + 84);
+                var start = Frame(0);
+                var back = Frame(19, PixelFxRenderPass.Back);
+                var front = Frame(19, PixelFxRenderPass.Front);
+                var first = Frame(19);
+                var second = Frame(65);
+                Check(back[core + 3] == 0 && front[core + 3] == 255 &&
+                    first[core] == 6 && first[core + 1] == 4 && first[core + 2] == 11 &&
+                    second[core] == 6 && second[core + 1] == 4 && second[core + 2] == 11,
+                    "Void Orb opaque core stays dark through both pulses");
+                Check(!back.SequenceEqual(Frame(40, PixelFxRenderPass.Back)) && !first.SequenceEqual(second),
+                    "Void Orb animated vortex and lensing");
+                Check(start.SequenceEqual(Frame(96)) && front.SequenceEqual(Frame(19, PixelFxRenderPass.Front)),
+                    "Void Orb seam and reverse seek");
             }
         }
 

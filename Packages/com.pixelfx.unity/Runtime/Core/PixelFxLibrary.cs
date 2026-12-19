@@ -279,6 +279,7 @@ namespace PixelFx
         public const string ShadowFlames = "shadow/shadow-flames";
         public const string ShadowTendrils = "shadow/shadow-tendrils";
         public const string SoulDrain = "shadow/soul-drain";
+        public const string VoidOrb = "shadow/void-orb";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1085,6 +1086,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = SoulDrainEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(VoidOrb, "Void Orb", "Shadow", 5, 19f / 30, VoidOrbEffect.Period,
+                (VoidOrbEffect.Width, VoidOrbEffect.Height, VoidOrbEffect.OriginX, VoidOrbEffect.OriginY),
+                VoidOrbEffect.CreateRenderer,
+                0x06040b, 0x150c26, 0x2a1150, 0x461a84, 0x6f2cc0, 0x9d5cec, 0xcfa6ff, 0xf6eaff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = VoidOrbEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
