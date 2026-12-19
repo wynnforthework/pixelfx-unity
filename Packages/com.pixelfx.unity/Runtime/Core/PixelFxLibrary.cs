@@ -418,6 +418,7 @@ namespace PixelFx
         public const string AcidSplash = "nature/acid-splash";
         public const string Boulder = "nature/boulder";
         public const string EarthSpike = "nature/earth-spike";
+        public const string HealingBloom = "nature/healing-bloom";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2177,6 +2178,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = EarthSpikeEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(HealingBloom, "Healing Bloom", "Nature", 4, 36f / 30, (float)HealingBloomEffect.Period,
+                (HealingBloomEffect.Width, HealingBloomEffect.Height, HealingBloomEffect.OriginX, HealingBloomEffect.OriginY),
+                HealingBloomEffect.CreateRenderer,
+                0x0c1a10, 0x173a1a, 0x24582a, 0x357a34, 0x52a03e, 0x86c84e, 0xc4ec7a, 0xf4ffd0, 0x4a1a3a, 0xa8406e, 0xec8ab0, 0xffd8e8, 0xa8641a, 0xf0b42e, 0xffe680, 0xfffbe0)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = HealingBloomEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

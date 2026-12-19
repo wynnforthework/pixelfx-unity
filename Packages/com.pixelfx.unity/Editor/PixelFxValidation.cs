@@ -143,6 +143,7 @@ namespace PixelFx.Editor
             ValidateAcidSplash();
             ValidateBoulder();
             ValidateEarthSpike();
+            ValidateHealingBloom();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -880,6 +881,26 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateHealingBloom()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.HealingBloom, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(36);
+            var rear = Frame(36, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Healing Bloom layers");
+            Check(!sample.SequenceEqual(Frame(98)) && sample.SequenceEqual(Frame(36)),
+                "Healing Bloom animation and rewind");
+            Check(Frame(0).All(b => b == 0) && Frame(98).All(b => b == 0), "Healing Bloom clears after wilting");
+            Check(Frame(12).Any(b => b != 0) && !Frame(22).SequenceEqual(Frame(36)) &&
+                !Frame(52).SequenceEqual(Frame(69)), "Healing Bloom shoot, bud, heart and shedding");
         }
 
         private static void ValidateEarthSpike()
