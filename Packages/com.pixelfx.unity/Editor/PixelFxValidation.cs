@@ -68,6 +68,7 @@ namespace PixelFx.Editor
             ValidateHaste();
             ValidatePetrified();
             ValidatePoisoned();
+            ValidateRage();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -805,6 +806,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateRage()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Rage, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: true);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var opening = Frame(0);
+            for (int i = 0; i < 36; i++)
+            {
+                Frame(i);
+                Check(timeline.HasReplacement == (i >= 1 && i <= 4 || i == 9 || i == 10), "Rage shudder " + i);
+            }
+            Check(!opening.SequenceEqual(Frame(2)) && opening.SequenceEqual(Frame(36)), "Rage heartbeat and loop");
         }
 
         private static void ValidatePoisoned()

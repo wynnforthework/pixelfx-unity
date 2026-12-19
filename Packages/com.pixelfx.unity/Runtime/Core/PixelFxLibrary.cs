@@ -329,6 +329,7 @@ namespace PixelFx
         public const string Haste = "status/haste";
         public const string Petrified = "status/petrified";
         public const string Poisoned = "status/poisoned";
+        public const string Rage = "status/rage";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1369,6 +1370,19 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = PoisonedEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                UsesBackActorMask = true,
+                ActorReplacement = ActorReplacementMode.WithEffect,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Rage, "Rage", "Status", 6, 3f / 30, (float)RageEffect.Period,
+                (RageEffect.Width, RageEffect.Height, RageEffect.OriginX, RageEffect.OriginY),
+                RageEffect.CreateRenderer,
+                0x1a0208, 0x4a0612, 0x8a0c1c, 0xc81828, 0xff3040, 0xff7a7a, 0xffc8c8, 0xffffff, 0x5a0a0a, 0xc8281a, 0xff7a2a, 0xffd27a, 0xf2e8ee)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = RageEffect.CreateLayerRenderer,
                 UsesProjectedActorMask = true,
                 UsesBackActorMask = true,
                 ActorReplacement = ActorReplacementMode.WithEffect,
