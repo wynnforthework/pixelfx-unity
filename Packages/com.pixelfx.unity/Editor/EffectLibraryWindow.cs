@@ -624,7 +624,13 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.Butterfly)
+            if (selectedId == PixelFxLibrary.Eyeball)
+            {
+                DrawPalette("Eye", draft.palette, 0, 6);
+                DrawPalette("Flesh", draft.palette, 6, 11);
+                DrawPalette("Iris", draft.palette, 11, 16);
+            }
+            else if (selectedId == PixelFxLibrary.Butterfly)
             {
                 DrawPalette("Wings", draft.palette, 0, 7);
                 DrawPalette("Spots", draft.palette, 7, 11);
@@ -959,6 +965,10 @@ namespace PixelFx.Editor
                         PortalEffect.MinWidth, PortalEffect.MaxWidth);
                     draft.arcanePortalHeight = EditorGUILayout.Slider("Vertical Radius (px)", draft.arcanePortalHeight,
                         PortalEffect.MinHeight, PortalEffect.MaxHeight);
+                    break;
+                case PixelFxLibrary.Eyeball:
+                    draft.eyeballHover = EditorGUILayout.Slider("Hover Height (px)", draft.eyeballHover,
+                        EyeballEffect.MinHover, EyeballEffect.MaxHover);
                     break;
                 case PixelFxLibrary.Rain:
                     draft.rainDensity = EditorGUILayout.Slider("Rain Density", draft.rainDensity, 0, RainEffect.MaxDensity);

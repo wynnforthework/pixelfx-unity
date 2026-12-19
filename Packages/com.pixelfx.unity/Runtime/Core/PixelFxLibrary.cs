@@ -406,6 +406,7 @@ namespace PixelFx
         public const string Bat = "critters/bat";
         public const string Bird = "critters/bird";
         public const string Butterfly = "critters/butterfly";
+        public const string Eyeball = "critters/eyeball";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2047,6 +2048,16 @@ namespace PixelFx
             {
                 DefaultActorAnchor = PixelFxLayer.Middle,
                 CreateLayerRenderer = ButterflyEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Eyeball, "Eyeball", "Critters", 1, 23f / 30, (float)EyeballEffect.Period,
+                (EyeballEffect.Width, EyeballEffect.Height, EyeballEffect.OriginX, EyeballEffect.OriginY),
+                EyeballEffect.CreateRenderer,
+                0x2a1420, 0x6a3040, 0xb07078, 0xdcbcb4, 0xf4e9de, 0xffffff, 0x1e0c16, 0x4a1a2c, 0x7c2c40, 0xb04a58, 0xe07a80, 0x0c2a14, 0x1f6a2a, 0x3fae3a, 0x9be05a, 0xe8ffb0)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = EyeballEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

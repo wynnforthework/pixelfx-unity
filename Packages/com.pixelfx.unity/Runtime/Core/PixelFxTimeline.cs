@@ -209,6 +209,9 @@ namespace PixelFx
                 Settings.arcanePortalHeight = Limit(Settings.arcanePortalHeight, PortalEffect.MinHeight, PortalEffect.MaxHeight,
                     PortalEffect.DefaultHeight);
             }
+            else if (id == PixelFxLibrary.Eyeball)
+                Settings.eyeballHover = Limit(Settings.eyeballHover, EyeballEffect.MinHover, EyeballEffect.MaxHover,
+                    EyeballEffect.DefaultHover);
             else if (id == PixelFxLibrary.Rain)
                 Settings.rainDensity = Limit(Settings.rainDensity, 0, RainEffect.MaxDensity, RainEffect.DefaultDensity);
             else if (id == PixelFxLibrary.Waterfall)

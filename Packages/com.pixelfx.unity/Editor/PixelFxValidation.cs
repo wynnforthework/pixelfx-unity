@@ -131,6 +131,7 @@ namespace PixelFx.Editor
             ValidateBat();
             ValidateBird();
             ValidateButterfly();
+            ValidateEyeball();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -868,6 +869,37 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateEyeball()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Eyeball, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(23);
+            var rear = Frame(23, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Eyeball layers");
+            Check(!sample.SequenceEqual(Frame(95)) && sample.SequenceEqual(Frame(23)),
+                "Eyeball animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(96)), "Eyeball loop seam");
+            var settings = timeline.Settings.Copy();
+            PixelFxTimeline Adjust(float value)
+            {
+                settings.eyeballHover = value;
+                return new PixelFxTimeline(PixelFxLibrary.Eyeball, settings, new PixelFxContext { Quality = PixelFxQuality.Simplified });
+            }
+            Check(Adjust(float.NaN).Settings.eyeballHover == 48 && Adjust(-100).Settings.eyeballHover == 42 &&
+                Adjust(1000).Settings.eyeballHover == 70, "Eyeball eyeballHover bounds");
+            using var adjusted = new PixelFxSurface(Adjust(60), false);
+            adjusted.Draw(PixelFxStage.Single, 23 / 30f, 1, PixelFxRenderPass.Front);
+            Check(!sample.SequenceEqual(adjusted.Texture.GetRawTextureData()), "Eyeball eyeballHover changes foreground");
+            adjusted.Draw(PixelFxStage.Single, 23 / 30f, 1, PixelFxRenderPass.Back);
+            Check(rear.SequenceEqual(adjusted.Texture.GetRawTextureData()), "Eyeball shadow stays on the ground");
         }
 
         private static void ValidateButterfly()
