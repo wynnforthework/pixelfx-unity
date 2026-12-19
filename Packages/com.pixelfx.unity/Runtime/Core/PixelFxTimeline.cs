@@ -64,6 +64,7 @@ namespace PixelFx
             var definition = PixelFxLibrary.Get(id);
             Definition = definition;
             Settings = settings?.Copy() ?? definition.Defaults();
+            if (definition.IsOriginal && settings != null) Settings.ResolveParameters(definition.Parameters);
             var defaults = definition.Defaults();
             if (Settings.palette == null || Settings.palette.Length != defaults.palette.Length)
                 Settings.palette = defaults.palette;

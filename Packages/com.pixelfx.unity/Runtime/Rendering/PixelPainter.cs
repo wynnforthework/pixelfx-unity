@@ -4,7 +4,7 @@ using static System.Math;
 namespace PixelFx
 {
     // Coordinates use pixel units with Y down, as in the upstream renderer.
-    internal sealed class PixelPainter
+    public sealed class PixelPainter
     {
         private static readonly int[] Bayer = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
         private readonly uint[] color, light;
@@ -42,12 +42,12 @@ namespace PixelFx
             Array.Clear(light, 0, light.Length);
         }
 
-        internal void Dot(double x, double y, uint ink, double alpha = 1)
+        public void Dot(double x, double y, uint ink, double alpha = 1)
         {
             Put((int)Floor(x) + originX, (int)Floor(y) + originY, ink, alpha);
         }
 
-        internal void BlendPixel(double x, double y, uint ink, double alpha) =>
+        public void BlendPixel(double x, double y, uint ink, double alpha) =>
             Blend((int)Floor(x) + originX, (int)Floor(y) + originY, ink, alpha);
 
         // Remove accumulated light without touching the ink underneath a shadow.
@@ -66,20 +66,20 @@ namespace PixelFx
             light[index] = keep <= 0 ? 0 : Scale(light[index], keep) & 0xffffff;
         }
 
-        internal void Light(double x, double y, uint ink, double strength)
+        public void Light(double x, double y, uint ink, double strength)
         {
             int col = (int)Floor(x) + originX, row = (int)Floor(y) + originY;
             if ((uint)col >= width || (uint)row >= height) return;
             AddLight(row * width + col, Channel(ink, 0), Channel(ink, 8), Channel(ink, 16), strength * LightStrength);
         }
 
-        internal void Shade(double left, double top, double right, double bottom,
+        public void Shade(double left, double top, double right, double bottom,
             Func<double, double, (uint Ink, double Alpha)> sample)
         {
             Shade(left, top, right, bottom, sample, static (x, y, shader) => shader(x, y));
         }
 
-        internal void Shade<T>(double left, double top, double right, double bottom, T state,
+        public void Shade<T>(double left, double top, double right, double bottom, T state,
             Func<double, double, T, (uint Ink, double Alpha)> sample)
         {
             int x0 = Max(0, (int)Ceiling(left + originX - 0.5));
@@ -101,10 +101,10 @@ namespace PixelFx
             color[y * width + x] = ink;
         }
 
-        internal void Line(double x0, double y0, double x1, double y1, uint ink, double alpha = 1) =>
+        public void Line(double x0, double y0, double x1, double y1, uint ink, double alpha = 1) =>
             Line(x0, y0, x1, y1, (ink, alpha), static (_, style) => style);
 
-        internal void Line<T>(double x0, double y0, double x1, double y1, T state,
+        public void Line<T>(double x0, double y0, double x1, double y1, T state,
             Func<double, T, (uint Ink, double Alpha)> sample)
         {
             int x = (int)Floor(x0) + originX, y = (int)Floor(y0) + originY;
@@ -123,13 +123,13 @@ namespace PixelFx
             }
         }
 
-        internal void Circle(double x, double y, double radius, uint ink, double alpha = 1)
+        public void Circle(double x, double y, double radius, uint ink, double alpha = 1)
         {
             if (radius < 0.6) { Dot(x, y, ink, alpha); return; }
             Disc(x, y, radius, ink, alpha, false);
         }
 
-        internal void Triangle((double X, double Y) a, (double X, double Y) b, (double X, double Y) c, uint ink)
+        public void Triangle((double X, double Y) a, (double X, double Y) b, (double X, double Y) c, uint ink)
         {
             Shade(Min(a.X, Min(b.X, c.X)), Min(a.Y, Min(b.Y, c.Y)),
                 Max(a.X, Max(b.X, c.X)), Max(a.Y, Max(b.Y, c.Y)), (A: a, B: b, C: c, Ink: ink),
@@ -145,7 +145,7 @@ namespace PixelFx
             (a.Y > y) != (b.Y > y) && x < (b.X - a.X) * (y - a.Y) / (b.Y - a.Y) + a.X;
 
         // Soft dust uses straight-alpha blending and a quadratic radial fade.
-        internal void SoftDisc(double x, double y, double radius, uint ink, double alpha, double falloff)
+        public void SoftDisc(double x, double y, double radius, uint ink, double alpha, double falloff)
         {
             if (alpha <= 0.004) return;
             x += originX;
@@ -180,7 +180,7 @@ namespace PixelFx
                 Channel(ink, 16) * over + Channel(under, 16) * below) & 0xffffff) | ((uint)(outAlpha * 255) << 24);
         }
 
-        internal void Disc(double x, double y, double radius, uint ink, double alpha, bool blend = true)
+        public void Disc(double x, double y, double radius, uint ink, double alpha, bool blend = true)
         {
             if (alpha <= 0.004) return;
             x += originX;
@@ -202,7 +202,7 @@ namespace PixelFx
             }
         }
 
-        internal void Glow(double x, double y, double radius, uint ink, double strength)
+        public void Glow(double x, double y, double radius, uint ink, double strength)
         {
             if (radius < 1 || strength <= 0.004) return;
             x += originX;
@@ -222,7 +222,7 @@ namespace PixelFx
             }
         }
 
-        internal void GlowLine(double x0, double y0, double x1, double y1, double radius, uint ink, double strength)
+        public void GlowLine(double x0, double y0, double x1, double y1, double radius, uint ink, double strength)
         {
             if (radius < 1 || strength <= 0.004) return;
             x0 += originX;
@@ -249,7 +249,7 @@ namespace PixelFx
             }
         }
 
-        internal void GlowRing(double x, double y, double radius, double width, uint ink, double strength)
+        public void GlowRing(double x, double y, double radius, double width, uint ink, double strength)
         {
             if (width < 1 || strength <= 0.004) return;
             x += originX;
@@ -347,16 +347,16 @@ namespace PixelFx
             }
         }
 
-        internal const uint White = 0xffffffff;
+        public const uint White = 0xffffffff;
         internal static int Channel(uint c, int shift) => (int)((c >> shift) & 255);
-        internal static uint Rgb(double r, double g, double b) =>
+        public static uint Rgb(double r, double g, double b) =>
             0xff000000u | ((uint)b << 16) | ((uint)g << 8) | (uint)r;
-        internal static uint Hex(uint rgb) => Rgb(rgb >> 16, (rgb >> 8) & 255, rgb & 255);
-        internal static uint Mix(uint from, uint to, double t) => Rgb(
+        public static uint Hex(uint rgb) => Rgb(rgb >> 16, (rgb >> 8) & 255, rgb & 255);
+        public static uint Mix(uint from, uint to, double t) => Rgb(
             Channel(from, 0) + (Channel(to, 0) - Channel(from, 0)) * t,
             Channel(from, 8) + (Channel(to, 8) - Channel(from, 8)) * t,
             Channel(from, 16) + (Channel(to, 16) - Channel(from, 16)) * t);
-        internal static uint Scale(uint c, double k) => Rgb(Min(255, Channel(c, 0) * k),
+        public static uint Scale(uint c, double k) => Rgb(Min(255, Channel(c, 0) * k),
             Min(255, Channel(c, 8) * k), Min(255, Channel(c, 16) * k));
     }
 }

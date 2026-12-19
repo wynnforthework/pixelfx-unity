@@ -1,16 +1,16 @@
 namespace PixelFx
 {
-    internal struct PixelFxRandom
+    public struct PixelFxRandom
     {
         private uint state;
 
-        internal PixelFxRandom(int seed)
+        public PixelFxRandom(int seed)
         {
             state = unchecked((uint)seed);
             if (state == 0) state = 1;
         }
 
-        internal PixelFxRandom(int seed, int index)
+        public PixelFxRandom(int seed, int index)
         {
             unchecked
             {
@@ -20,19 +20,19 @@ namespace PixelFx
             }
         }
 
-        internal PixelFxRandom(int seed, int index, int stream)
+        public PixelFxRandom(int seed, int index, int stream)
         {
             state = Hash(Hash(Hash(0x9e3779b9, seed), index), stream);
             if (state == 0) state = 1;
         }
 
-        internal PixelFxRandom(int seed, int index, int stream, int frame)
+        public PixelFxRandom(int seed, int index, int stream, int frame)
         {
             state = Hash(Hash(Hash(Hash(0x9e3779b9, seed), index), stream), frame);
             if (state == 0) state = 1;
         }
 
-        internal static PixelFxRandom Hashed(int seed) => new PixelFxRandom(unchecked((int)Hash(0x9e3779b9, seed)));
+        public static PixelFxRandom Hashed(int seed) => new PixelFxRandom(unchecked((int)Hash(0x9e3779b9, seed)));
 
         private static uint Hash(uint h, int value)
         {
@@ -45,15 +45,15 @@ namespace PixelFx
             }
         }
 
-        internal static double At(int x, int seed) => Hash(Hash(0x9e3779b9, x), seed) / 4294967296.0;
+        public static double At(int x, int seed) => Hash(Hash(0x9e3779b9, x), seed) / 4294967296.0;
 
-        internal static double At(int x, int y, int seed) =>
+        public static double At(int x, int y, int seed) =>
             Hash(Hash(Hash(0x9e3779b9, x), y), seed) / 4294967296.0;
 
-        internal static double At(int seed, int frame, int index, int stream) =>
+        public static double At(int seed, int frame, int index, int stream) =>
             Hash(Hash(Hash(Hash(0x9e3779b9, seed), frame), index), stream) / 4294967296.0;
 
-        internal double Range(double a, double b)
+        public double Range(double a, double b)
         {
             unchecked
             {

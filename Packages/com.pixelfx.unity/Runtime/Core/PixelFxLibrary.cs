@@ -9,6 +9,9 @@ namespace PixelFx
         public string Id { get; }
         public string Name { get; }
         public string Category { get; }
+        public bool IsOriginal => CustomType != null;
+        internal Type CustomType { get; set; }
+        internal PixelFxParameter[] Parameters { get; set; } = Array.Empty<PixelFxParameter>();
         internal float ThumbnailTime { get; }
         internal float Duration { get; }
         internal (int Width, int Height, int OriginX, int OriginY) Canvas { get; }
@@ -271,6 +274,7 @@ namespace PixelFx
             }
             for (int i = 0; i < palette.Length; i++)
                 result.palette[i] = new Color32((byte)(palette[i] >> 16), (byte)(palette[i] >> 8), (byte)palette[i], 255);
+            if (IsOriginal) result.ResolveParameters(Parameters);
             return result;
         }
     }
@@ -523,7 +527,7 @@ namespace PixelFx
         public const string FireworkRocket = "explosions/firework-rocket";
         public const string CartoonPow = "explosions/cartoon-pow";
 
-        public static IReadOnlyList<PixelFxDefinition> Effects { get; } = Array.AsReadOnly(new[]
+        private static readonly List<PixelFxDefinition> Catalog = new List<PixelFxDefinition>
         {
             new PixelFxDefinition(Resurrection, "Resurrection", "Holy", 5, 1.8f, ResurrectionEffect.Duration,
                 (ResurrectionEffect.Width, ResurrectionEffect.Height, ResurrectionEffect.OriginX, ResurrectionEffect.OriginY),
@@ -2777,8 +2781,9 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = GroundSlamEffect.CreateLayerRenderer,
             },
-        });
+        };
 
+        public static IReadOnlyList<PixelFxDefinition> Effects { get; } = Catalog.AsReadOnly();
         private static readonly Dictionary<string, PixelFxDefinition> ById = BuildIndex();
 
         private static Dictionary<string, PixelFxDefinition> BuildIndex()
@@ -2787,6 +2792,36 @@ namespace PixelFx
             foreach (var definition in Effects)
                 index.Add(definition.Id, definition);
             return index;
+        }
+
+        static PixelFxLibrary()
+        {
+#if UNITY_EDITOR
+            // Discover in edit mode before any window or validation code reads the catalog.
+            var types = new List<Type>(UnityEditor.TypeCache.GetTypesDerivedFrom<PixelFxCustomEffect>());
+            types.Sort((a, b) => string.CompareOrdinal(a.FullName, b.FullName));
+            foreach (var type in types)
+            {
+                if (type.IsAbstract || type.ContainsGenericParameters) continue;
+                try { Register(() => (PixelFxCustomEffect)Activator.CreateInstance(type)); }
+                catch (Exception ex) { Debug.LogError($"Cannot register PixelFX effect {type.FullName}: {ex}"); }
+            }
+#endif
+        }
+
+        // A direct generic reference in the project's startup method keeps the constructor in player builds.
+        public static void Register<T>() where T : PixelFxCustomEffect, new() => Register(() => new T());
+
+        private static void Register(Func<PixelFxCustomEffect> create)
+        {
+            var definition = PixelFxCustomEffect.Describe(create);
+            if (ById.TryGetValue(definition.Id, out var existing))
+            {
+                if (existing.CustomType == definition.CustomType) return; // Domain reload disabled.
+                throw new InvalidOperationException($"Duplicate PixelFX ID {definition.Id} ({definition.CustomType}, {existing.CustomType}).");
+            }
+            ById.Add(definition.Id, definition);
+            Catalog.Add(definition);
         }
 
         internal static bool Contains(string id) => id != null && ById.ContainsKey(id);

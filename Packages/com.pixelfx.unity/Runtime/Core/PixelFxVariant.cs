@@ -8,6 +8,47 @@ namespace PixelFx
     [Serializable]
     public sealed class PixelFxSettings
     {
+        [Serializable]
+        private struct Value
+        {
+            public string key;
+            public float value;
+        }
+
+        [SerializeField] private Value[] parameters;
+
+        public float GetParameter(string key)
+        {
+            if (parameters != null)
+                foreach (var entry in parameters)
+                    if (entry.key == key) return entry.value;
+            throw new ArgumentException("Unknown PixelFX parameter: " + key, nameof(key));
+        }
+
+        public void SetParameter(string key, float value)
+        {
+            if (parameters != null)
+                for (int i = 0; i < parameters.Length; i++)
+                    if (parameters[i].key == key) { parameters[i].value = value; return; }
+            throw new ArgumentException("Unknown PixelFX parameter: " + key, nameof(key));
+        }
+
+        // Resolve by stable keys so reordering or extending the script does not break saved variants.
+        internal void ResolveParameters(PixelFxParameter[] specs)
+        {
+            var values = new Value[specs.Length];
+            for (int i = 0; i < specs.Length; i++)
+            {
+                var spec = specs[i];
+                float value = spec.LegacyValue?.Invoke(this) ?? spec.Default;
+                if (parameters != null)
+                    foreach (var saved in parameters)
+                        if (saved.key == spec.Key) { value = saved.value; break; }
+                values[i] = new Value { key = spec.Key, value = spec.Clamp(value) };
+            }
+            parameters = values;
+        }
+
         public int seed;
         public Color[] palette;
         public Color[] sparkPalette;
@@ -97,6 +138,7 @@ namespace PixelFx
         public PixelFxSettings Copy()
         {
             var copy = (PixelFxSettings)MemberwiseClone();
+            if (parameters != null) copy.parameters = (Value[])parameters.Clone();
             copy.palette = palette == null ? null : (Color[])palette.Clone();
             copy.sparkPalette = sparkPalette == null ? null : (Color[])sparkPalette.Clone();
             copy.impactPalette = impactPalette == null ? null : (Color[])impactPalette.Clone();
@@ -142,9 +184,25 @@ namespace PixelFx
         [SerializeField] private PixelFxPlacement placement = new PixelFxPlacement(Vector3.zero, Vector3.zero, Vector3.one);
 
         public string EffectId => effectId;
-        public PixelFxSettings Settings => useLibraryDefaults
-            ? PixelFxLibrary.Get(effectId).Defaults()
-            : settings?.Copy();
+        internal bool UseLibraryDefaults => useLibraryDefaults;
+
+        public PixelFxSettings Settings
+        {
+            get
+            {
+                var definition = PixelFxLibrary.Get(effectId);
+                if (useLibraryDefaults || settings == null) return definition.Defaults();
+                var copy = settings.Copy();
+                if (definition.IsOriginal) copy.ResolveParameters(definition.Parameters);
+                return copy;
+            }
+        }
+
+        internal void ConfigureDefault(string id)
+        {
+            effectId = PixelFxLibrary.Get(id).Id;
+            useLibraryDefaults = true;
+        }
         internal PixelFxPlacement? Placement => !useLibraryDefaults && includeTransform ? placement : null;
 
         public void Configure(string id, PixelFxSettings values)
