@@ -112,6 +112,7 @@ namespace PixelFx.Editor
             ValidateClouds();
             ValidateFallingLeaves();
             ValidateFireflies();
+            ValidateFog();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -849,6 +850,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateFog()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Fog, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(90);
+            var rear = Frame(90, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Fog layers");
+            Check(!sample.SequenceEqual(Frame(359)) && sample.SequenceEqual(Frame(90)),
+                "Fog animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(360)), "Fog loop seam");
         }
 
         private static void ValidateFireflies()

@@ -193,6 +193,7 @@ namespace PixelFx.Samples
                 case PixelFxLibrary.Clouds: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.FallingLeaves: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.Fireflies: PlayGroundEffect(id, groundY: -2.4f); break;
+                case PixelFxLibrary.Fog: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.Blizzard: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.Aurora: PlayGroundEffect(id, groundY: -2.4f); break;
                 case PixelFxLibrary.WaveCrash: PlayGroundEffect(id, groundY: -0.9f); break;
