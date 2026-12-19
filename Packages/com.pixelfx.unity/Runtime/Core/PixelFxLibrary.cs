@@ -332,6 +332,7 @@ namespace PixelFx
         public const string Rage = "status/rage";
         public const string Sleep = "status/sleep";
         public const string Slowed = "status/slowed";
+        public const string Stunned = "status/stunned";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1408,6 +1409,18 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = SlowedEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                UsesBackActorMask = true,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Stunned, "Stunned", "Status", 2, 7f / 30, (float)StunnedEffect.Period,
+                (StunnedEffect.Width, StunnedEffect.Height, StunnedEffect.OriginX, StunnedEffect.OriginY),
+                StunnedEffect.CreateRenderer,
+                0x3a1e0c, 0x8a4a12, 0xd88a1c, 0xf5c030, 0xffe36e, 0xfff6c8, 0xffffff, 0x1a1422, 0x6a7fae, 0xb8c8e8, 0xf4f8ff, 0xffae35)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = StunnedEffect.CreateLayerRenderer,
                 UsesProjectedActorMask = true,
                 UsesBackActorMask = true,
                 KeepUpright = true,

@@ -71,6 +71,7 @@ namespace PixelFx.Editor
             ValidateRage();
             ValidateSleep();
             ValidateSlowed();
+            ValidateStunned();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -808,6 +809,23 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateStunned()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Stunned, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: true);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var far = Frame(0, PixelFxRenderPass.Back);
+            var near = Frame(0);
+            Check(far.Any(b => b == 255) && !far.SequenceEqual(near) && !far.SequenceEqual(Frame(7, PixelFxRenderPass.Back)),
+                "Stunned orbit changes depth");
+            Check(near.SequenceEqual(Frame(60)), "Stunned loop");
         }
 
         private static void ValidateSlowed()
