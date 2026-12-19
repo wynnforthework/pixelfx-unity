@@ -331,6 +331,7 @@ namespace PixelFx
         public const string Poisoned = "status/poisoned";
         public const string Rage = "status/rage";
         public const string Sleep = "status/sleep";
+        public const string Slowed = "status/slowed";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1397,6 +1398,18 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = SleepEffect.CreateLayerRenderer,
                 UsesProjectedActorMask = true,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Slowed, "Slowed", "Status", 7, 14f / 30, (float)SlowedEffect.Period,
+                (SlowedEffect.Width, SlowedEffect.Height, SlowedEffect.OriginX, SlowedEffect.OriginY),
+                SlowedEffect.CreateRenderer,
+                0x081a24, 0x0e3446, 0x165a6e, 0x2a8a9a, 0x52bcc4, 0x9ee6e0, 0xe2fff8, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = SlowedEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                UsesBackActorMask = true,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

@@ -70,6 +70,7 @@ namespace PixelFx.Editor
             ValidatePoisoned();
             ValidateRage();
             ValidateSleep();
+            ValidateSlowed();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -807,6 +808,23 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateSlowed()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Slowed, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: true);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var dial = Frame(0, PixelFxRenderPass.Back);
+            Check(!dial.SequenceEqual(Frame(18, PixelFxRenderPass.Back)) &&
+                dial.SequenceEqual(Frame(72, PixelFxRenderPass.Back)), "Slowed quarter turn and reset");
+            int rim = 4 * ((75 - 15) * 64 + 32) + 3;
+            Check(dial[rim] == 255 && Frame(0)[rim] == 0, "Slowed clock behind the actor");
         }
 
         private static void ValidateSleep()
