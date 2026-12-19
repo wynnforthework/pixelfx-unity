@@ -137,6 +137,7 @@ namespace PixelFx.Editor
             ValidateFrog();
             ValidateGhost();
             ValidateJellyfish();
+            ValidateSlime();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -874,6 +875,38 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateSlime()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Slime, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(35);
+            var rear = Frame(35, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Slime layers");
+            Check(!sample.SequenceEqual(Frame(53)) && sample.SequenceEqual(Frame(35)),
+                "Slime animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(54)), "Slime loop seam");
+            var settings = timeline.Settings.Copy();
+            PixelFxTimeline Adjust(float value)
+            {
+                settings.slimeHop = value;
+                return new PixelFxTimeline(PixelFxLibrary.Slime, settings, new PixelFxContext { Quality = PixelFxQuality.Simplified });
+            }
+            Check(Adjust(float.NaN).Settings.slimeHop == 24 && Adjust(-100).Settings.slimeHop == 8 &&
+                Adjust(1000).Settings.slimeHop == 36, "Slime slimeHop bounds");
+            using var adjusted = new PixelFxSurface(Adjust(32), false);
+            adjusted.Draw(PixelFxStage.Single, 35 / 30f, 1, PixelFxRenderPass.Front);
+            Check(!sample.SequenceEqual(adjusted.Texture.GetRawTextureData()), "Slime slimeHop changes foreground");
+            Check(!Frame(28, PixelFxRenderPass.Back).SequenceEqual(Frame(30, PixelFxRenderPass.Back)),
+                "Slime goo detaches after liftoff");
+            Check(!Frame(44).SequenceEqual(sample), "Slime landing squash");
         }
 
         private static void ValidateJellyfish()

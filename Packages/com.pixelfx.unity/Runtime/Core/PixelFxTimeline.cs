@@ -218,6 +218,9 @@ namespace PixelFx
             else if (id == PixelFxLibrary.Ghost)
                 Settings.ghostHover = Limit(Settings.ghostHover, GhostEffect.MinHover, GhostEffect.MaxHover,
                     GhostEffect.DefaultHover);
+            else if (id == PixelFxLibrary.Slime)
+                Settings.slimeHop = Limit(Settings.slimeHop, SlimeEffect.MinHop, SlimeEffect.MaxHop,
+                    SlimeEffect.DefaultHop);
             else if (id == PixelFxLibrary.Rain)
                 Settings.rainDensity = Limit(Settings.rainDensity, 0, RainEffect.MaxDensity, RainEffect.DefaultDensity);
             else if (id == PixelFxLibrary.Waterfall)

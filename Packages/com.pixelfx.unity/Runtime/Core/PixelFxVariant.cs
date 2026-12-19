@@ -61,6 +61,7 @@ namespace PixelFx
         public bool skullFloor = true;
         [Range(FlyingSkullEffect.MinHover, FlyingSkullEffect.MaxHover)] public float skullHover = FlyingSkullEffect.DefaultHover;
         [Range(GhostEffect.MinHover, GhostEffect.MaxHover)] public float ghostHover = GhostEffect.DefaultHover;
+        [Range(SlimeEffect.MinHop, SlimeEffect.MaxHop)] public float slimeHop = SlimeEffect.DefaultHop;
         [Range(0, RainEffect.MaxDensity)] public float rainDensity = RainEffect.DefaultDensity;
         [Range(WaterfallEffect.MinHeight, WaterfallEffect.MaxHeight)] public int waterfallHeight = WaterfallEffect.DefaultHeight;
         [Range(WaterfallEffect.MinHalfWidth, WaterfallEffect.MaxHalfWidth)] public int waterfallHalfWidth = WaterfallEffect.DefaultHalfWidth;
