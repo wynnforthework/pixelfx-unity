@@ -1,23 +1,15 @@
 using System;
-using System.Collections.Generic;
 using static System.Math;
 using static PixelFx.PixelPainter;
 
 namespace PixelFx
 {
     // Patch PixelFX 5294518 shadow/grasping-hands.js and shadow/_lib.js. See NOTICE.txt.
-    internal sealed partial class GraspingHandsEffect : ExplosionParticles
+    internal sealed partial class GraspingHandsEffect : ShadowPoolEffect
     {
         internal const int Width = 200, Height = 116, OriginX = 100, OriginY = 100;
         internal const float Duration = 3.1f;
         private const double PoolRadius = 42, Open = 0.32, Shut = 2.35;
-        private readonly PixelPainter painter = new PixelPainter(Width, Height, OriginX, OriginY);
-        private readonly uint[] colors, dim;
-        private readonly bool full;
-        private readonly List<(double X, double Y, double Radius, double Power, double Life, double Max)> lights =
-            new List<(double, double, double, double, double, double)>(12);
-        private double accumulator;
-
         internal static PixelFxFrameRenderer CreateRenderer(PixelFxTimeline timeline)
         {
             var render = CreateLayerRenderer(timeline);
@@ -29,35 +21,14 @@ namespace PixelFx
                 c => Hex(PixelFxLibrary.Pack(c)))).Render;
 
         private GraspingHandsEffect(PixelFxTimeline timeline, uint[] palette)
-            : base(timeline.Settings.seed, default, 0, (palette[7], palette[6], palette[5], palette[4]))
+            : base(timeline, palette, new PixelPainter(Width, Height, OriginX, OriginY))
         {
-            full = timeline.Quality == PixelFxQuality.Full;
-            painter.LightStrength = timeline.Settings.glow;
-            colors = palette;
-            dim = new[] { colors[0], colors[0], colors[1], colors[1], colors[3], colors[4], colors[5], colors[6] };
             ResetEmission();
-        }
-
-        private static double Clamp(double x) => Max(0, Min(1, x));
-        private static double Square(double x) => x * x;
-        private static double OutCubic(double x) => 1 - Pow(1 - x, 3);
-        private double PoolWidth
-        {
-            get
-            {
-                double closing = Clamp((time - Shut) / 0.45);
-                return PoolRadius * OutCubic(Clamp(time / Open)) * (1 - closing * closing * closing);
-            }
         }
 
         protected override void ResetEmission()
         {
-            accumulator = 0;
-            lights.Clear();
-            drops.Clear();
-            splats.Clear();
-            ripples.Clear();
-            puffs.Clear();
+            base.ResetEmission();
             // Regenerate in source order on every rewind so later emitters resume the same random stream.
             arms[0] = CreateArm(-20, -2.5, 1, 1, 2);
             arms[1] = CreateArm(17, -2.5, -1, 3, 0);
@@ -73,7 +44,7 @@ namespace PixelFx
                 if (!arm.Up && time >= arm.Start)
                 {
                     arm.Up = true;
-                    Splash(arm, 12, 1);
+                    Splash(arm.X, arm.Y, 12, 1, 220, 0.55);
                 }
                 if (!arm.Closed && time >= arm.Start + 0.36)
                 {
@@ -84,20 +55,13 @@ namespace PixelFx
                 if (!arm.Down && time >= arm.Retract + 0.28)
                 {
                     arm.Down = true;
-                    Splash(arm, 8, 0.7);
+                    Splash(arm.X, arm.Y, 8, 0.7, 220, 0.55);
                 }
             }
 
-            double radius = PoolWidth;
+            double radius = PoolWidth(PoolRadius, Open, Shut);
             if (full && radius > 8 && time < Shut - 0.4) EmitMist(radius);
-            for (int i = lights.Count - 1; i >= 0; i--)
-            {
-                var light = lights[i];
-                light.Life -= Step;
-                if (light.Life <= 0) lights.RemoveAt(i);
-                else lights[i] = light;
-            }
-            if (full) AdvancePool(radius);
+            AdvancePool(radius);
         }
 
         private void Clench(ref Arm arm, Section tip)
@@ -122,7 +86,8 @@ namespace PixelFx
             painter.Clear();
             if (pass != PixelFxRenderPass.Front)
             {
-                DrawPool();
+                double radius = PoolWidth(PoolRadius, Open, Shut);
+                DrawPool(radius, radius / PoolRadius, 80, 0.2, 0.3, 0.16);
                 DrawArms(true, dim);
             }
             if (pass != PixelFxRenderPass.Back)
@@ -146,11 +111,7 @@ namespace PixelFx
                     DrawInk();
                     DrawParticles(painter, false);
                 }
-                foreach (var light in lights)
-                {
-                    double q = light.Life / light.Max;
-                    painter.Glow(light.X, light.Y, light.Radius * (0.6 + 0.4 * q), colors[5], light.Power * q * q);
-                }
+                DrawLights();
             }
             painter.FadeLightEdges();
             painter.Composite(pixels, true, false, roundRgb: true);
