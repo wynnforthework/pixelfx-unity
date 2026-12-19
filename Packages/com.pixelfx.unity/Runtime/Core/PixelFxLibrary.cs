@@ -50,7 +50,7 @@ namespace PixelFx
             if (Id == PixelFxLibrary.ClawSwipe) result.sparkPalette = ClawSwipeEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.DaggerFlurry) result.sparkPalette = DaggerFlurryEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.SwordSlash) result.radius = SwordSlashEffect.DefaultRadius;
-            if (Id == PixelFxLibrary.EarthStomp)
+            if (Id == PixelFxLibrary.EarthStomp || Id == PixelFxLibrary.EarthSpike)
             {
                 result.height = EarthStompEffect.DefaultHeight;
                 result.glowPalette = new Color[]
@@ -417,6 +417,7 @@ namespace PixelFx
         public const string Wisp = "critters/wisp";
         public const string AcidSplash = "nature/acid-splash";
         public const string Boulder = "nature/boulder";
+        public const string EarthSpike = "nature/earth-spike";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2167,6 +2168,16 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = BoulderEffect.CreateLayerRenderer,
                 KeepUpright = false,
+            },
+            new PixelFxDefinition(EarthSpike, "Earth Spike", "Nature", 5, 15f / 30, (float)EarthSpikeEffect.Period,
+                (EarthSpikeEffect.Width, EarthSpikeEffect.Height, EarthSpikeEffect.OriginX, EarthSpikeEffect.OriginY),
+                EarthSpikeEffect.CreateRenderer,
+                0x120c0c, 0x251917, 0x3b2a24, 0x553d31, 0x715440, 0x8f6e52, 0xb8966e, 0xe6d0a8)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = EarthSpikeEffect.CreateLayerRenderer,
+                KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
                 (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),

@@ -80,6 +80,8 @@ namespace PixelFx
         }
 
         // Without a layer filter the source draws all particles in spawn order, including vapour.
+        protected virtual double DustOpacity(double life) => Pow(life, 1.3) * 0.7;
+
         protected void DrawParticles(PixelPainter p, bool? back = null, uint[] inlineFire = null, bool skipGrit = false, uint haze = 0)
         {
             foreach (var q in particles)
@@ -104,7 +106,7 @@ namespace PixelFx
                         DrawMote(p, q, k);
                         break;
                     case Kind.Dust:
-                        p.SoftDisc(q.X, q.Y, q.Size * (0.6 + (1 - k) * 0.9), q.Color, Pow(k, 1.3) * 0.7, 0);
+                        p.SoftDisc(q.X, q.Y, q.Size * (0.6 + (1 - k) * 0.9), q.Color, DustOpacity(k), 0);
                         break;
                     case Kind.Smoke:
                         FireDrawing.SmokePuff(p, q.X, q.Y, k, q.Size, q.Color, (q.Flags & Flags.Big) != 0, 1);

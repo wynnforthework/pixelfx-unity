@@ -240,7 +240,7 @@ namespace PixelFx
                 Settings.height = Limit(Settings.height, SoulRiseEffect.MinHeight, SoulRiseEffect.MaxHeight, SoulRiseEffect.DefaultHeight);
             else if (id == PixelFxLibrary.IceCrystal)
                 Settings.height = Limit(Settings.height, IceCrystalEffect.MinHeight, IceCrystalEffect.MaxHeight, IceCrystalEffect.DefaultHeight);
-            else if (id == PixelFxLibrary.EarthStomp)
+            else if (id == PixelFxLibrary.EarthStomp || id == PixelFxLibrary.EarthSpike)
                 Settings.height = Limit(Settings.height, EarthStompEffect.MinHeight, EarthStompEffect.MaxHeight, EarthStompEffect.DefaultHeight);
             else if (id == PixelFxLibrary.IceSpikes)
             {

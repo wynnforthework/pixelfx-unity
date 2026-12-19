@@ -142,6 +142,7 @@ namespace PixelFx.Editor
             ValidateWisp();
             ValidateAcidSplash();
             ValidateBoulder();
+            ValidateEarthSpike();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -879,6 +880,38 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateEarthSpike()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.EarthSpike, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            Check(timeline.Settings.height == 62 && timeline.Settings.glowPalette.Length == 5,
+                "Earth Spike height and glow defaults");
+            var rear = Frame(15, PixelFxRenderPass.Back);
+            var front = Frame(15);
+            Check(front.Any(b => b != 0) && rear.Any(b => b != 0) && !front.SequenceEqual(rear),
+                "Earth Spike floor and rear shard separated from main spike");
+            Check(Frame(0, PixelFxRenderPass.Back).Any(b => b != 0), "Earth Spike starts without the stomp delay");
+            Check(!front.SequenceEqual(Frame(49)) && !front.SequenceEqual(Frame(88)) &&
+                front.SequenceEqual(Frame(15)), "Earth Spike split, crumble and rewind");
+            var settings = timeline.Settings.Copy();
+            settings.height = float.NaN;
+            var fallback = new PixelFxTimeline(PixelFxLibrary.EarthSpike, settings, new PixelFxContext());
+            Check(fallback.Settings.height == 62, "Earth Spike invalid height");
+            settings.height = 1000;
+            var taller = new PixelFxTimeline(PixelFxLibrary.EarthSpike, settings,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified });
+            Check(taller.Settings.height == 80, "Earth Spike maximum height");
+            using var high = new PixelFxSurface(taller, false);
+            high.Draw(PixelFxStage.Single, 0.5f, 1, PixelFxRenderPass.Front);
+            Check(!front.SequenceEqual(high.Texture.GetRawTextureData()), "Earth Spike height changes shape");
         }
 
         private static void ValidateBoulder()

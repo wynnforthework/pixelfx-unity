@@ -944,6 +944,7 @@ namespace PixelFx.Editor
                     draft.height = EditorGUILayout.Slider("Hover Height (px)", draft.height, IceCrystalEffect.MinHeight, IceCrystalEffect.MaxHeight);
                     break;
                 case PixelFxLibrary.EarthStomp:
+                case PixelFxLibrary.EarthSpike:
                     draft.height = EditorGUILayout.Slider("Spike Height (px)", draft.height, EarthStompEffect.MinHeight, EarthStompEffect.MaxHeight);
                     break;
                 case PixelFxLibrary.IceSpikes:

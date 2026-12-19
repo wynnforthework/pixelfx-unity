@@ -13,6 +13,10 @@ namespace PixelFx
         private const double Up = 0.34, Rise = 0.09, Crack = 1.18, Split = 1.5, Part = 0.1, Fall = 0.42, Sink = 0.55;
         private const int CueStep = 8; // chain.js creates the spike at age zero on the first tick >= 0.06 s.
 
+        // The dense dust skirt repeatedly blends the same tint before the floor light is applied.
+        // A one-bit difference in pow can cross a byte boundary at each blend.
+        protected override double DustOpacity(double life) => PixelFxFalloff.Power(life, 1.3) * 0.7;
+
         private sealed class Spike
         {
             internal double X, H, W, Lean, At, SplitAt, Cut, Top;
@@ -37,19 +41,24 @@ namespace PixelFx
             return (pixels, stage, sample, strength) => render(pixels, stage, sample, strength, PixelFxRenderPass.Combined);
         }
 
-        internal static PixelFxLayerRenderer CreateLayerRenderer(PixelFxTimeline timeline)
+        internal static PixelFxLayerRenderer CreateLayerRenderer(PixelFxTimeline timeline) =>
+            CreateSpikeRenderer(timeline, TargetX, CueStep);
+
+        internal static PixelFxLayerRenderer CreateSpikeRenderer(PixelFxTimeline timeline, int offsetX, int delaySteps)
         {
-            var effect = new EarthStompEffect(timeline,
+            var effect = new EarthStompEffect(timeline, offsetX,
                 Array.ConvertAll(timeline.Settings.glowPalette, c => Hex(PixelFxLibrary.Pack(c))));
-            return (pixels, _, sample, _, pass) => effect.Render(pixels, sample, pass);
+            return (pixels, _, sample, _, pass) => effect.Render(pixels, sample, pass, delaySteps);
         }
 
-        private EarthStompEffect(PixelFxTimeline timeline, uint[] glow)
+        private EarthStompEffect(PixelFxTimeline timeline, int offsetX, uint[] glow)
             : base(timeline.Settings.seed, default, timeline.Quality == PixelFxQuality.Full ? MaxRocks : 0,
                 (glow[4], glow[3], glow[2], glow[1]))
         {
             full = timeline.Quality == PixelFxQuality.Full;
-            painter = new PixelPainter(Width, Height, OriginX + TargetX, OriginY) { LightStrength = timeline.Settings.glow };
+            var canvas = timeline.Definition.Canvas;
+            painter = new PixelPainter(canvas.Width, canvas.Height, canvas.OriginX + offsetX, canvas.OriginY)
+                { LightStrength = timeline.Settings.glow };
             colors = Array.ConvertAll(timeline.Settings.palette, c => Hex(PixelFxLibrary.Pack(c)));
             this.glow = glow;
             dust = Mix(colors[6], Hex(0x8c8494), 0.45);
@@ -102,9 +111,9 @@ namespace PixelFx
         private double Tip(Spike s) => Smooth(s.SplitAt, s.SplitAt + Part + Fall, time) * 0.12 * s.H;
         private double TopAt(Spike s) => 1 + (s.Cut - 1) * Pow(Clamp((time - s.SplitAt - 0.04) / Fall), 2);
 
-        private void Render(byte[] pixels, double sample, PixelFxRenderPass pass)
+        private void Render(byte[] pixels, double sample, PixelFxRenderPass pass, int delaySteps)
         {
-            int age = (int)Math.Round(sample * 120) - CueStep;
+            int age = (int)Math.Round(sample * 120) - delaySteps;
             if (age < 0)
             {
                 Array.Clear(pixels, 0, pixels.Length);
