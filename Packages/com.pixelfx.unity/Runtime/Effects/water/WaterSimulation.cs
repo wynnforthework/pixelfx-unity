@@ -220,10 +220,10 @@ namespace PixelFx
                 }
             }
 
-            internal void DrawSpray()
+            internal void DrawSpray(bool mistFirst = false)
             {
                 var p = effect.painter;
-                DrawParticles(p);
+                if (!mistFirst) DrawParticles(p);
                 foreach (var m in vapors)
                 {
                     if (m.Delay > 0) continue;
@@ -235,6 +235,7 @@ namespace PixelFx
                     FogDisc(p, m.X - r * 0.2, m.Y - r * 0.32, r * 0.55, White, a * 0.25, true);
                     p.Glow(m.X, m.Y, r * 1.5, c[5], 0.16 * a / m.Opacity * Min(1, m.Opacity * 3));
                 }
+                if (mistFirst) DrawParticles(p);
                 lights.Draw(p);
             }
 

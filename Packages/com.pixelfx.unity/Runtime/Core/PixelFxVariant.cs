@@ -54,6 +54,7 @@ namespace PixelFx
         public string label;
         public int comboCount = 5;
         public bool dripSource = true;
+        public bool splashStone = true;
         [Range(0, 1)] public float healthFrom = 0.8f;
         [Range(0, 1)] public float healthTo = 0.45f;
         [Range(1, 3)] public int countdownFrom = 3;

@@ -100,6 +100,7 @@ namespace PixelFx.Editor
             ValidateGeyser();
             ValidateRainSplash();
             ValidateRipples();
+            ValidateSplash();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -837,6 +838,31 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateSplash()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Splash, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(8);
+            var rear = Frame(8, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Splash layers");
+            Check(!sample.SequenceEqual(Frame(74)) && sample.SequenceEqual(Frame(8)),
+                "Splash animation and rewind");
+            var hidden = timeline.Settings.Copy();
+            hidden.splashStone = false;
+            using var noStone = new PixelFxSurface(new PixelFxTimeline(PixelFxLibrary.Splash, hidden,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }), false);
+            noStone.Draw(PixelFxStage.Single, 3 / 30f, 1, PixelFxRenderPass.Front);
+            Check(!Frame(3).SequenceEqual(noStone.Texture.GetRawTextureData()), "Splash stone before contact");
+            noStone.Draw(PixelFxStage.Single, 8 / 30f, 1, PixelFxRenderPass.Front);
+            Check(sample.SequenceEqual(noStone.Texture.GetRawTextureData()), "Splash contact independent of stone");
         }
 
         private static void ValidateRipples()

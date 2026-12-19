@@ -375,6 +375,7 @@ namespace PixelFx
         public const string Geyser = "water/geyser";
         public const string RainSplash = "water/rain-splash";
         public const string Ripples = "water/ripples";
+        public const string Splash = "water/splash";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1710,6 +1711,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = RipplesEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Splash, "Splash", "Water", 3, 8f / 30, (float)SplashEffect.Period,
+                (SplashEffect.Width, SplashEffect.Height, SplashEffect.OriginX, SplashEffect.OriginY),
+                SplashEffect.CreateRenderer,
+                0x0a1630, 0x123063, 0x1b5596, 0x2a7fc4, 0x45a9e3, 0x86d3f5, 0xcdf1ff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = SplashEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
