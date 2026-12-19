@@ -140,6 +140,7 @@ namespace PixelFx.Editor
             ValidateSlime();
             ValidateSnake();
             ValidateWisp();
+            ValidateAcidSplash();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -877,6 +878,28 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateAcidSplash()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.AcidSplash, null,
+                new PixelFxContext { Quality = PixelFxQuality.Full }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(11);
+            var rear = Frame(11, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Acid Splash layers");
+            Check(!sample.SequenceEqual(Frame(83)) && sample.SequenceEqual(Frame(11)),
+                "Acid Splash animation and rewind");
+            Check(Frame(8, PixelFxRenderPass.Back).All(x => x == 0) && Frame(8).Any(x => x != 0),
+                "Acid Splash before contact");
+            Check(Frame(68, PixelFxRenderPass.Back).Any(x => x != 0) &&
+                Frame(83, PixelFxRenderPass.Back).All(x => x == 0), "Acid Splash cooling pit and fade");
+            Check(sample.SequenceEqual(Frame(11)), "Acid Splash deterministic replay after pit fade");
         }
 
         private static void ValidateWisp()

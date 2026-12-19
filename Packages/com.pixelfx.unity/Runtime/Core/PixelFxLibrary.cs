@@ -415,6 +415,7 @@ namespace PixelFx
         public const string Slime = "critters/slime";
         public const string Snake = "critters/snake";
         public const string Wisp = "critters/wisp";
+        public const string AcidSplash = "nature/acid-splash";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2144,6 +2145,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = WispEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(AcidSplash, "Acid Splash", "Nature", 6, 11f / 30, (float)AcidSplashEffect.Period,
+                (AcidSplashEffect.Width, AcidSplashEffect.Height, AcidSplashEffect.OriginX, AcidSplashEffect.OriginY),
+                AcidSplashEffect.CreateRenderer,
+                0x0e140a, 0x1c3010, 0x2c5214, 0x457e18, 0x6aae1c, 0xa0dc2a, 0xdcff6a, 0xf8ffd0)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = AcidSplashEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
