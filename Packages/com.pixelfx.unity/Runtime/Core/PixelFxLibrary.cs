@@ -383,6 +383,7 @@ namespace PixelFx
         public const string Whirlpool = "water/whirlpool";
         public const string Aurora = "weather/aurora";
         public const string Blizzard = "weather/blizzard";
+        public const string CherryBlossoms = "weather/cherry-blossoms";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1794,6 +1795,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = BlizzardEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(CherryBlossoms, "Cherry Blossoms", "Weather", 12, 102f / 30, (float)CherryBlossomsEffect.Period,
+                (CherryBlossomsEffect.Width, CherryBlossomsEffect.Height, CherryBlossomsEffect.OriginX, CherryBlossomsEffect.OriginY),
+                CherryBlossomsEffect.CreateRenderer,
+                0x4a1832, 0x8e3460, 0xd26a94, 0xf2a2c0, 0xffd2e2, 0xfff4f8)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = CherryBlossomsEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

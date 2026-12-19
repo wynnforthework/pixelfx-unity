@@ -108,6 +108,7 @@ namespace PixelFx.Editor
             ValidateWhirlpool();
             ValidateAurora();
             ValidateBlizzard();
+            ValidateCherryBlossoms();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -845,6 +846,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateCherryBlossoms()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.CherryBlossoms, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(102);
+            var rear = Frame(102, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Cherry Blossoms layers");
+            Check(!sample.SequenceEqual(Frame(299)) && sample.SequenceEqual(Frame(102)),
+                "Cherry Blossoms animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(300)), "Cherry Blossoms loop seam");
         }
 
         private static void ValidateBlizzard()
