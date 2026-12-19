@@ -624,7 +624,12 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.SlashWipe)
+            if (selectedId == PixelFxLibrary.Achievement)
+            {
+                DrawPalette("Medal Palette", draft.palette, 0, 8);
+                DrawPalette("Ribbon Palette", draft.palette, 8, 13);
+            }
+            else if (selectedId == PixelFxLibrary.SlashWipe)
             {
                 DrawPalette("Blade Palette", draft.palette, 0, 8);
                 DrawPalette("Spark Palette", draft.palette, 8, 12);
@@ -860,6 +865,9 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.FrostNova:
                     draft.reach = EditorGUILayout.Slider("Reach (px)", draft.reach, FrostNovaEffect.MinReach, FrostNovaEffect.MaxReach);
                     break;
+                case PixelFxLibrary.Achievement:
+                    draft.title = EditorGUILayout.TextField("Title", draft.title ?? defaults.title);
+                    goto case PixelFxLibrary.CartoonPow;
                 case PixelFxLibrary.CartoonPow:
                     draft.text = EditorGUILayout.TextField(new GUIContent("Text",
                         "Short words in the PixelFX font. Supports Latin letters, digits and selected punctuation."), draft.text ?? defaults.text);

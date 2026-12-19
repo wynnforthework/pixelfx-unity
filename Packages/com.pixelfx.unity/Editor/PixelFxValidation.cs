@@ -82,6 +82,7 @@ namespace PixelFx.Editor
             ValidateShatterWipe();
             ValidateSlashWipe();
             ValidateStarIris();
+            ValidateAchievement();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -819,6 +820,23 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateAchievement()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Achievement, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(32);
+            Check(sample.Any(b => b != 0) && Frame(32, PixelFxRenderPass.Back).All(b => b == 0),
+                "Achievement foreground");
+            Check(!sample.SequenceEqual(Frame(71)) && sample.SequenceEqual(Frame(32)),
+                "Achievement animation and rewind");
         }
 
         private static void ValidateStarIris()

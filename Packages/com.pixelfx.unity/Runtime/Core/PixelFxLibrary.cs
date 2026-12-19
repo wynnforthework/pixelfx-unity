@@ -254,6 +254,11 @@ namespace PixelFx
             if (Id == PixelFxLibrary.SoulRise) result.height = SoulRiseEffect.DefaultHeight;
             if (Id == PixelFxLibrary.BlizzardVortex) result.height = BlizzardVortexEffect.DefaultHeight;
             if (Id == PixelFxLibrary.CartoonPow) result.text = CartoonPowEffect.DefaultText;
+            if (Id == PixelFxLibrary.Achievement)
+            {
+                result.title = "ACHIEVEMENT";
+                result.text = "UNLOCKED";
+            }
             for (int i = 0; i < palette.Length; i++)
                 result.palette[i] = new Color32((byte)(palette[i] >> 16), (byte)(palette[i] >> 8), (byte)palette[i], 255);
             return result;
@@ -344,6 +349,7 @@ namespace PixelFx
         public const string ShatterWipe = "transitions/shatter-wipe";
         public const string SlashWipe = "transitions/slash-wipe";
         public const string StarIris = "transitions/star-iris";
+        public const string Achievement = "ui/achievement";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1514,6 +1520,14 @@ namespace PixelFx
                 0x1e1206, 0x4a2c08, 0x86520c, 0xc48412, 0xf0b424, 0xffe066, 0xfff6c4, 0xffffff)
             {
                 CreateLayerRenderer = StarIrisEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Achievement, "Achievement", "UI", 9, 32f / 30, (float)AchievementEffect.Period,
+                (AchievementEffect.Width, AchievementEffect.Height, AchievementEffect.OriginX, AchievementEffect.OriginY),
+                AchievementEffect.CreateRenderer,
+                0x2a1405, 0x5c3008, 0x9a5a0e, 0xd48e18, 0xf5b92c, 0xffde5e, 0xfff4bc, 0xffffff, 0x0c1430, 0x1f3a7a, 0x2f66c4, 0x5aa0f0, 0xa6d4ff)
+            {
+                CreateLayerRenderer = AchievementEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
