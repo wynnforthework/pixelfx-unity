@@ -34,6 +34,7 @@ namespace PixelFx
         [Range(BulletTracerEffect.MinSpeed, BulletTracerEffect.MaxSpeed)] public float tracerSpeed = BulletTracerEffect.DefaultSpeed;
         [Range(RocketEffect.MinSpeed, RocketEffect.MaxSpeed)] public float rocketSpeed = RocketEffect.DefaultSpeed;
         [Range(WarpInEffect.MinWidth, WarpInEffect.MaxWidth)] public float warpWidth = WarpInEffect.DefaultWidth;
+        [Range(SpawnPortalEffect.MinWidth, SpawnPortalEffect.MaxWidth)] public float portalWidth = SpawnPortalEffect.DefaultWidth;
         [Range(JetpackEffect.MinLength, JetpackEffect.MaxLength)] public int jetLength = JetpackEffect.DefaultLength;
         [Range(ForceFieldEffect.MinRadius, ForceFieldEffect.MaxRadius)] public int fieldRadius = ForceFieldEffect.DefaultRadius;
         [Range(EmpBlastEffect.MinRadius, EmpBlastEffect.MaxRadius)] public float empRadius = EmpBlastEffect.MaxRadius;

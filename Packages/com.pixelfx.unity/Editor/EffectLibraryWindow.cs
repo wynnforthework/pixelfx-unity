@@ -780,6 +780,10 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.BlizzardVortex:
                     draft.height = EditorGUILayout.Slider("Vortex Height (px)", draft.height, BlizzardVortexEffect.MinHeight, BlizzardVortexEffect.MaxHeight);
                     break;
+                case PixelFxLibrary.SpawnPortal:
+                    draft.portalWidth = EditorGUILayout.Slider("Portal Half Width (px)", draft.portalWidth,
+                        SpawnPortalEffect.MinWidth, SpawnPortalEffect.MaxWidth);
+                    break;
                 case PixelFxLibrary.SoulRise:
                     draft.height = EditorGUILayout.Slider("Rise Height (px)", draft.height, SoulRiseEffect.MinHeight, SoulRiseEffect.MaxHeight);
                     break;

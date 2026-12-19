@@ -318,6 +318,7 @@ namespace PixelFx
         public const string RespawnBeam = "spawn/respawn-beam";
         public const string ShatterDeath = "spawn/shatter-death";
         public const string SoulRise = "spawn/soul-rise";
+        public const string SpawnPortal = "spawn/spawn-portal";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1225,6 +1226,16 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = SoulRiseEffect.CreateLayerRenderer,
                 UsesProjectedActorMask = true,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(SpawnPortal, "Spawn Portal", "Spawn", 6, 35f / 30, SpawnPortalEffect.Duration,
+                (SpawnPortalEffect.Width, SpawnPortalEffect.Height, SpawnPortalEffect.OriginX, SpawnPortalEffect.OriginY),
+                SpawnPortalEffect.CreateRenderer,
+                0x12081f, 0x2a0f4d, 0x481b8c, 0x7330d0, 0xa35cff, 0xcf9bff, 0xf1dcff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = SpawnPortalEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

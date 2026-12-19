@@ -91,6 +91,9 @@ namespace PixelFx
             Settings.playbackSpeed = Limit(Settings.playbackSpeed, 0.1f, 4, 1);
             Settings.glow = Limit(Settings.glow, 0, 2, 1);
             Settings.bladeWidth = Limit(Settings.bladeWidth, 0.4f, 1.7f, 1);
+            if (id == PixelFxLibrary.SpawnPortal)
+                Settings.portalWidth = Limit(Settings.portalWidth, SpawnPortalEffect.MinWidth, SpawnPortalEffect.MaxWidth,
+                    SpawnPortalEffect.DefaultWidth);
             if (id == PixelFxLibrary.WarpIn || id == PixelFxLibrary.RespawnBeam)
                 Settings.warpWidth = Limit(Settings.warpWidth, WarpInEffect.MinWidth, WarpInEffect.MaxWidth, WarpInEffect.DefaultWidth);
             Settings.sparks = Limit(Settings.sparks, 0, 2, 1);

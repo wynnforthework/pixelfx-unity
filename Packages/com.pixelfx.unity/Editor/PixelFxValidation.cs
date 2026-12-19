@@ -57,6 +57,7 @@ namespace PixelFx.Editor
             ValidateRespawnBeam();
             ValidateShatterDeath();
             ValidateSoulRise();
+            ValidateSpawnPortal();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -793,6 +794,42 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateSpawnPortal()
+        {
+            byte[] fullBurst = null;
+            foreach (var quality in new[] { PixelFxQuality.Full, PixelFxQuality.Simplified, PixelFxQuality.Off })
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.SpawnPortal, null, context);
+                bool off = quality == PixelFxQuality.Off;
+                Check(timeline.Duration == 3.8f && timeline.SurfaceCount == (off ? 0 : 1), "Spawn Portal timing and surfaces");
+                if (off) continue;
+
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                var opening = Frame(5);
+                var back = Frame(15, PixelFxRenderPass.Back);
+                var front = Frame(15, PixelFxRenderPass.Front);
+                int center = 4 * ((149 - 122) * 208 + 104) + 3;
+                Check(back[center] == 255 && front.Any(b => b != 0) && !front.SequenceEqual(back),
+                    "Spawn Portal vortex behind actor and near lip in front");
+                var burst = Frame(35);
+                var collapse = Frame(67);
+                Check(!opening.SequenceEqual(burst) && !burst.SequenceEqual(collapse) && collapse.Any(b => b != 0),
+                    "Spawn Portal opening, eruption and collapse");
+                if (quality == PixelFxQuality.Full) fullBurst = burst;
+                else Check(!burst.SequenceEqual(fullBurst), "Spawn Portal Simplified omits debris and wisps");
+                Check(Frame(113).All(b => b == 0) && opening.SequenceEqual(Frame(5)) &&
+                    burst.SequenceEqual(Frame(35)) && collapse.SequenceEqual(Frame(67)),
+                    "Spawn Portal clear tail and deterministic rewind");
             }
         }
 
