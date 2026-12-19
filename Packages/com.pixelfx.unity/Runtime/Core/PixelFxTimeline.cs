@@ -233,6 +233,8 @@ namespace PixelFx
             else if (id == PixelFxLibrary.Quake)
                 Settings.reach = Limit(Settings.reach, QuakeEffect.MinReach, QuakeEffect.MaxReach,
                     QuakeEffect.DefaultReach);
+            else if (id == PixelFxLibrary.Thorns)
+                Settings.thornCount = Mathf.Clamp(Settings.thornCount, ThornsEffect.MinCount, ThornsEffect.MaxCount);
             else if (id == PixelFxLibrary.Rain)
                 Settings.rainDensity = Limit(Settings.rainDensity, 0, RainEffect.MaxDensity, RainEffect.DefaultDensity);
             else if (id == PixelFxLibrary.Waterfall)

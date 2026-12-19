@@ -624,7 +624,13 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.SporeBurst)
+            if (selectedId == PixelFxLibrary.Thorns)
+            {
+                DrawPalette("Thorns", draft.palette, 0, 8);
+                DrawPalette("Leaves and light", draft.palette, 8, 12);
+                DrawPalette("Soil", draft.palette, 12, 20);
+            }
+            else if (selectedId == PixelFxLibrary.SporeBurst)
             {
                 DrawPalette("Spores", draft.palette, 0, 8);
                 DrawPalette("Cap", draft.palette, 8, 14);
@@ -1058,6 +1064,10 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.Quake:
                     draft.reach = EditorGUILayout.Slider("Reach (px)", draft.reach,
                         QuakeEffect.MinReach, QuakeEffect.MaxReach);
+                    break;
+                case PixelFxLibrary.Thorns:
+                    draft.thornCount = EditorGUILayout.IntSlider("Thorns", draft.thornCount,
+                        ThornsEffect.MinCount, ThornsEffect.MaxCount);
                     break;
                 case PixelFxLibrary.Rain:
                     draft.rainDensity = EditorGUILayout.Slider("Rain Density", draft.rainDensity, 0, RainEffect.MaxDensity);

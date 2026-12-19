@@ -425,6 +425,7 @@ namespace PixelFx
         public const string Quake = "nature/quake";
         public const string RootSnare = "nature/root-snare";
         public const string SporeBurst = "nature/spore-burst";
+        public const string Thorns = "nature/thorns";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2245,6 +2246,16 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = SporeBurstEffect.CreateLayerRenderer,
                 KeepUpright = true,
+            },
+            new PixelFxDefinition(Thorns, "Thorns", "Nature", 8, 23f / 30, (float)ThornsEffect.Period,
+                (ThornsEffect.Width, ThornsEffect.Height, ThornsEffect.OriginX, ThornsEffect.OriginY),
+                ThornsEffect.CreateRenderer,
+                0x160c0e, 0x2e1418, 0x4e2224, 0x743a30, 0x9a5a3e, 0xc08458, 0xe2b484, 0xfbe8c8, 0x123818, 0x2f7a2a, 0x6cb83a, 0xc8f070, 0x120c0c, 0x251917, 0x3b2a24, 0x553d31, 0x715440, 0x8f6e52, 0xb8966e, 0xe6d0a8)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = ThornsEffect.CreateLayerRenderer,
+                KeepUpright = false,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
                 (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),

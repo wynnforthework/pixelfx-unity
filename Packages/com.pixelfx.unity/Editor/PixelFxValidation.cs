@@ -149,6 +149,7 @@ namespace PixelFx.Editor
             ValidateQuake();
             ValidateRootSnare();
             ValidateSporeBurst();
+            ValidateThorns();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -886,6 +887,37 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateThorns()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Thorns, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(23);
+            var rear = Frame(23, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Thorns layers");
+            Check(!sample.SequenceEqual(Frame(71)) && sample.SequenceEqual(Frame(23)),
+                "Thorns animation and rewind");
+            var settings = timeline.Settings.Copy();
+            PixelFxTimeline Adjust(int value)
+            {
+                settings.thornCount = value;
+                return new PixelFxTimeline(PixelFxLibrary.Thorns, settings, new PixelFxContext { Quality = PixelFxQuality.Simplified });
+            }
+            Check(timeline.Settings.thornCount == 6 && Adjust(-100).Settings.thornCount == 2 &&
+                Adjust(1000).Settings.thornCount == 10, "Thorns thornCount bounds");
+            using var adjusted = new PixelFxSurface(Adjust(9), false);
+            adjusted.Draw(PixelFxStage.Single, 23 / 30f, 1, PixelFxRenderPass.Front);
+            Check(!sample.SequenceEqual(adjusted.Texture.GetRawTextureData()), "Thorns thornCount changes foreground");
+            using var maximum = new PixelFxSurface(Adjust(10), false);
+            maximum.Draw(PixelFxStage.Single, 71 / 30f, 1);
+            Check(maximum.Texture.GetRawTextureData().All(v => v == 0), "Thorns last hook sinks before the end");
         }
 
         private static void ValidateSporeBurst()

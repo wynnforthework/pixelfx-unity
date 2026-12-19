@@ -65,6 +65,7 @@ namespace PixelFx
         [Range(WispEffect.MinHover, WispEffect.MaxHover)] public float wispHover = WispEffect.DefaultHover;
         [Range(BoulderEffect.MinRadius, BoulderEffect.MaxRadius)] public float boulderRadius = BoulderEffect.DefaultRadius;
         [Range(PoisonCloudEffect.MinSpread, PoisonCloudEffect.MaxSpread)] public float poisonSpread = PoisonCloudEffect.DefaultSpread;
+        [Range(ThornsEffect.MinCount, ThornsEffect.MaxCount)] public int thornCount = ThornsEffect.DefaultCount;
         [Range(0, RainEffect.MaxDensity)] public float rainDensity = RainEffect.DefaultDensity;
         [Range(WaterfallEffect.MinHeight, WaterfallEffect.MaxHeight)] public int waterfallHeight = WaterfallEffect.DefaultHeight;
         [Range(WaterfallEffect.MinHalfWidth, WaterfallEffect.MaxHalfWidth)] public int waterfallHalfWidth = WaterfallEffect.DefaultHalfWidth;
