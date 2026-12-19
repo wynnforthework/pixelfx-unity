@@ -416,6 +416,7 @@ namespace PixelFx
         public const string Snake = "critters/snake";
         public const string Wisp = "critters/wisp";
         public const string AcidSplash = "nature/acid-splash";
+        public const string Boulder = "nature/boulder";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2156,6 +2157,16 @@ namespace PixelFx
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = AcidSplashEffect.CreateLayerRenderer,
                 KeepUpright = true,
+            },
+            new PixelFxDefinition(Boulder, "Boulder", "Nature", 11, 17f / 30, (float)BoulderEffect.Period,
+                (BoulderEffect.Width, BoulderEffect.Height, BoulderEffect.OriginX, BoulderEffect.OriginY),
+                BoulderEffect.CreateRenderer,
+                0x100e12, 0x1e1a22, 0x302a36, 0x463e4c, 0x5e5464, 0x7c7080, 0xa0949e, 0xcec4c8, 0xfff3a6, 0xffe26b, 0xff8a2a, 0xf2561d)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = BoulderEffect.CreateLayerRenderer,
+                KeepUpright = false,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
                 (ArrowShotEffect.Width, ArrowShotEffect.Height, ArrowShotEffect.OriginX, ArrowShotEffect.OriginY),

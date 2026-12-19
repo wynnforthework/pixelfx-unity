@@ -624,7 +624,12 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.Snake)
+            if (selectedId == PixelFxLibrary.Boulder)
+            {
+                DrawPalette("Stone", draft.palette, 0, 8);
+                DrawPalette("Sparks", draft.palette, 8, 12);
+            }
+            else if (selectedId == PixelFxLibrary.Snake)
             {
                 DrawPalette("Scales", draft.palette, 0, 7);
                 DrawPalette("Belly", draft.palette, 7, 10);
@@ -1011,6 +1016,10 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.Wisp:
                     draft.wispHover = EditorGUILayout.Slider("Hover (px)", draft.wispHover,
                         WispEffect.MinHover, WispEffect.MaxHover);
+                    break;
+                case PixelFxLibrary.Boulder:
+                    draft.boulderRadius = EditorGUILayout.Slider("Radius (px)", draft.boulderRadius,
+                        BoulderEffect.MinRadius, BoulderEffect.MaxRadius);
                     break;
                 case PixelFxLibrary.Rain:
                     draft.rainDensity = EditorGUILayout.Slider("Rain Density", draft.rainDensity, 0, RainEffect.MaxDensity);

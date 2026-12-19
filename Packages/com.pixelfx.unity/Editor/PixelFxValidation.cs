@@ -141,6 +141,7 @@ namespace PixelFx.Editor
             ValidateSnake();
             ValidateWisp();
             ValidateAcidSplash();
+            ValidateBoulder();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -878,6 +879,38 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateBoulder()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Boulder, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(17);
+            var rear = Frame(17, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Boulder layers");
+            Check(!sample.SequenceEqual(Frame(68)) && sample.SequenceEqual(Frame(17)),
+                "Boulder animation and rewind");
+            var settings = timeline.Settings.Copy();
+            PixelFxTimeline Adjust(float value)
+            {
+                settings.boulderRadius = value;
+                return new PixelFxTimeline(PixelFxLibrary.Boulder, settings, new PixelFxContext { Quality = PixelFxQuality.Simplified });
+            }
+            Check(Adjust(float.NaN).Settings.boulderRadius == 11 && Adjust(-100).Settings.boulderRadius == 5 &&
+                Adjust(1000).Settings.boulderRadius == 18, "Boulder boulderRadius bounds");
+            using var adjusted = new PixelFxSurface(Adjust(15), false);
+            adjusted.Draw(PixelFxStage.Single, 17 / 30f, 1, PixelFxRenderPass.Front);
+            Check(!sample.SequenceEqual(adjusted.Texture.GetRawTextureData()), "Boulder boulderRadius changes foreground");
+            Check(Frame(14, PixelFxRenderPass.Back).All(x => x == 0) &&
+                Frame(15, PixelFxRenderPass.Back).Any(x => x != 0), "Boulder hits between frames 14 and 15");
+            adjusted.Draw(PixelFxStage.Single, 14 / 30f, 1, PixelFxRenderPass.Back);
+            Check(adjusted.Texture.GetRawTextureData().Any(x => x != 0), "Boulder larger radius lands earlier");
         }
 
         private static void ValidateAcidSplash()
