@@ -238,6 +238,9 @@ namespace PixelFx
             else if (id == PixelFxLibrary.Tornado)
                 Settings.height = Limit(Settings.height, TornadoEffect.MinHeight, TornadoEffect.MaxHeight,
                     TornadoEffect.DefaultHeight);
+            else if (id == PixelFxLibrary.ToxicPuddle)
+                Settings.puddleHalfWidth = Limit(Settings.puddleHalfWidth, ToxicPuddleEffect.MinHalfWidth, ToxicPuddleEffect.MaxHalfWidth,
+                    ToxicPuddleEffect.DefaultHalfWidth);
             else if (id == PixelFxLibrary.Rain)
                 Settings.rainDensity = Limit(Settings.rainDensity, 0, RainEffect.MaxDensity, RainEffect.DefaultDensity);
             else if (id == PixelFxLibrary.Waterfall)

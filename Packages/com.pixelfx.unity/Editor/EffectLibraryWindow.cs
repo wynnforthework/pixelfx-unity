@@ -624,7 +624,12 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.Tornado)
+            if (selectedId == PixelFxLibrary.ToxicPuddle)
+            {
+                DrawPalette("Tar and light", draft.palette, 0, 8);
+                DrawPalette("Sheen", draft.palette, 8, 12);
+            }
+            else if (selectedId == PixelFxLibrary.Tornado)
             {
                 DrawPalette("Wind", draft.palette, 0, 8);
                 DrawPalette("Dust", draft.palette, 8, 13);
@@ -1079,6 +1084,10 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.Tornado:
                     draft.height = EditorGUILayout.Slider("Height (px)", draft.height,
                         TornadoEffect.MinHeight, TornadoEffect.MaxHeight);
+                    break;
+                case PixelFxLibrary.ToxicPuddle:
+                    draft.puddleHalfWidth = EditorGUILayout.Slider("Half Width (px)", draft.puddleHalfWidth,
+                        ToxicPuddleEffect.MinHalfWidth, ToxicPuddleEffect.MaxHalfWidth);
                     break;
                 case PixelFxLibrary.Rain:
                     draft.rainDensity = EditorGUILayout.Slider("Rain Density", draft.rainDensity, 0, RainEffect.MaxDensity);

@@ -151,6 +151,7 @@ namespace PixelFx.Editor
             ValidateSporeBurst();
             ValidateThorns();
             ValidateTornado();
+            ValidateToxicPuddle();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -888,6 +889,35 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateToxicPuddle()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.ToxicPuddle, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(45);
+            var rear = Frame(45, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Toxic Puddle layers");
+            Check(!sample.SequenceEqual(Frame(119)) && sample.SequenceEqual(Frame(45)),
+                "Toxic Puddle animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(120)), "Toxic Puddle loop seam");
+            var settings = timeline.Settings.Copy();
+            PixelFxTimeline Adjust(float value)
+            {
+                settings.puddleHalfWidth = value;
+                return new PixelFxTimeline(PixelFxLibrary.ToxicPuddle, settings, new PixelFxContext { Quality = PixelFxQuality.Simplified });
+            }
+            Check(Adjust(float.NaN).Settings.puddleHalfWidth == 42 && Adjust(-100).Settings.puddleHalfWidth == 16 &&
+                Adjust(1000).Settings.puddleHalfWidth == 72, "ToxicPuddle puddleHalfWidth bounds");
+            using var adjusted = new PixelFxSurface(Adjust(58), false);
+            adjusted.Draw(PixelFxStage.Single, 45 / 30f, 1, PixelFxRenderPass.Front);
+            Check(!sample.SequenceEqual(adjusted.Texture.GetRawTextureData()), "ToxicPuddle puddleHalfWidth changes foreground");
         }
 
         private static void ValidateTornado()

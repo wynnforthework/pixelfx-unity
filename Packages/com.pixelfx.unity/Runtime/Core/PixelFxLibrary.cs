@@ -428,6 +428,7 @@ namespace PixelFx
         public const string SporeBurst = "nature/spore-burst";
         public const string Thorns = "nature/thorns";
         public const string Tornado = "nature/tornado";
+        public const string ToxicPuddle = "nature/toxic-puddle";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2267,6 +2268,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = TornadoEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(ToxicPuddle, "Toxic Puddle", "Nature", 2, 45f / 30, (float)ToxicPuddleEffect.Period,
+                (ToxicPuddleEffect.Width, ToxicPuddleEffect.Height, ToxicPuddleEffect.OriginX, ToxicPuddleEffect.OriginY),
+                ToxicPuddleEffect.CreateRenderer,
+                0x06070a, 0x0c100c, 0x141a10, 0x1e2814, 0x2e3c18, 0x5a7a1c, 0xa6d42a, 0xecff86, 0x2a1648, 0x5a2e8e, 0x1e7a86, 0x6adccc)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = ToxicPuddleEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
