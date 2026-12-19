@@ -262,6 +262,7 @@ namespace PixelFx
         public const string TeleporterPad = "scifi/teleporter-pad";
         public const string TractorBeam = "scifi/tractor-beam";
         public const string WarpIn = "scifi/warp-in";
+        public const string WarpOut = "scifi/warp-out";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -943,6 +944,18 @@ namespace PixelFx
                 CreateLayerRenderer = WarpInEffect.CreateLayerRenderer,
                 UsesProjectedActorMask = true,
                 UsesBackActorMask = true,
+                ActorReplacement = ActorReplacementMode.WithEffect,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(WarpOut, "Warp Out", "Sci-Fi", 4, 22f / 30, WarpOutEffect.Duration,
+                (WarpOutEffect.Width, WarpOutEffect.Height, WarpOutEffect.OriginX, WarpOutEffect.OriginY),
+                WarpOutEffect.CreateRenderer,
+                0x0b1030, 0x152a63, 0x1d4f9e, 0x2582d2, 0x36b9ee, 0x8ae8ff, 0xd4fbff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = WarpOutEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
                 ActorReplacement = ActorReplacementMode.WithEffect,
                 KeepUpright = true,
             },

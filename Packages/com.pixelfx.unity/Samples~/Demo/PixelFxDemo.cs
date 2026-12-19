@@ -134,6 +134,7 @@ namespace PixelFx.Samples
             if (GUILayout.Button("Teleporter Pad")) PlayGroundEffect(PixelFxLibrary.TeleporterPad, groundY: -1f);
             if (GUILayout.Button("Tractor Beam")) PlayGroundEffect(PixelFxLibrary.TractorBeam, groundY: -1f);
             if (GUILayout.Button("Warp In")) PlayGroundEffect(PixelFxLibrary.WarpIn, groundY: -1f);
+            if (GUILayout.Button("Warp Out")) PlayGroundEffect(PixelFxLibrary.WarpOut, groundY: -1f);
             if (GUILayout.Button("Frost Nova")) PlayGroundEffect(PixelFxLibrary.FrostNova, groundY: -1f);
             if (GUILayout.Button("Ice Spikes")) PlayGroundEffect(PixelFxLibrary.IceSpikes, groundY: -1f);
             if (GUILayout.Button("Ice Shatter")) PlayGroundEffect(PixelFxLibrary.IceShatter, groundY: -1f);

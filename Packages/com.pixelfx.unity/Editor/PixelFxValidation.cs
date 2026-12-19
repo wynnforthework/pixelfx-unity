@@ -36,6 +36,7 @@ namespace PixelFx.Editor
             ValidateTeleporterPad();
             ValidateTractorBeam();
             ValidateWarpIn();
+            ValidateWarpOut();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -679,6 +680,72 @@ namespace PixelFx.Editor
                 actor.forceRenderingOff = true;
                 player.Play(PixelFxLibrary.WarpIn, context: context).Stop();
                 Check(actor.forceRenderingOff, "Warp In respects pre-existing suppression");
+            }
+            finally
+            {
+                Object.DestroyImmediate(obj);
+                Object.DestroyImmediate(actor.gameObject);
+                Object.DestroyImmediate(sprite);
+                Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateWarpOut()
+        {
+            var obj = new GameObject("Warp Out validation", typeof(PixelFxPlayer));
+            var actor = new GameObject("Departure", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            var texture = new Texture2D(8, 16, TextureFormat.RGBA32, false);
+            texture.SetPixels(Enumerable.Repeat(Color.red, 128).ToArray());
+            texture.Apply();
+            var sprite = Sprite.Create(texture, new Rect(0, 0, 8, 16), new Vector2(0.5f, 0), 32, 0, SpriteMeshType.FullRect);
+            actor.sprite = sprite;
+            var context = new PixelFxContext { Binding = new PixelFxActorBinding(actor, PixelFxLayer.Middle, follow: false) };
+            try
+            {
+                var player = obj.GetComponent<PixelFxPlayer>();
+                foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+                {
+                    context.Quality = quality;
+                    bool off = quality == PixelFxQuality.Off;
+                    var timeline = new PixelFxTimeline(PixelFxLibrary.WarpOut, null, context);
+                    var h = player.Play(PixelFxLibrary.WarpOut, context: context);
+                    Check(h.Duration == 2.6f && timeline.SurfaceCount == (off ? 0 : 1), "Warp Out duration and surfaces");
+                    player.Tick(12f / 30);
+                    Check(!actor.forceRenderingOff, "Warp Out keeps source during charge");
+                    player.Tick(1f / 30);
+                    Check(actor.enabled && actor.forceRenderingOff == !off, "Warp Out handoff on frame 13");
+                    player.Tick(2.1f);
+                    Check(!h.IsDone && actor.forceRenderingOff == !off, "Warp Out holds visibility through empty tail");
+                    player.Tick(0.1f);
+                    Check(h.IsDone && !actor.forceRenderingOff, "Warp Out restores on completion");
+                    if (off) continue;
+
+                    using var playback = new PixelFxPlayer.Playback(timeline, null, obj.transform, "Default", 0);
+                    playback.Time = 1;
+                    playback.Draw();
+                    Check(actor.forceRenderingOff, "Warp Out takes over a readable sprite");
+                    playback.Time = 0.2f;
+                    playback.Draw();
+                    Check(!actor.forceRenderingOff, "Warp Out restores when rewound into charge");
+                    playback.Time = 0.7f;
+                    playback.Draw();
+                    actor.sprite = null;
+                    playback.Draw();
+                    Check(!actor.forceRenderingOff, "Warp Out releases missing sprite");
+                    actor.sprite = sprite;
+                    playback.Draw();
+                    Check(actor.forceRenderingOff, "Warp Out resumes on a readable sprite");
+                }
+                context.Quality = PixelFxQuality.Full;
+                var active = player.Play(PixelFxLibrary.WarpOut, context: context);
+                player.Tick(0.8f);
+                active.Stop();
+                Check(active.WasStopped && !actor.forceRenderingOff, "Warp Out restores on stop");
+                actor.forceRenderingOff = true;
+                active = player.Play(PixelFxLibrary.WarpOut, context: context);
+                player.Tick(0.8f);
+                active.Stop();
+                Check(actor.forceRenderingOff, "Warp Out respects pre-existing suppression");
             }
             finally
             {
