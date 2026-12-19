@@ -619,7 +619,7 @@ namespace PixelFx.Editor
             bool arrow = selectedId == PixelFxLibrary.Arrow || selectedId == PixelFxLibrary.ArrowShot;
             if (selectedId.StartsWith("transitions/", StringComparison.Ordinal))
                 draft.coverColor = EditorGUILayout.ColorField(new GUIContent("Cover Color"), draft.coverColor, true, false, false);
-            if (selectedId == PixelFxLibrary.Iris)
+            if (selectedId == PixelFxLibrary.Iris || selectedId == PixelFxLibrary.StarIris)
             {
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);

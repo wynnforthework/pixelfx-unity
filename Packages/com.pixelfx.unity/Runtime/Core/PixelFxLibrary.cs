@@ -44,6 +44,7 @@ namespace PixelFx
         {
             var result = new PixelFxSettings { seed = seed, palette = new Color[palette.Length] };
             if (Id == PixelFxLibrary.IceSpikes) result.reach = IceSpikesEffect.DefaultReach;
+            if (Id == PixelFxLibrary.StarIris) result.focus = new Vector2(160, 96);
             if (Id == PixelFxLibrary.Thunderclap) result.reach = ThunderclapEffect.DefaultReach;
             if (Id == PixelFxLibrary.ShieldBlock) result.sparkPalette = ShieldBlockEffect.DefaultSparkPalette();
             if (Id == PixelFxLibrary.ClawSwipe) result.sparkPalette = ClawSwipeEffect.DefaultSparkPalette();
@@ -342,6 +343,7 @@ namespace PixelFx
         public const string PixelDissolve = "transitions/pixel-dissolve";
         public const string ShatterWipe = "transitions/shatter-wipe";
         public const string SlashWipe = "transitions/slash-wipe";
+        public const string StarIris = "transitions/star-iris";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1504,6 +1506,14 @@ namespace PixelFx
                 0x151a3d, 0x212f6b, 0x2c58aa, 0x3a8bd8, 0x62c8f4, 0xb8c9e8, 0xe8f1ff, 0xffffff, 0xfff3a6, 0xffe26b, 0xff8a2a, 0xf2561d)
             {
                 CreateLayerRenderer = SlashWipeEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(StarIris, "Star Iris", "Transitions", 1, 12f / 30, (float)StarIrisEffect.Period,
+                (StarIrisEffect.Width, StarIrisEffect.Height, StarIrisEffect.OriginX, StarIrisEffect.OriginY),
+                StarIrisEffect.CreateRenderer,
+                0x1e1206, 0x4a2c08, 0x86520c, 0xc48412, 0xf0b424, 0xffe066, 0xfff6c4, 0xffffff)
+            {
+                CreateLayerRenderer = StarIrisEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

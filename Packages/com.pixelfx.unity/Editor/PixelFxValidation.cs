@@ -81,6 +81,7 @@ namespace PixelFx.Editor
             ValidatePixelDissolve();
             ValidateShatterWipe();
             ValidateSlashWipe();
+            ValidateStarIris();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -818,6 +819,26 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateStarIris()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.StarIris, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(12);
+            Check(sample.Any(b => b != 0) && Frame(12, PixelFxRenderPass.Back).All(b => b == 0),
+                "Star Iris draws in front");
+            var covered = Frame(32);
+            for (int i = 3; i < covered.Length; i += 4)
+                if (covered[i] != 255) throw new InvalidOperationException("Star Iris incomplete cover");
+            Check(Frame(65).All(b => b == 0) && sample.SequenceEqual(Frame(12)),
+                "Star Iris clears and rewinds");
         }
 
         private static void ValidateSlashWipe()

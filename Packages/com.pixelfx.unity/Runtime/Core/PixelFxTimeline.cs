@@ -88,7 +88,7 @@ namespace PixelFx
             if (defaults.woodPalette != null && Settings.woodPalette?.Length != defaults.woodPalette.Length)
                 Settings.woodPalette = defaults.woodPalette;
             Settings.scale = Limit(Settings.scale, 0.15f, 4, 1);
-            if (id == PixelFxLibrary.Iris)
+            if (id == PixelFxLibrary.Iris || id == PixelFxLibrary.StarIris)
             {
                 Settings.focus.x = Limit(Settings.focus.x, 0, ScreenTransition.Width, defaults.focus.x);
                 Settings.focus.y = Limit(Settings.focus.y, 0, ScreenTransition.Height, defaults.focus.y);
