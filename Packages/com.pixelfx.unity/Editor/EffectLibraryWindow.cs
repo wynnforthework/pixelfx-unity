@@ -624,7 +624,12 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.Achievement)
+            if (selectedId == PixelFxLibrary.Countdown)
+            {
+                DrawPalette("Digits", draft.palette, 0, 8);
+                DrawPalette("Start Word", draft.palette, 8, 16);
+            }
+            else if (selectedId == PixelFxLibrary.Achievement)
             {
                 DrawPalette("Medal Palette", draft.palette, 0, 8);
                 DrawPalette("Ribbon Palette", draft.palette, 8, 13);
@@ -868,6 +873,10 @@ namespace PixelFx.Editor
                     break;
                 case PixelFxLibrary.FrostNova:
                     draft.reach = EditorGUILayout.Slider("Reach (px)", draft.reach, FrostNovaEffect.MinReach, FrostNovaEffect.MaxReach);
+                    break;
+                case PixelFxLibrary.Countdown:
+                    draft.countdownFrom = EditorGUILayout.IntSlider("From", draft.countdownFrom, 1, 3);
+                    draft.text = EditorGUILayout.TextField("Start Word", draft.text ?? defaults.text);
                     break;
                 case PixelFxLibrary.ComboCounter:
                     draft.comboCount = EditorGUILayout.IntField("Combo Count", draft.comboCount);

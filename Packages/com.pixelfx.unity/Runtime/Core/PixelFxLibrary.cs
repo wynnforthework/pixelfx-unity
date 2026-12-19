@@ -255,6 +255,7 @@ namespace PixelFx
             if (Id == PixelFxLibrary.BlizzardVortex) result.height = BlizzardVortexEffect.DefaultHeight;
             if (Id == PixelFxLibrary.CartoonPow) result.text = CartoonPowEffect.DefaultText;
             if (Id == PixelFxLibrary.ComboCounter) result.label = "COMBO";
+            if (Id == PixelFxLibrary.Countdown) result.text = "GO!";
             if (Id == PixelFxLibrary.Achievement)
             {
                 result.title = "ACHIEVEMENT";
@@ -354,6 +355,7 @@ namespace PixelFx
         public const string CoinCollect = "ui/coin-collect";
         public const string ComboCounter = "ui/combo-counter";
         public const string Confetti = "ui/confetti";
+        public const string Countdown = "ui/countdown";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1560,6 +1562,14 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = ConfettiEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Countdown, "Countdown", "UI", 5, 26f / 30, (float)CountdownEffect.Period,
+                (CountdownEffect.Width, CountdownEffect.Height, CountdownEffect.OriginX, CountdownEffect.OriginY),
+                CountdownEffect.CreateRenderer,
+                0x0a1030, 0x142a66, 0x1f4fae, 0x2f86e6, 0x5cc4ff, 0xa8e8ff, 0xe6fbff, 0xffffff, 0x0b2410, 0x16501c, 0x22882a, 0x3cc23a, 0x7ee84c, 0xc4ff8a, 0xf0ffd6, 0xffffff)
+            {
+                CreateLayerRenderer = CountdownEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

@@ -86,6 +86,7 @@ namespace PixelFx.Editor
             ValidateCoinCollect();
             ValidateComboCounter();
             ValidateConfetti();
+            ValidateCountdown();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -823,6 +824,24 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateCountdown()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Countdown, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(26);
+            Check(sample.Any(b => b != 0) && Frame(26, PixelFxRenderPass.Back).All(b => b == 0),
+                "Countdown foreground");
+            Check(!sample.SequenceEqual(Frame(92)) && sample.SequenceEqual(Frame(26)),
+                "Countdown animation and rewind");
+            Check(!sample.SequenceEqual(Frame(66)) && !Frame(66).SequenceEqual(Frame(92)), "Countdown word and fade");
         }
 
         private static void ValidateConfetti()
