@@ -261,6 +261,7 @@ namespace PixelFx
         public const string Scanner = "scifi/scanner";
         public const string TeleporterPad = "scifi/teleporter-pad";
         public const string TractorBeam = "scifi/tractor-beam";
+        public const string WarpIn = "scifi/warp-in";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -930,6 +931,19 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = TractorBeamEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(WarpIn, "Warp In", "Sci-Fi", 3, 32f / 30, WarpInEffect.Duration,
+                (WarpInEffect.Width, WarpInEffect.Height, WarpInEffect.OriginX, WarpInEffect.OriginY),
+                WarpInEffect.CreateRenderer,
+                0x0b1030, 0x152a63, 0x1d4f9e, 0x2582d2, 0x36b9ee, 0x8ae8ff, 0xd4fbff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = WarpInEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                UsesBackActorMask = true,
+                ActorReplacement = ActorReplacementMode.WithEffect,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

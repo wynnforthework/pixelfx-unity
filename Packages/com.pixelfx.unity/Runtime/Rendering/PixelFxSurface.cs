@@ -22,6 +22,7 @@ namespace PixelFx
         private int lastActorVersion;
         private Vector3 lastChest;
         private Matrix4x4 lastActorToSurface;
+        private Color lastActorTint;
         private int lastFrame = -1;
         private float lastStrength;
         private PixelFxStage lastStage;
@@ -61,12 +62,18 @@ namespace PixelFx
             int actorVersion = 0;
             Vector3 chest = default;
             Matrix4x4 actorToSurface = default;
+            Color actorTint = Color.white;
             if (timeline.ActorMask != null && (pass != PixelFxRenderPass.Back || timeline.Definition.UsesBackActorMask))
             {
                 var binding = timeline.BindingFor(stage, 0);
                 var actor = binding.Actor;
                 if (timeline.Definition.ActorReplacement != ActorReplacementMode.None &&
                     !PixelFxActorReplacement.CanSample(actor)) actor = null;
+                if (actor != null && timeline.Definition.ActorReplacement == ActorReplacementMode.WithEffect)
+                {
+                    actorTint = actor.color;
+                    if (actorTint.a <= 0) actor = null;
+                }
                 timeline.ActorMask.Update(actor);
                 actorVersion = timeline.ActorMask.Version;
                 actorToSurface = timeline.ActorToSurface;
@@ -75,7 +82,7 @@ namespace PixelFx
             }
             if (stage == lastStage && frame == lastFrame && pass == lastPass && actorVersion == lastActorVersion
                 && chest == lastChest && strength == lastStrength
-                && actorToSurface.Equals(lastActorToSurface)) return false;
+                && actorToSurface.Equals(lastActorToSurface) && actorTint.Equals(lastActorTint)) return false;
             using (Raster.Auto())
                 renderFrame(pixels, stage, frame / 30.0, strength, pass);
             lastStage = stage;
@@ -85,6 +92,7 @@ namespace PixelFx
             lastActorVersion = actorVersion;
             lastChest = chest;
             lastActorToSurface = actorToSurface;
+            lastActorTint = actorTint;
             return true;
         }
 

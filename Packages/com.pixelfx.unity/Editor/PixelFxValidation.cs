@@ -35,6 +35,7 @@ namespace PixelFx.Editor
             ValidateScanner();
             ValidateTeleporterPad();
             ValidateTractorBeam();
+            ValidateWarpIn();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -614,6 +615,77 @@ namespace PixelFx.Editor
                     "Hologram split bands");
                 Check(!start.SequenceEqual(Frame(119)) && start.SequenceEqual(Frame(120))
                     && first.SequenceEqual(Frame(28)), "Hologram rotation, loop and rewind");
+            }
+        }
+
+        private static void ValidateWarpIn()
+        {
+            var obj = new GameObject("Warp In validation", typeof(PixelFxPlayer));
+            var actor = new GameObject("Arrival", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            var texture = new Texture2D(8, 16, TextureFormat.RGBA32, false);
+            texture.SetPixels(Enumerable.Repeat(Color.red, 128).ToArray());
+            texture.Apply();
+            var sprite = Sprite.Create(texture, new Rect(0, 0, 8, 16), new Vector2(0.5f, 0), 32, 0, SpriteMeshType.FullRect);
+            actor.sprite = sprite;
+            var context = new PixelFxContext { Binding = new PixelFxActorBinding(actor, PixelFxLayer.Middle, follow: false) };
+            try
+            {
+                var player = obj.GetComponent<PixelFxPlayer>();
+                foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+                {
+                    context.Quality = quality;
+                    bool off = quality == PixelFxQuality.Off;
+                    var timeline = new PixelFxTimeline(PixelFxLibrary.WarpIn, null, context);
+                    var h = player.Play(PixelFxLibrary.WarpIn, context: context);
+                    Check(h.Duration == 3 && timeline.SurfaceCount == (off ? 0 : 1), "Warp In duration and surfaces");
+                    player.Tick(1.8f);
+                    Check(actor.enabled && actor.forceRenderingOff == !off, "Warp In scan owns visible sprite only");
+                    player.Tick(1f / 30);
+                    Check(!h.IsDone && !actor.forceRenderingOff, "Warp In hands back sprite on frame 55");
+                    player.Tick(1.2f);
+                    Check(h.IsDone && !actor.forceRenderingOff, "Warp In completion");
+                    if (off) continue;
+
+                    timeline.ActorToSurface = Matrix4x4.identity;
+                    using var surface = new PixelFxSurface(timeline, false);
+                    surface.Draw(PixelFxStage.Single, 1.8f, 1, PixelFxRenderPass.Front);
+                    var before = surface.Texture.GetRawTextureData();
+                    actor.color = Color.blue;
+                    surface.Draw(PixelFxStage.Single, 1.8f, 1, PixelFxRenderPass.Front);
+                    Check(!before.SequenceEqual(surface.Texture.GetRawTextureData()), "Warp In follows same-frame actor tint");
+                    actor.color = Color.white;
+
+                    using var playback = new PixelFxPlayer.Playback(timeline, null, obj.transform, "Default", 0);
+                    playback.Time = 2;
+                    playback.Draw();
+                    playback.Time = 1;
+                    playback.Draw();
+                    Check(actor.forceRenderingOff, "Warp In rewind reclaims sprite");
+                    actor.color = Color.clear;
+                    playback.Draw();
+                    Check(!actor.forceRenderingOff, "Warp In ignores a fully transparent actor");
+                    actor.color = Color.white;
+                    actor.sprite = null;
+                    playback.Draw();
+                    Check(!actor.forceRenderingOff, "Warp In releases missing sprite");
+                    actor.sprite = sprite;
+                    playback.Draw();
+                    Check(actor.forceRenderingOff, "Warp In resumes on a readable sprite");
+                }
+                context.Quality = PixelFxQuality.Full;
+                var active = player.Play(PixelFxLibrary.WarpIn, context: context);
+                active.Stop();
+                Check(active.WasStopped && !actor.forceRenderingOff, "Warp In restores on stop");
+                actor.forceRenderingOff = true;
+                player.Play(PixelFxLibrary.WarpIn, context: context).Stop();
+                Check(actor.forceRenderingOff, "Warp In respects pre-existing suppression");
+            }
+            finally
+            {
+                Object.DestroyImmediate(obj);
+                Object.DestroyImmediate(actor.gameObject);
+                Object.DestroyImmediate(sprite);
+                Object.DestroyImmediate(texture);
             }
         }
 

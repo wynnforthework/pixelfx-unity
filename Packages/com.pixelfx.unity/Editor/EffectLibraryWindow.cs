@@ -676,6 +676,10 @@ namespace PixelFx.Editor
                     draft.empRadius = EditorGUILayout.Slider("Radius (px)", draft.empRadius, EmpBlastEffect.MinRadius, EmpBlastEffect.MaxRadius);
                     draft.fringe = EditorGUILayout.ColorField(new GUIContent("Fringe Color"), draft.fringe, true, false, false);
                     break;
+                case PixelFxLibrary.WarpIn:
+                    draft.warpWidth = EditorGUILayout.Slider("Beam Half Width", draft.warpWidth,
+                        WarpInEffect.MinWidth, WarpInEffect.MaxWidth);
+                    break;
                 case PixelFxLibrary.Rocket:
                     draft.rocketSpeed = EditorGUILayout.Slider(
                         new GUIContent("Wake Speed", "Backward drift of smoke and sparks in pixels per second at Full quality."),
