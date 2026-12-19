@@ -126,6 +126,7 @@ namespace PixelFx.Editor
             ValidateManaBurst();
             ValidatePortal();
             ValidateRuneCircle();
+            ValidateStarFall();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -863,6 +864,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateStarFall()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.StarFall, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(25);
+            var rear = Frame(25, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Star Fall layers");
+            Check(!sample.SequenceEqual(Frame(74)) && sample.SequenceEqual(Frame(25)),
+                "Star Fall animation and rewind");
+            Check(Frame(7).Any(b => b != 0) && Frame(65).All(b => b == 0) &&
+                Frame(65, PixelFxRenderPass.Back).Any(b => b != 0), "Star Fall flight and lingering ground glow");
         }
 
         private static void ValidateRuneCircle()
