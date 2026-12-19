@@ -66,6 +66,7 @@ namespace PixelFx.Editor
             ValidateCursed();
             ValidateFrozen();
             ValidateHaste();
+            ValidatePetrified();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -803,6 +804,25 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidatePetrified()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Petrified, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: true);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            Frame(28);
+            Check(!timeline.HasReplacement, "Petrified live sprite while stone advances");
+            var statue = Frame(29);
+            Check(timeline.HasReplacement && !statue.SequenceEqual(Frame(60)), "Petrified statue and cracks");
+            var debris = Frame(71);
+            Check(timeline.HasReplacement && debris.Any(b => b != 0) &&
+                statue.SequenceEqual(Frame(29)) && debris.SequenceEqual(Frame(71)), "Petrified replay through shatter");
         }
 
         private static void ValidateHaste()

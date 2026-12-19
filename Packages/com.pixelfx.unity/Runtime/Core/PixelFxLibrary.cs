@@ -327,6 +327,7 @@ namespace PixelFx
         public const string Cursed = "status/cursed";
         public const string Frozen = "status/frozen";
         public const string Haste = "status/haste";
+        public const string Petrified = "status/petrified";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1344,6 +1345,19 @@ namespace PixelFx
                 CreateLayerRenderer = HasteEffect.CreateLayerRenderer,
                 UsesProjectedActorMask = true,
                 UsesBackActorMask = true,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Petrified, "Petrified", "Status", 3, 60f / 30, (float)PetrifiedEffect.Period,
+                (PetrifiedEffect.Width, PetrifiedEffect.Height, PetrifiedEffect.OriginX, PetrifiedEffect.OriginY),
+                PetrifiedEffect.CreateRenderer,
+                0x16141c, 0x2a2733, 0x433f4d, 0x5f5a6a, 0x7d7889, 0xa29dab, 0xcdc8d2, 0xf0edf3)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = PetrifiedEffect.CreateLayerRenderer,
+                UsesProjectedActorMask = true,
+                UsesBackActorMask = true,
+                ActorReplacement = ActorReplacementMode.WithEffect,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
