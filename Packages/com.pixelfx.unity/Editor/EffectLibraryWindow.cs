@@ -721,6 +721,9 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.Disintegrate:
                     draft.windStrength = EditorGUILayout.Slider("Wind Strength", draft.windStrength, 0, DisintegrateEffect.MaxWind);
                     break;
+                case PixelFxLibrary.EggHatch:
+                    draft.speckle = EditorGUILayout.ColorField(new GUIContent("Speckle Color"), draft.speckle, true, false, false);
+                    break;
                 case PixelFxLibrary.CoinDrop:
                     draft.coinCount = EditorGUILayout.IntSlider("Coins", draft.coinCount, 1, CoinDropEffect.MaxCount);
                     break;

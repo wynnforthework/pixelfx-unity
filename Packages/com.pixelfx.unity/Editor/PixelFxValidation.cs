@@ -52,6 +52,7 @@ namespace PixelFx.Editor
             ValidateCoinDrop();
             ValidateDisintegrate();
             ValidateDissolveBurn();
+            ValidateEggHatch();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -788,6 +789,43 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(actor.gameObject);
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
+            }
+        }
+
+        private static void ValidateEggHatch()
+        {
+            foreach (PixelFxQuality quality in Enum.GetValues(typeof(PixelFxQuality)))
+            {
+                var context = new PixelFxContext { Quality = quality };
+                var timeline = new PixelFxTimeline(PixelFxLibrary.EggHatch, null, context);
+                bool off = quality == PixelFxQuality.Off;
+                Check(timeline.Duration == 3.1f && timeline.SurfaceCount == (off ? 0 : 1), "Egg Hatch timing and surfaces");
+                if (off) continue;
+
+                using var surface = new PixelFxSurface(timeline, false);
+                byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Combined)
+                {
+                    surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                    return surface.Texture.GetRawTextureData();
+                }
+
+                var shadow = Frame(0, PixelFxRenderPass.Back);
+                var intact = Frame(0, PixelFxRenderPass.Front);
+                int middle = 4 * ((95 - 74) * 120 + 60) + 3;
+                Check(shadow[middle] == 0 && shadow.Any(b => b != 0) && intact[middle] == 255,
+                    "Egg Hatch shell in front and contact shadow behind");
+                var first = Frame(11);
+                var second = Frame(28);
+                var third = Frame(44);
+                Check(!first.SequenceEqual(second) && !second.SequenceEqual(third), "Egg Hatch progressive cracking");
+                var closed = Frame(59, PixelFxRenderPass.Front);
+                var burst = Frame(60, PixelFxRenderPass.Front);
+                int crown = 4 * ((95 - 67) * 120 + 60) + 3;
+                Check(closed[crown] == 255 && !closed.SequenceEqual(burst), "Egg Hatch shell opens at frame 60");
+                var pieces = Frame(78);
+                Check(!pieces.SequenceEqual(Frame(92)) && first.SequenceEqual(Frame(11)) &&
+                    burst.SequenceEqual(Frame(60, PixelFxRenderPass.Front)) && pieces.SequenceEqual(Frame(78)),
+                    "Egg Hatch deterministic breakup after rewind");
             }
         }
 

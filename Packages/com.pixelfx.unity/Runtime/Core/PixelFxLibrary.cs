@@ -80,6 +80,12 @@ namespace PixelFx
             if (Id == PixelFxLibrary.NecroSkulls) result.stonePalette = NecroSkullsEffect.BonePalette();
             if (Id == PixelFxLibrary.Eclipse) result.glowPalette = EclipseEffect.PearlPalette();
             if (Id == PixelFxLibrary.SoulDrain) result.glowPalette = SoulDrainEffect.SoulPalette();
+            if (Id == PixelFxLibrary.EggHatch)
+                result.glowPalette = new Color[]
+                {
+                    new Color32(0xff, 0x8a, 0x2a, 255), new Color32(0xff, 0xd2, 0x5a, 255),
+                    new Color32(0xff, 0xf3, 0xc0, 255)
+                };
             if (Id == PixelFxLibrary.DissolveBurn)
                 result.stonePalette = new Color[]
                 {
@@ -301,6 +307,7 @@ namespace PixelFx
         public const string CoinDrop = "spawn/coin-drop";
         public const string Disintegrate = "spawn/disintegrate";
         public const string DissolveBurn = "spawn/dissolve-burn";
+        public const string EggHatch = "spawn/egg-hatch";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1152,6 +1159,16 @@ namespace PixelFx
                 UsesProjectedActorMask = true,
                 UsesBackActorMask = true,
                 ActorReplacement = ActorReplacementMode.WithEffect,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(EggHatch, "Egg Hatch", "Spawn", 31, 48f / 30, EggHatchEffect.Duration,
+                (EggHatchEffect.Width, EggHatchEffect.Height, EggHatchEffect.OriginX, EggHatchEffect.OriginY),
+                EggHatchEffect.CreateRenderer,
+                0x1e1826, 0x4a3e52, 0x857684, 0xc4b4ac, 0xece0d2, 0xfffaf0)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = EggHatchEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,
