@@ -133,6 +133,7 @@ namespace PixelFx.Editor
             ValidateButterfly();
             ValidateEyeball();
             ValidateFishSchool();
+            ValidateFlyingSkull();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -870,6 +871,42 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateFlyingSkull()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.FlyingSkull, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(64);
+            var rear = Frame(64, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Flying Skull layers");
+            Check(!sample.SequenceEqual(Frame(71)) && sample.SequenceEqual(Frame(64)),
+                "Flying Skull animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(72)), "Flying Skull loop seam");
+            var settings = timeline.Settings.Copy();
+            PixelFxTimeline Adjust(float value)
+            {
+                settings.skullHover = value;
+                return new PixelFxTimeline(PixelFxLibrary.FlyingSkull, settings, new PixelFxContext { Quality = PixelFxQuality.Simplified });
+            }
+            Check(Adjust(float.NaN).Settings.skullHover == 40 && Adjust(-100).Settings.skullHover == 30 &&
+                Adjust(1000).Settings.skullHover == 50, "FlyingSkull skullHover bounds");
+            using var adjusted = new PixelFxSurface(Adjust(48), false);
+            adjusted.Draw(PixelFxStage.Single, 64 / 30f, 1, PixelFxRenderPass.Front);
+            Check(!sample.SequenceEqual(adjusted.Texture.GetRawTextureData()), "FlyingSkull skullHover changes foreground");
+            Check(timeline.Settings.skullFloor, "Flying Skull default floor");
+            settings.skullFloor = false;
+            using var floating = new PixelFxSurface(Adjust(40), false);
+            floating.Draw(PixelFxStage.Single, 64 / 30f, 1, PixelFxRenderPass.Back);
+            Check(floating.Texture.GetRawTextureData().All(b => b == 0), "Flying Skull no floor");
+            floating.Draw(PixelFxStage.Single, 64 / 30f, 1, PixelFxRenderPass.Front);
+            Check(floating.Texture.GetRawTextureData().SequenceEqual(sample), "Flying Skull floor and body independent");
         }
 
         private static void ValidateFishSchool()

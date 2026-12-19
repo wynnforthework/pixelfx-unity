@@ -212,6 +212,9 @@ namespace PixelFx
             else if (id == PixelFxLibrary.Eyeball)
                 Settings.eyeballHover = Limit(Settings.eyeballHover, EyeballEffect.MinHover, EyeballEffect.MaxHover,
                     EyeballEffect.DefaultHover);
+            else if (id == PixelFxLibrary.FlyingSkull)
+                Settings.skullHover = Limit(Settings.skullHover, FlyingSkullEffect.MinHover, FlyingSkullEffect.MaxHover,
+                    FlyingSkullEffect.DefaultHover);
             else if (id == PixelFxLibrary.Rain)
                 Settings.rainDensity = Limit(Settings.rainDensity, 0, RainEffect.MaxDensity, RainEffect.DefaultDensity);
             else if (id == PixelFxLibrary.Waterfall)

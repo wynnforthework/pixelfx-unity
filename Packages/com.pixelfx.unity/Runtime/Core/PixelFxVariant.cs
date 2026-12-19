@@ -58,6 +58,8 @@ namespace PixelFx
         [Range(PortalEffect.MinWidth, PortalEffect.MaxWidth)] public float arcanePortalWidth = PortalEffect.DefaultWidth;
         [Range(PortalEffect.MinHeight, PortalEffect.MaxHeight)] public float arcanePortalHeight = PortalEffect.DefaultHeight;
         [Range(EyeballEffect.MinHover, EyeballEffect.MaxHover)] public float eyeballHover = EyeballEffect.DefaultHover;
+        public bool skullFloor = true;
+        [Range(FlyingSkullEffect.MinHover, FlyingSkullEffect.MaxHover)] public float skullHover = FlyingSkullEffect.DefaultHover;
         [Range(0, RainEffect.MaxDensity)] public float rainDensity = RainEffect.DefaultDensity;
         [Range(WaterfallEffect.MinHeight, WaterfallEffect.MaxHeight)] public int waterfallHeight = WaterfallEffect.DefaultHeight;
         [Range(WaterfallEffect.MinHalfWidth, WaterfallEffect.MaxHalfWidth)] public int waterfallHalfWidth = WaterfallEffect.DefaultHalfWidth;

@@ -408,6 +408,7 @@ namespace PixelFx
         public const string Butterfly = "critters/butterfly";
         public const string Eyeball = "critters/eyeball";
         public const string FishSchool = "critters/fish-school";
+        public const string FlyingSkull = "critters/flying-skull";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2068,6 +2069,16 @@ namespace PixelFx
             {
                 DefaultActorAnchor = PixelFxLayer.Middle,
                 CreateLayerRenderer = FishSchoolEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(FlyingSkull, "Flying Skull", "Critters", 1, 64f / 30, (float)FlyingSkullEffect.Period,
+                (FlyingSkullEffect.Width, FlyingSkullEffect.Height, FlyingSkullEffect.OriginX, FlyingSkullEffect.OriginY),
+                FlyingSkullEffect.CreateRenderer,
+                0x4a1712, 0x8a1f17, 0xc9281f, 0xf2561d, 0xff8a2a, 0xffc23d, 0xffe26b, 0xfff3a6, 0xffffff, 0x1a1114, 0x3e2b2a, 0x6b5144, 0x9e8467, 0xcdb892, 0xefe2bf, 0xfffaea)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = FlyingSkullEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

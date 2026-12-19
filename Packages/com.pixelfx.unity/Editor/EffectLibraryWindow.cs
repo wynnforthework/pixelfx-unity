@@ -624,7 +624,12 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.FishSchool)
+            if (selectedId == PixelFxLibrary.FlyingSkull)
+            {
+                DrawPalette("Fire", draft.palette, 0, 9);
+                DrawPalette("Bone", draft.palette, 9, 16);
+            }
+            else if (selectedId == PixelFxLibrary.FishSchool)
             {
                 DrawPalette("Body", draft.palette, 0, 7);
                 DrawPalette("Stripe", draft.palette, 7, 10);
@@ -974,6 +979,11 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.Eyeball:
                     draft.eyeballHover = EditorGUILayout.Slider("Hover Height (px)", draft.eyeballHover,
                         EyeballEffect.MinHover, EyeballEffect.MaxHover);
+                    break;
+                case PixelFxLibrary.FlyingSkull:
+                    draft.skullHover = EditorGUILayout.Slider("Hover (px)", draft.skullHover,
+                        FlyingSkullEffect.MinHover, FlyingSkullEffect.MaxHover);
+                    draft.skullFloor = EditorGUILayout.Toggle("Floor", draft.skullFloor);
                     break;
                 case PixelFxLibrary.Rain:
                     draft.rainDensity = EditorGUILayout.Slider("Rain Density", draft.rainDensity, 0, RainEffect.MaxDensity);
