@@ -378,6 +378,7 @@ namespace PixelFx
         public const string Splash = "water/splash";
         public const string WaterJet = "water/water-jet";
         public const string WaterOrb = "water/water-orb";
+        public const string Waterfall = "water/waterfall";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -1741,6 +1742,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = WaterOrbEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Waterfall, "Waterfall", "Water", 5, 19f / 30, (float)WaterfallEffect.Period,
+                (WaterfallEffect.Width, WaterfallEffect.Height, WaterfallEffect.OriginX, WaterfallEffect.OriginY),
+                WaterfallEffect.CreateRenderer,
+                0x0a1630, 0x123063, 0x1b5596, 0x2a7fc4, 0x45a9e3, 0x86d3f5, 0xcdf1ff, 0xffffff)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = WaterfallEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

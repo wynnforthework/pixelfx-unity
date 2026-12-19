@@ -9,21 +9,23 @@ namespace PixelFx
     {
         // The JS reference uses fdlibm for Math.pow. A one-bit difference in the mist's
         // falloff can cross two successive integer blend boundaries. This reduced form
-        // handles the normal, positive unit interval and the mist exponents 1.4 and 2.2.
+        // handles the normal, positive unit interval and the water mist exponents 1.4 through 3.
         //
-        // Derived from fdlibm e_pow.c.
+        // Derived from fdlibm e_pow.c. Rounding follows Node.js 22.22.0, V8 base/ieee754.cc.
         // Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
-        // Developed at SunPro, a Sun Microsystems, Inc. business.
+        // Developed at SunSoft, a Sun Microsystems, Inc. business.
         // Permission to use, copy, modify, and distribute this software is freely
         // granted, provided that this notice is preserved.
-        private static double MistPower(double x, double y)
+        // The original source code covered by the above license has been modified
+        // significantly by Google Inc. Copyright 2016 the V8 project authors. All rights reserved.
+        protected static double MistPower(double x, double y)
         {
             if (x <= 1e-12 || x >= 1) return Pow(x, y);
             long bits = System.BitConverter.DoubleToInt64Bits(x);
             int high = (int)(bits >> 32), n = (high >> 20) - 1023, mantissa = high & 0xfffff;
             int k = 0;
             high = mantissa | 0x3ff00000;
-            if (mantissa > 0xbb67a)
+            if (mantissa >= 0xbb67a)
             {
                 n++;
                 high -= 0x100000;
@@ -38,7 +40,7 @@ namespace PixelFx
             double tl = a - (th - b), sl = v * ((u - sh * th) - sh * tl);
             double ss = s * s;
             double r = ss * ss * (0.599999999999994648725 + ss * (0.428571428578550184252 +
-                ss * (0.333333329818338757885 + ss * (0.272728123808534006489 +
+                ss * (0.333333329818377432918 + ss * (0.272728123808534006489 +
                 ss * (0.230660745775561754067 + ss * 0.206975017800338417784)))));
             r += sl * (sh + s);
             ss = sh * sh;
@@ -56,7 +58,7 @@ namespace PixelFx
 
             // Exponentiate the reduced fraction, then restore the integral power of two.
             double z = pl + ph;
-            n = z < -0.5 ? -(int)Floor(-z + 0.5) : 0;
+            n = (System.BitConverter.DoubleToInt64Bits(Abs(z)) >> 32) > 0x3fe00000 ? -(int)Floor(-z + 0.5) : 0;
             ph -= n;
             double t = HighPart(pl + ph);
             u = t * 0.693147182464599609375;
@@ -66,7 +68,7 @@ namespace PixelFx
             t = z * z;
             t1 = z - t * (0.166666666666666019037 + t * (-0.00277777777770155933842 +
                 t * (6.61375632143793436117e-5 + t * (-1.65339022054652515390e-6 + t * 4.13813679705723846039e-8))));
-            r = z * t1 / (t1 - 2) - (w + z * w);
+            r = z * t1 / ((t1 - 2) - (w + z * w));
             return (1 - (r - z)) * System.BitConverter.Int64BitsToDouble((long)(1023 + n) << 52);
         }
 

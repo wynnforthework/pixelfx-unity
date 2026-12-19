@@ -103,6 +103,7 @@ namespace PixelFx.Editor
             ValidateSplash();
             ValidateWaterJet();
             ValidateWaterOrb();
+            ValidateWaterfall();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -840,6 +841,32 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateWaterfall()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Waterfall, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(19);
+            var rear = Frame(19, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Waterfall layers");
+            Check(!sample.SequenceEqual(Frame(59)) && sample.SequenceEqual(Frame(19)),
+                "Waterfall animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(60)), "Waterfall loop seam");
+            var bare = timeline.Settings.Copy();
+            bare.waterfallLedge = false;
+            using var stream = new PixelFxSurface(new PixelFxTimeline(PixelFxLibrary.Waterfall, bare,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }), false);
+            stream.Draw(PixelFxStage.Single, 19 / 30f, 1, PixelFxRenderPass.Front);
+            Check(!sample.SequenceEqual(stream.Texture.GetRawTextureData()), "Waterfall hidden ledge");
+            stream.Draw(PixelFxStage.Single, 19 / 30f, 1, PixelFxRenderPass.Back);
+            Check(rear.SequenceEqual(stream.Texture.GetRawTextureData()), "Waterfall independent pool");
         }
 
         private static void ValidateWaterOrb()

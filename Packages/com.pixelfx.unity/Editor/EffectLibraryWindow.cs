@@ -913,6 +913,13 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.WaterOrb:
                     draft.waterOrbRadius = EditorGUILayout.Slider("Orb Radius (px)", draft.waterOrbRadius, WaterOrbEffect.MinRadius, WaterOrbEffect.MaxRadius);
                     break;
+                case PixelFxLibrary.Waterfall:
+                    draft.waterfallHeight = EditorGUILayout.IntSlider("Fall Height (px)", draft.waterfallHeight,
+                        WaterfallEffect.MinHeight, WaterfallEffect.MaxHeight);
+                    draft.waterfallHalfWidth = EditorGUILayout.IntSlider("Half Width (px)", draft.waterfallHalfWidth,
+                        WaterfallEffect.MinHalfWidth, WaterfallEffect.MaxHalfWidth);
+                    draft.waterfallLedge = EditorGUILayout.Toggle("Show Ledge", draft.waterfallLedge);
+                    break;
                 case PixelFxLibrary.Drip:
                     draft.height = EditorGUILayout.Slider("Drop Height (px)", draft.height, DripEffect.MinHeight, DripEffect.MaxHeight);
                     draft.dripSource = EditorGUILayout.Toggle("Show Dripstone", draft.dripSource);
