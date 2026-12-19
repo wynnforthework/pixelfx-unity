@@ -146,6 +146,7 @@ namespace PixelFx.Editor
             ValidateHealingBloom();
             ValidateLeafStorm();
             ValidatePoisonCloud();
+            ValidateQuake();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -883,6 +884,38 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateQuake()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Quake, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(31);
+            var rear = Frame(31, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.Any(b => b != 0) && !sample.SequenceEqual(rear), "Quake layers");
+            Check(!sample.SequenceEqual(Frame(92)) && sample.SequenceEqual(Frame(31)),
+                "Quake animation and rewind");
+            var settings = timeline.Settings.Copy();
+            PixelFxTimeline Adjust(float value)
+            {
+                settings.reach = value;
+                return new PixelFxTimeline(PixelFxLibrary.Quake, settings, new PixelFxContext { Quality = PixelFxQuality.Simplified });
+            }
+            Check(Adjust(float.NaN).Settings.reach == 118 && Adjust(-100).Settings.reach == 32 &&
+                Adjust(1000).Settings.reach == 128, "Quake reach bounds");
+            using var adjusted = new PixelFxSurface(Adjust(76), false);
+            adjusted.Draw(PixelFxStage.Single, 31 / 30f, 1, PixelFxRenderPass.Front);
+            Check(!sample.SequenceEqual(adjusted.Texture.GetRawTextureData()), "Quake reach changes foreground");
+            Check(Frame(1, PixelFxRenderPass.Combined).All(b => b == 0) && Frame(2).Any(b => b != 0),
+                "Quake starts on the first jolt");
+            Check(!Frame(15).SequenceEqual(Frame(28)) && Frame(92, PixelFxRenderPass.Combined).All(b => b == 0),
+                "Quake later jolts and closure");
         }
 
         private static void ValidatePoisonCloud()

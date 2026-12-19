@@ -44,6 +44,7 @@ namespace PixelFx
         {
             var result = new PixelFxSettings { seed = seed, palette = new Color[palette.Length] };
             if (Id == PixelFxLibrary.IceSpikes) result.reach = IceSpikesEffect.DefaultReach;
+            if (Id == PixelFxLibrary.Quake) result.reach = QuakeEffect.DefaultReach;
             if (Id == PixelFxLibrary.StarIris) result.focus = new Vector2(160, 96);
             if (Id == PixelFxLibrary.Thunderclap) result.reach = ThunderclapEffect.DefaultReach;
             if (Id == PixelFxLibrary.ShieldBlock) result.sparkPalette = ShieldBlockEffect.DefaultSparkPalette();
@@ -421,6 +422,7 @@ namespace PixelFx
         public const string HealingBloom = "nature/healing-bloom";
         public const string LeafStorm = "nature/leaf-storm";
         public const string PoisonCloud = "nature/poison-cloud";
+        public const string Quake = "nature/quake";
         public const string ArrowShot = "moves/arrow-shot";
         public const string DashStrike = "moves/dash-strike";
         public const string EarthStomp = "moves/earth-stomp";
@@ -2210,6 +2212,16 @@ namespace PixelFx
                 LayeredStage = PixelFxStage.Single,
                 DefaultActorAnchor = PixelFxLayer.Lower,
                 CreateLayerRenderer = PoisonCloudEffect.CreateLayerRenderer,
+                KeepUpright = true,
+            },
+            new PixelFxDefinition(Quake, "Quake", "Nature", 12, 31f / 30, (float)QuakeEffect.Period,
+                (QuakeEffect.Width, QuakeEffect.Height, QuakeEffect.OriginX, QuakeEffect.OriginY),
+                QuakeEffect.CreateRenderer,
+                0x0e0c14, 0x1a1724, 0x211d2d, 0x2b2639, 0x3a3450, 0x4a4263, 0x6a6088, 0x8e86a8, 0x4a1a0c, 0xa8401a, 0xff8a2a, 0xffd27a, 0xfff4d0)
+            {
+                LayeredStage = PixelFxStage.Single,
+                DefaultActorAnchor = PixelFxLayer.Lower,
+                CreateLayerRenderer = QuakeEffect.CreateLayerRenderer,
                 KeepUpright = true,
             },
             new PixelFxDefinition(ArrowShot, "Arrow Shot", "Moves", 1, 20f / 30, ArrowShotTimeline.Tail,

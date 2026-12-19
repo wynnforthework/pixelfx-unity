@@ -230,6 +230,9 @@ namespace PixelFx
             else if (id == PixelFxLibrary.PoisonCloud)
                 Settings.poisonSpread = Limit(Settings.poisonSpread, PoisonCloudEffect.MinSpread, PoisonCloudEffect.MaxSpread,
                     PoisonCloudEffect.DefaultSpread);
+            else if (id == PixelFxLibrary.Quake)
+                Settings.reach = Limit(Settings.reach, QuakeEffect.MinReach, QuakeEffect.MaxReach,
+                    QuakeEffect.DefaultReach);
             else if (id == PixelFxLibrary.Rain)
                 Settings.rainDensity = Limit(Settings.rainDensity, 0, RainEffect.MaxDensity, RainEffect.DefaultDensity);
             else if (id == PixelFxLibrary.Waterfall)

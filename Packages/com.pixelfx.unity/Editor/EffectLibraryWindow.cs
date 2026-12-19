@@ -624,7 +624,12 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.LeafStorm)
+            if (selectedId == PixelFxLibrary.Quake)
+            {
+                DrawPalette("Stone", draft.palette, 0, 8);
+                DrawPalette("Rift glow", draft.palette, 8, 13);
+            }
+            else if (selectedId == PixelFxLibrary.LeafStorm)
             {
                 DrawPalette("Wind", draft.palette, 0, 6);
                 DrawPalette("Green leaves", draft.palette, 6, 10);
@@ -1038,6 +1043,10 @@ namespace PixelFx.Editor
                 case PixelFxLibrary.PoisonCloud:
                     draft.poisonSpread = EditorGUILayout.Slider("Spread", draft.poisonSpread,
                         PoisonCloudEffect.MinSpread, PoisonCloudEffect.MaxSpread);
+                    break;
+                case PixelFxLibrary.Quake:
+                    draft.reach = EditorGUILayout.Slider("Reach (px)", draft.reach,
+                        QuakeEffect.MinReach, QuakeEffect.MaxReach);
                     break;
                 case PixelFxLibrary.Rain:
                     draft.rainDensity = EditorGUILayout.Slider("Rain Density", draft.rainDensity, 0, RainEffect.MaxDensity);
