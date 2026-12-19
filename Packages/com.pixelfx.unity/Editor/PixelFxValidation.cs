@@ -106,6 +106,7 @@ namespace PixelFx.Editor
             ValidateWaterfall();
             ValidateWaveCrash();
             ValidateWhirlpool();
+            ValidateAurora();
             ValidateForceField();
             ValidateEnergyCore();
             ValidateMagicMissile();
@@ -843,6 +844,31 @@ namespace PixelFx.Editor
                 Object.DestroyImmediate(sprite);
                 Object.DestroyImmediate(texture);
             }
+        }
+
+        private static void ValidateAurora()
+        {
+            var timeline = new PixelFxTimeline(PixelFxLibrary.Aurora, null,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }, previewActor: false);
+            using var surface = new PixelFxSurface(timeline, false);
+            byte[] Frame(int index, PixelFxRenderPass pass = PixelFxRenderPass.Front)
+            {
+                surface.Draw(PixelFxStage.Single, index / 30f, 1, pass);
+                return surface.Texture.GetRawTextureData();
+            }
+            var sample = Frame(124);
+            var rear = Frame(124, PixelFxRenderPass.Back);
+            Check(sample.Any(b => b != 0) && rear.All(b => b == 0), "Aurora layers");
+            Check(!sample.SequenceEqual(Frame(359)) && sample.SequenceEqual(Frame(124)),
+                "Aurora animation and rewind");
+            Check(Frame(0).SequenceEqual(Frame(360)), "Aurora loop seam");
+            var tint = timeline.Settings.Copy();
+            Check(tint.palette.Length == 14, "Aurora lower and upper palettes");
+            for (int i = 7; i < 14; i++) tint.palette[i] = Color.red;
+            using var changed = new PixelFxSurface(new PixelFxTimeline(PixelFxLibrary.Aurora, tint,
+                new PixelFxContext { Quality = PixelFxQuality.Simplified }), false);
+            changed.Draw(PixelFxStage.Single, 124 / 30f, 1);
+            Check(!sample.SequenceEqual(changed.Texture.GetRawTextureData()), "Aurora upper tint");
         }
 
         private static void ValidateWhirlpool()

@@ -624,7 +624,12 @@ namespace PixelFx.Editor
                 draft.focus.x = EditorGUILayout.Slider("Focus X", draft.focus.x, 0, ScreenTransition.Width);
                 draft.focus.y = EditorGUILayout.Slider("Focus Y", draft.focus.y, 0, ScreenTransition.Height);
             }
-            if (selectedId == PixelFxLibrary.QuestComplete)
+            if (selectedId == PixelFxLibrary.Aurora)
+            {
+                DrawPalette("Lower Curtain", draft.palette, 0, 7);
+                DrawPalette("Upper Rays", draft.palette, 7, 14);
+            }
+            else if (selectedId == PixelFxLibrary.QuestComplete)
             {
                 DrawPalette("Gold", draft.palette, 0, 8);
                 DrawPalette("Ribbon", draft.palette, 8, 15);
